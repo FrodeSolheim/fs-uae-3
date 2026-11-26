@@ -8,12 +8,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Frode Solheim"
       VALUE "FileDescription", "Cross-platform Amiga emulator"
-      VALUE "FileVersion", "@PACKAGE_VERSION@"
+      VALUE "FileVersion", "@FSUAE_VERSION@"
       VALUE "InternalName", "fs-uae"
       VALUE "LegalCopyright", "Copyright 2011-2017 Frode Solheim and others"
       VALUE "OriginalFilename", "fs-uae.exe"
       VALUE "ProductName", "FS-UAE"
-      VALUE "ProductVersion", "@PACKAGE_VERSION@"
+      VALUE "ProductVersion", "@FSUAE_VERSION@"
     END
   END
   BLOCK "VarFileInfo"

@@ -1,7 +1,5 @@
-# Build folders
-/build/env/_prefix/
-/build/env/_sources/
-/build/env/_temp/
+# Build folders (the dist scripts' output and the env prefixes, see od-fs/build)
+/.build/
 
 *~
 *.a

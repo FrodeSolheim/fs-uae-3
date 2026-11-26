@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# Build the Windows release dist: sets up the cross-build environment (quasi-msys2, see
+# quasi-msys2.sh) and runs the dist entry script (od-fs/build/dist/dist) for x86_64-w64-mingw32 in
+# it, which configures and builds from scratch in $FSUAE_DIST_BUILD/build/x86_64-w64-mingw32 (with
+# the code generators run natively first, see od-fs/build/dist/build.sh), assembles the dist, puts
+# the zip in $FSUAE_DIST_BUILD/release/<version>/ and runs the dist check. FSUAE_DIST_BUILD is the base
+# directory for the dist scripts' output (default: .build in the project directory, see
+# od-fs/build/dist/common.sh). Arguments are passed to make (default: -j<number of CPUs>).
+# "make -C od-fs dist-windows" and "make -C od-fs release" run this in Docker (docker-run dist).
+#
+# See common.sh and quasi-msys2.sh for the other environment variables. WINDOWS_BUILD is not used:
+# the dist is built in $FSUAE_DIST_BUILD/build/x86_64-w64-mingw32.
+#
+# The native build for the code generators needs the build machine's development packages of
+# FS-UAE's libraries (in apt-packages.txt).
+#
+# Usage: dist [<make argument>...]
+#        dist --setup-only
+#
+# --setup-only sets up the cross-build environment (quasi-msys2, as the dist does first) and stops,
+# for example to cache it before building, as .github/workflows/dist.yml does.
+
+set -e
+
+SETUP_ONLY=0
+if [ "$1" = --setup-only ]; then
+    if [ $# -gt 1 ]; then
+        echo "Error: --setup-only takes no other arguments" >&2
+        exit 2
+    fi
+    SETUP_ONLY=1
+    shift
+fi
+
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+source "$HERE/quasi-msys2.sh"
+
+missing=()
+for tool in zip unix2dos; do
+    command -v "$tool" > /dev/null || missing+=("$tool")
+done
+if [ ${#missing[@]} -gt 0 ]; then
+    echo "Error: missing tools: ${missing[*]} (install the packages listed in $HERE/apt-packages.txt)" >&2
+    exit 1
+fi
+
+setup_quasi_msys2
+check_tools
+if [ "$SETUP_ONLY" = 1 ]; then
+    echo "The cross-build environment is ready in $QUASI_MSYS2_DIR"
+    exit 0
+fi
+
+# As in configure: bootstrap (if needed) before setting up the cross-compiling environment.
+if [ ! -f "$PROJECT_DIR/configure" ]; then
+    (cd "$PROJECT_DIR" && ./bootstrap)
+fi
+windows_env
+# For assemble.sh: the MinGW prefix to copy the DLLs from.
+export MINGW_PREFIX="$QUASI_MSYS2_DIR/root/mingw64"
+exec "$OD_FS_DIR/build/dist/dist" "$WINDOWS_TRIPLET" "$@"

@@ -1,0 +1,39 @@
+#!/bin/sh
+# --------------------------------------------------------------------------------------------------
+set -e
+# --------------------------------------------------------------------------------------------------
+
+PACKAGE=openal-soft-1.24.3
+PACKAGE_REVISION=0
+CHECKSUM=cb5e6197a1c0da0edcf2a81024953cc8fa8545c3b9474e48c852af709d587892
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_PRE"
+# --------------------------------------------------------------------------------------------------
+
+"$BUILD_ENV_DIR/scripts/download.py" \
+https://fs-uae.net/files/openal-soft-1.24.3.tar.bz2 \
+sha256:$CHECKSUM
+
+tar xf "$PACKAGE_SOURCES/$PACKAGE.tar.bz2"
+cd $PACKAGE
+
+# The audio backends are loaded at run time (ALSOFT_DLOPEN, the default), so the dist does not
+# need PulseAudio, ALSA, PipeWire or JACK; their development packages only have to be installed
+# for the backends to be built (od-fs/build/linux/apt-packages.txt).
+package_cmake_configure -S . -B _build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DALSOFT_EXAMPLES=OFF \
+    -DALSOFT_TESTS=OFF \
+    -DALSOFT_UTILS=OFF
+cmake --build _build
+cmake --install _build --prefix "$PACKAGE_PREFIX"
+
+if [ "$SYSTEM_OS" = "macOS" ]; then
+DYLIB=libopenal.1.dylib
+install_name_tool -id "$PACKAGE_PREFIX/lib/$DYLIB" "$PACKAGE_PREFIX/lib/$DYLIB"
+fi
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_POST"
+# --------------------------------------------------------------------------------------------------

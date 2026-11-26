@@ -1,0 +1,22 @@
+# Env packages on Linux (read by setup). The dists get SDL2 and OpenAL Soft from the env recipes,
+# so they have the same versions as on macOS (the Ubuntu 22.04 packages are much older), and
+# everything else from the system (Ubuntu 22.04 is the baseline).
+#
+# [build]: the packages setup builds (with their dependencies) when run without arguments. The
+# order does not matter: each recipe builds its dependencies first.
+# [system]: packages the system provides. They are never built, and a recipe's dependency on one
+# does nothing; the system's development package must be installed instead (in comments below,
+# for Ubuntu 22.04).
+
+[build]
+openal-soft
+sdl2
+
+[system]
+gettext             # part of glibc
+glib                # libglib2.0-dev
+libffi              # libffi-dev (a dependency of the GLib recipe)
+libiconv            # part of glibc
+libmpeg2            # libmpeg2-4-dev
+libpng              # libpng-dev
+zlib                # zlib1g-dev

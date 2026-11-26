@@ -1,0 +1,70 @@
+# The Ubuntu 22.04 packages for making the Linux dists, read with apt-packages (in this directory).
+# Used by the Dockerfile here, and by the GitHub runners (.github/workflows/dist.yml).
+#
+# [tools]: tools that run on the build machine. Always installed without an architecture suffix.
+# [libraries]: development packages for the dist's architecture, as plain names. The Dockerfile
+# installs them for the image's own architecture; the GitHub runners (and cross-compiling) append
+# :amd64 or :arm64 themselves.
+#
+# SDL2 and OpenAL Soft come from the env recipes (the [build] packages in
+# od-fs/build/env/linux.txt), built into the env prefix at dist time; everything else comes from
+# these packages.
+#
+# One package per line; "#" starts a comment.
+
+[tools]
+autoconf
+automake
+build-essential
+ca-certificates # downloads by the env system
+cmake           # SDL2, OpenAL Soft (env)
+curl            # downloads by the env system
+dos2unix        # the text files in the dist
+file
+gettext         # msgfmt (configure)
+git
+libtool
+patchelf        # rpaths in the dist
+pkg-config
+python3         # env system scripts, version.py, the dist check (3.9+)
+tar
+unzip
+xz-utils
+zip
+
+# FS-UAE (configure.ac).
+[libraries]
+libgl-dev
+libglib2.0-dev
+libmpeg2-4-dev
+libpng-dev
+libx11-dev
+zlib1g-dev
+
+# SDL2's video and audio backends (from SDL's docs/README-linux.md), and OpenAL Soft's audio
+# backends. Both load them at run time, so the dist does not bundle them.
+[libraries]
+libasound2-dev
+libdbus-1-dev
+libdecor-0-dev
+libdrm-dev
+libegl1-mesa-dev
+libgbm-dev
+libgl1-mesa-dev
+libgles2-mesa-dev
+libibus-1.0-dev
+libjack-jackd2-dev # (libjack-dev, JACK 1, cannot be installed for both architectures)
+libpipewire-0.3-dev
+libpulse-dev
+libudev-dev
+libusb-1.0-0-dev
+libwayland-dev
+libxcursor-dev
+libxext-dev
+libxfixes-dev
+libxi-dev
+libxinerama-dev
+libxkbcommon-dev
+libxrandr-dev
+libxss-dev
+libxxf86vm-dev

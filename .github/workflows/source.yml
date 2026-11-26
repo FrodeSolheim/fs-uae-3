@@ -1,129 +1,52 @@
+# The FS-UAE 3 source tarball (make distcheck, fs-uae-<version>.tar.xz): bootstrap, configure and
+# make distcheck on Ubuntu 22.04, with the libraries from Ubuntu's packages, as a Linux distribution
+# builds it. The tarball is kept as an artifact. For v* tags, the dist workflow (dist.yml) runs this
+# workflow as a job of its own and puts the tarball in the draft release.
+
 name: Source
 
 on:
   push:
-    branches:
-      - fs-uae-3
-      - master
-      - stable
-      - test
+    branches: [fs-uae-3]
   pull_request:
-    branches:
-      - fs-uae-3
-      - master
-      - stable
+    branches: [fs-uae-3]
+  workflow_dispatch:
+  # For v* tags, the dist workflow (dist.yml) runs this one, and releases the tarball.
+  workflow_call:
+
+permissions:
+  contents: read
 
 jobs:
-  Source:
+  source:
     runs-on: ubuntu-22.04
-
-    env:
-      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-      DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
-      DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
-      DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-
     steps:
-      - name: Update package repositories
-        run: >-
-          sudo apt update
-
-      - name: Install deb packages
-        run: >-
-          sudo apt install
-          dos2unix
-          gettext
-          intltool
-          libao-dev
-          libasound2-dev
-          libevdev-dev
-          libgbm-dev
-          libgl-dev
-          libglu-dev
-          libopenal-dev
-          libpulse-dev
-          libudev-dev
-          libusb-1.0-0-dev
-          libx11-dev
-          libx11-xcb-dev
-          libxcb1-dev
-          libxcb-glx0-dev
-          libxcb-icccm4-dev
-          libxcb-image0-dev
-          libxcb-keysyms1-dev
-          libxcb-randr0-dev
-          libxcb-render-util0-dev
-          libxcb-shape0-dev
-          libxcb-shm0-dev
-          libxcb-sync0-dev
-          libxcb-xfixes0-dev
-          libxcb-xinerama0-dev
-          libxcursor-dev
-          libxext-dev
-          libxfixes-dev
-          libxi-dev
-          libxinerama-dev
-          libxrandr-dev
-          libxrender-dev
-          x11proto-dev
-
-      - name: Install pip packages
-        run: |
-          sudo python3 -m pip install -U pip setuptools
-          sudo python3 -m pip install -U meson ninja
-
+      # Only the commit: configure takes the version from git (od-fs/build/dist/version.py), which
+      # makes it from the commit alone (and the tag, for a tag build: the checkout of a tag has it),
+      # and make dist names the tarball for it (fs-uae-<version>.tar.xz).
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
-      - name: Cache dependencies
-        uses: actions/cache@v4
-        id: build_env_cache
-        with:
-          path: build/env/_prefix
-          key: build_env_${{ hashFiles('build/env/**/*') }}_${{ runner.os }}
-
-      - name: Build dependencies
-        if: steps.build_env_cache.outputs.cache-hit != 'true'
+      - name: Install the build dependencies
         run: |
-          build/env/setup
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              autoconf automake build-essential gettext libtool pkg-config python3 zip \
+              libgl-dev libglib2.0-dev libmpeg2-4-dev libopenal-dev libpng-dev libsdl2-dev \
+              libx11-dev zlib1g-dev
 
       - name: Bootstrap
-        if: hashFiles('fsbuild/bootstrap') != ''
-        run: |
-          build/env/shell fsbuild/bootstrap
+        run: ./bootstrap
 
+      # Configures a build directory of its own (configure prints the version it took from git).
       - name: Configure
-        if: hashFiles('fsbuild/configure') != ''
-        run: |
-          build/env/shell fsbuild/configure
+        run: mkdir -p .build/source && cd .build/source && ../../configure
 
-      - name: Distcheck
-        if: hashFiles('fsbuild/distcheck') != ''
-        run: |
-          build/env/shell fsbuild/distcheck
+      - name: Make distcheck
+        run: make -C .build/source -j"$(nproc)" distcheck
 
-      - name: Source
-        run: |
-          build/env/shell fsbuild/source
-
-      - uses: actions/upload-artifact@v4
+      - name: Keep the source tarball
+        uses: actions/upload-artifact@v4
         with:
-          name: Source
-          path: fsbuild/_dist/*
-
-      - name: Upload to Dropbox
-        if: >-
-          env.DROPBOX_REFRESH_TOKEN != null && (
-            github.ref == 'refs/heads/beta' ||
-            github.ref == 'refs/heads/fs-uae-3' ||
-            github.ref == 'refs/heads/main' ||
-            github.ref == 'refs/heads/master' ||
-            github.ref == 'refs/heads/stable' ||
-            github.ref == 'refs/heads/test'
-          )
-        run: |
-          python3 -m venv .venv
-          source .venv/bin/activate
-          python3 -m pip install dropbox==12.0.2
-          fsbuild/upload
+          name: source
+          path: .build/source/fs-uae-*.tar.xz
+          if-no-files-found: error

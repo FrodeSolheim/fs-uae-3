@@ -2,6 +2,14 @@ Version 3.2.36:
 
 * Allow autoswitching between mouse and cd32 mode for joystick port 1 also.
 * Better handling of (weird) joystick devices with newlines in name.
+* The build header at the top of the log file: the version, who made the build
+  (its origin), the commit, the build date and environment, and the library
+  versions.
+* Development builds are versioned <version>-dev.<date>T<time>+g<commit>.
+* New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the
+  dists are made by GitHub Actions for every push and tag, with draft releases
+  for tags and the rolling fs-uae-3-dev pre-release; the Windows version is
+  cross-compiled with Clang.
 
 Version 3.2.35:
 

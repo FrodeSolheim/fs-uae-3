@@ -34,6 +34,7 @@
 #include "options.h"
 #include "paths.h"
 #include "config-drives.h"
+#include "fsuae-buildinfo.h"
 #ifdef WITH_CEF
 #include <fs/emu/cef.h>
 #endif
@@ -895,7 +896,7 @@ const char *ManyMouse_DeviceName(unsigned int index);
 
 static void list_joysticks()
 {
-    printf("# FS-UAE %s\n", PACKAGE_VERSION);
+    printf("# FS-UAE %s\n", fsuae_buildinfo_get_version());
     printf("# listing keyboards\n");
     printf("K: Keyboard\n");
     printf("# listing mice\n");
@@ -1110,10 +1111,11 @@ int main(int argc, char *argv[])
             list_joysticks();
             exit(0);
         } else if (strcmp(*arg, "--version") == 0) {
-            printf("%s\n", PACKAGE_VERSION);
+            printf("%s\n", fsuae_buildinfo_get_version());
             exit(0);
         } else if (strcmp(*arg, "--help") == 0) {
-            printf(COPYRIGHT_NOTICE, PACKAGE_VERSION, OS_NAME_2, ARCH_NAME_2);
+            printf(COPYRIGHT_NOTICE, fsuae_buildinfo_get_version(), OS_NAME_2,
+                   ARCH_NAME_2);
             printf(EXTRA_HELP_TEXT);
             exit(0);
         }
@@ -1121,6 +1123,10 @@ int main(int argc, char *argv[])
     }
 
     fs_init();
+    /* The build header (the version, and where the build comes from) first, so that it is at the
+     * top of the log file: what is logged before the log file is opened is copied to its top
+     * (fs_config_set_log_file). */
+    fsuae_buildinfo_log_header();
     int error = fs_data_init("fs-uae", "fs-uae.dat");
     if (error) {
         printf("WARNING: error (%d) loading fs-uae.dat\n", error);
@@ -1133,8 +1139,8 @@ int main(int argc, char *argv[])
 
     //result = parse_options(argc, argv);
 
-    printf(COPYRIGHT_NOTICE, PACKAGE_VERSION, OS_NAME_2, ARCH_NAME_2);
-    fs_log(COPYRIGHT_NOTICE, PACKAGE_VERSION, OS_NAME_2, ARCH_NAME_2);
+    printf(COPYRIGHT_NOTICE, fsuae_buildinfo_get_version(), OS_NAME_2, ARCH_NAME_2);
+    fs_log(COPYRIGHT_NOTICE, fsuae_buildinfo_get_version(), OS_NAME_2, ARCH_NAME_2);
 
     char *current_dir = g_get_current_dir();
     fs_log("current directory is %s\n", current_dir);

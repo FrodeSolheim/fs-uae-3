@@ -1,0 +1,34 @@
+#!/bin/sh
+# --------------------------------------------------------------------------------------------------
+set -e
+# --------------------------------------------------------------------------------------------------
+
+# FIXME: libiconv (except on macOS) ?? Done
+"$PACKAGE_DEPENDENCY" libiconv
+
+PACKAGE=gettext-1.0
+PACKAGE_REVISION=0
+PACKAGE_URL=https://ftp.gnu.org/pub/gnu/gettext/$PACKAGE.tar.gz
+PACKAGE_CHECKSUM=85d99b79c981a404874c02e0342176cf75c7698e2b51fe41031cf6526d974f1a
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_PRE"
+# --------------------------------------------------------------------------------------------------
+
+tar xf "$PACKAGE_SOURCES/$PACKAGE.tar.gz"
+cd $PACKAGE
+cd gettext-runtime
+./configure --prefix=$PREFIX \
+    --disable-csharp \
+    --disable-java
+make
+make install
+
+# if [ "$SYSTEM_OS" = "macOS" ]; then
+# DYLIB=libintl.8.dylib
+# install_name_tool -id @rpath/$DYLIB $PREFIX/lib/$DYLIB
+# fi
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_POST"
+# --------------------------------------------------------------------------------------------------

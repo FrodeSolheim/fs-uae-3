@@ -3,14 +3,10 @@
 
 AC_PREREQ([2.67])
 
-m4_define([fsbuild_version], [3.2.35])
-m4_define([fsbuild_version_major], [3])
-m4_define([fsbuild_version_minor], [2])
-m4_define([fsbuild_version_revision], [35])
-m4_define([fsbuild_commit], [])
-
-AC_INIT([FS-UAE], [fsbuild_version],
-        [frode@fs-uae.net], [fs-uae], [https://fs-uae.net])
+# The version being worked towards: the next release, set right after a release. The version of
+# a build is made from it (see FSUAE_VERSION below and od-fs/build/dist/version.py, which reads it
+# from here, so keep the form AC_INIT([FS-UAE], [<major>.<minor>.<revision>], ...)).
+AC_INIT([FS-UAE], [3.2.36], [frode@fs-uae.net], [fs-uae], [https://fs-uae.net])
 AC_CONFIG_AUX_DIR([.])
 AC_CANONICAL_HOST
 AC_CONFIG_SRCDIR([src/main.cpp])
@@ -25,7 +21,7 @@ m4_include([m4/ax_check_link_flag.m4])
 m4_include([m4/ax_gcc_var_attribute.m4])
 m4_include([m4/ax_gcc_func_attribute.m4])
 
-AM_INIT_AUTOMAKE([tar-ustar subdir-objects])
+AM_INIT_AUTOMAKE([tar-ustar subdir-objects dist-xz no-dist-gzip])
 
 AC_SUBST([PACKAGE_SERIES], [devel])
 
@@ -41,6 +37,139 @@ AC_SUBST(PACKAGE_MINOR)
 AC_DEFINE_UNQUOTED([PACKAGE_MINOR], [$PACKAGE_MINOR], [Package minor version])
 AC_SUBST(PACKAGE_REVISION)
 AC_DEFINE_UNQUOTED([PACKAGE_REVISION], [$PACKAGE_REVISION], [Package revision])
+
+# Python (optional): the version and commit below come from od-fs/build/dist/version.py in a git
+# checkout, which runs with Python 3.9 or newer. Without it (or without git), a git checkout gets
+# the AC_INIT version, with a warning.
+AM_PATH_PYTHON([3.9], [], [PYTHON=""])
+
+# The version FS-UAE shows (in the build header of the log file, the window title and --version,
+# and in the Windows version information), and the dists and source tarballs are named for. Unless
+# FSUAE_VERSION is set (as the dist scripts do), it is:
+# - in a source tarball, the version it was made for (.tarball-version, written by make dist);
+# - in a git checkout, the version od-fs/build/dist/version.py makes from git: <version> for the
+#   commit tagged v<version>, otherwise a development version with the commit's date and hash, so
+#   that development builds identify themselves (the same in a shallow clone); or PACKAGE_VERSION,
+#   with a warning, when that fails (no git or Python, a wrong tag), since a development build
+#   should not fail for it;
+# - otherwise PACKAGE_VERSION (the version above).
+# It is the version when configure ran: make does not update it after a commit (run configure
+# again). It must start with PACKAGE_VERSION, and only have letters, digits and ".+-".
+AC_ARG_VAR([FSUAE_VERSION],
+    [the version FS-UAE shows (default: from .tarball-version or git, else the package version)])
+FSUAE_VERSION_FROM_GIT=no
+AS_IF([test -z "$FSUAE_VERSION" && test -f "$srcdir/.tarball-version"], [
+    FSUAE_VERSION=$(cat "$srcdir/.tarball-version")
+    AC_MSG_NOTICE([the version from .tarball-version: $FSUAE_VERSION])
+])
+AS_IF([test -z "$FSUAE_VERSION" && test -e "$srcdir/.git"], [
+    AC_MSG_CHECKING([for the version from git])
+    AS_IF([test -z "$PYTHON"], [
+        AC_MSG_RESULT([none])
+        AC_MSG_WARN([no Python 3.9 or newer to run od-fs/build/dist/version.py])
+        AC_MSG_WARN([using the version $PACKAGE_VERSION])
+    ], [fsuae_git_version=$("$PYTHON" "$srcdir/od-fs/build/dist/version.py" "$srcdir" \
+            2> conftest.err)], [
+        FSUAE_VERSION="$fsuae_git_version"
+        FSUAE_VERSION_FROM_GIT=yes
+        AC_MSG_RESULT([$FSUAE_VERSION])
+    ], [
+        AC_MSG_RESULT([none])
+        AC_MSG_WARN([$(sed 's/^Error: //' conftest.err)])
+        AC_MSG_WARN([using the version $PACKAGE_VERSION])
+    ])
+    rm -f conftest.err
+])
+# Whether the version came from git, so that make dist can check that it is still the checkout's.
+AC_SUBST([FSUAE_VERSION_FROM_GIT])
+AS_IF([test -z "$FSUAE_VERSION"], [FSUAE_VERSION="$PACKAGE_VERSION"])
+case "$FSUAE_VERSION" in
+    *[[!A-Za-z0-9.+-]]*)
+        AC_MSG_ERROR([FSUAE_VERSION ($FSUAE_VERSION) may only have letters, digits and ".+-"])
+        ;;
+    "$PACKAGE_VERSION" | "$PACKAGE_VERSION"-* | "$PACKAGE_VERSION"+*)
+        ;;
+    *)
+        AC_MSG_ERROR([FSUAE_VERSION ($FSUAE_VERSION) must start with the version $PACKAGE_VERSION])
+        ;;
+esac
+
+# The build's identity, which FS-UAE logs in the build header at the top of its log file (see
+# src/fs-uae/fsuae-buildinfo.c). They go into src/fs-uae/fsuae-build.h, not config.h, so that
+# configuring again (with a new version after a commit, and a new build date) only rebuilds the
+# file that uses them.
+#
+# FSUAE_BUILD_ORIGIN says who made the build. A build that does not set it is "Unofficial build",
+# so that no build claims to be official by accident; the official dists set it (see
+# od-fs/build/dist/dist). FSUAE_BUILD_COMMIT is the commit it is made from, when known (from git in
+# a git checkout, unless set), and FSUAE_BUILD_ENVIRONMENT what it is made in (for example a Docker
+# image or a GitHub runner image), when known; the dist scripts set both. The build date is the
+# time configure ran (dists are configured and built from scratch), or SOURCE_DATE_EPOCH when set,
+# so that builds can be reproducible.
+FSUAE_IDENTITY_CHARACTERS='A-Za-z0-9 .,:;()/+_#@=~-'
+AC_DEFUN([FSUAE_CHECK_IDENTITY], [
+    case "$$1" in
+        *[[!A-Za-z0-9\ .,:\;\(\)/+_#@=~-]]*)
+            AC_MSG_ERROR([$1 ($$1) may only have the characters $FSUAE_IDENTITY_CHARACTERS])
+            ;;
+    esac
+    AS_IF([test ${#$1} -gt 200], [AC_MSG_ERROR([$1 is longer than 200 characters])])
+])
+AC_ARG_VAR([FSUAE_BUILD_ORIGIN],
+    [who made the build, as FS-UAE shows it (default: Unofficial build)])
+AS_IF([test -z "$FSUAE_BUILD_ORIGIN"], [FSUAE_BUILD_ORIGIN="Unofficial build"])
+FSUAE_CHECK_IDENTITY([FSUAE_BUILD_ORIGIN])
+AC_ARG_VAR([FSUAE_BUILD_COMMIT],
+    [the commit FS-UAE is built from (default: from git, else unknown)])
+# (Quietly "unknown" when git fails: a checkout without git has had a warning about the version
+# above, unless FSUAE_VERSION was set.)
+AS_IF([test -z "$FSUAE_BUILD_COMMIT" && test ! -f "$srcdir/.tarball-version" &&
+        test -e "$srcdir/.git" && test -n "$PYTHON"], [
+    FSUAE_BUILD_COMMIT=$("$PYTHON" "$srcdir/od-fs/build/dist/version.py" --commit "$srcdir" \
+        2> /dev/null)
+])
+AS_IF([test -z "$FSUAE_BUILD_COMMIT"], [FSUAE_BUILD_COMMIT="unknown"])
+case "$FSUAE_BUILD_COMMIT" in
+    unknown) ;;
+    *[[!0-9a-f]]* | ?????? | ????? | ???? | ??? | ?? | ?)
+        AC_MSG_ERROR(
+            [FSUAE_BUILD_COMMIT ($FSUAE_BUILD_COMMIT) must be a commit hash (7 or more hex digits)])
+        ;;
+esac
+FSUAE_CHECK_IDENTITY([FSUAE_BUILD_COMMIT])
+AC_ARG_VAR([FSUAE_BUILD_ENVIRONMENT],
+    [what FS-UAE is built in, such as a Docker or runner image (default: unknown)])
+AS_IF([test -z "$FSUAE_BUILD_ENVIRONMENT"], [FSUAE_BUILD_ENVIRONMENT="unknown"])
+FSUAE_CHECK_IDENTITY([FSUAE_BUILD_ENVIRONMENT])
+AS_IF([test -n "$SOURCE_DATE_EPOCH"], [
+    case "$SOURCE_DATE_EPOCH" in
+        *[[!0-9]]*) AC_MSG_ERROR([SOURCE_DATE_EPOCH ($SOURCE_DATE_EPOCH) must be a number]) ;;
+    esac
+    # GNU date, or BSD date (macOS).
+    FSUAE_BUILD_DATE=$(date -u -d "@$SOURCE_DATE_EPOCH" "+%Y-%m-%d %H:%M:%S UTC" 2>/dev/null ||
+        date -u -r "$SOURCE_DATE_EPOCH" "+%Y-%m-%d %H:%M:%S UTC")
+], [
+    FSUAE_BUILD_DATE=$(date -u "+%Y-%m-%d %H:%M:%S UTC")
+])
+AC_SUBST([FSUAE_BUILD_DATE])
+
+# Host triplet in the form the dists use (the same names as od-fs/build/triplet.sh gives): the
+# build header shows it, and the dist scripts read it from the configured build (HOST_TRIPLET in
+# the Makefile, see check_configured_triplet in od-fs/build/dist/common.sh). config.sub's canonical
+# $host has a vendor part on Linux (x86_64-pc-linux-gnu), turns arm64 into aarch64 and adds a
+# version to darwin. Other hosts keep $host.
+AC_MSG_CHECKING([the triplet for the dist])
+AS_CASE([$host_cpu-$host_os],
+[x86_64-linux-gnu], [fsuae_host_triplet=x86_64-linux-gnu],
+[aarch64-linux-gnu], [fsuae_host_triplet=aarch64-linux-gnu],
+[arm*-linux-gnueabihf], [fsuae_host_triplet=arm-linux-gnueabihf],
+[x86_64-darwin*], [fsuae_host_triplet=x86_64-apple-darwin],
+[aarch64-darwin* | arm64-darwin*], [fsuae_host_triplet=arm64-apple-darwin],
+[x86_64-mingw32*], [fsuae_host_triplet=x86_64-w64-mingw32],
+[fsuae_host_triplet=$host])
+AC_MSG_RESULT([$fsuae_host_triplet])
+AC_DEFINE_UNQUOTED([HOST_TRIPLET], ["$fsuae_host_triplet"], [Host triplet, as the dists name it])
+AC_SUBST([HOST_TRIPLET], [$fsuae_host_triplet])
 
 
 # Checks for programs
@@ -197,7 +326,7 @@ AC_CHECK_LIB([gdi32], [main])
 AC_DEFINE([USE_GLIB], [1], [Define to 1 to use GLib])
 PKG_CHECK_MODULES([GLIB], [glib-2.0 >= 2.32 gthread-2.0])
 
-AC_CHECK_LIB([Iphlpapi], [main])
+AC_CHECK_LIB([iphlpapi], [main])
 
 AC_ARG_WITH(glad, AS_HELP_STRING(
     [--without-glad], [use GLAD OpenGL loader]))
@@ -285,7 +414,7 @@ PKG_CHECK_MODULES([OPENGL], [gl], [
 	],
 	[
 		AC_CHECK_LIB([GL], [glViewport])
-		AC_CHECK_LIB([OpenGL32], [main], [OPENGL_LIBS=-lOpenGL32])
+		AC_CHECK_LIB([opengl32], [main], [OPENGL_LIBS=-lopengl32])
 	])
 	AC_SUBST([OPENGL_CFLAGS])
 	AC_SUBST([OPENGL_LIBS])
@@ -326,9 +455,9 @@ PKG_CHECK_MODULES([ZLIB], [zlib], [
 	AC_SUBST([ZLIB_LIBS])
 ])
 
-AC_CHECK_LIB([Winmm], [main])
+AC_CHECK_LIB([winmm], [main])
 
-AC_CHECK_LIB([Ws2_32], [main])
+AC_CHECK_LIB([ws2_32], [main])
 
 # illumos and Solaris have the socket functions in libsocket and libnsl
 AC_SEARCH_LIBS([socket], [socket])
@@ -818,14 +947,11 @@ AC_CONFIG_SUBDIRS([libmpeg2])
 # Write Makefile
 
 AC_CONFIG_FILES([
-    dist/linux/Makefile
     dist/macos/Info.plist
-    dist/macos/Makefile
-    dist/steamos/Makefile
-    dist/windows/Makefile
     dist/windows/installer/fs-uae.iss
     dist/windows/installer/Makefile
     src/fs-uae/fs-uae.rc
+    src/fs-uae/fsuae-build.h
     Makefile
 ])
 AC_OUTPUT
@@ -834,6 +960,12 @@ AC_OUTPUT
 
 echo ""
 echo "Configuration summary for FS-UAE:"
+echo ""
+echo "  Version:           $FSUAE_VERSION"
+echo "  Origin:            $FSUAE_BUILD_ORIGIN"
+echo "  Commit:            $FSUAE_BUILD_COMMIT"
+echo "  Build environment: $FSUAE_BUILD_ENVIRONMENT"
+echo "  Triplet:           $fsuae_host_triplet"
 echo ""
 echo "  Building for OS:   $host_os (\"$OS_NAME\")"
 echo "  Building for CPU:  $host_cpu"

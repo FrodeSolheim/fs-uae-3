@@ -1,0 +1,52 @@
+#!/bin/sh
+# --------------------------------------------------------------------------------------------------
+set -e
+# --------------------------------------------------------------------------------------------------
+
+# Dependency: pulseaudio?
+# Dependency: wayland?
+
+PACKAGE=SDL2-2.32.6
+PACKAGE_REVISION=0
+CHECKSUM=6a7a40d6c2e00016791815e1a9f4042809210bdf10cc78d2c75b45c4f52f93ad
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_PRE"
+# --------------------------------------------------------------------------------------------------
+
+"$BUILD_ENV_DIR/scripts/download.py" \
+https://www.libsdl.org/release/$PACKAGE.tar.gz \
+sha256:$CHECKSUM
+
+tar xf "$PACKAGE_SOURCES/$PACKAGE.tar.gz"
+cd $PACKAGE
+
+if [ "$SYSTEM_OS" = "macOS" ]; then
+# As FS-UAE 3 has always built it on macOS: without the MFi game controller driver (SDL's CMake
+# build has no option for that, so configure it is).
+# REVIEW: Not run on a Mac with this recipe (the configure options are the old recipe's).
+./configure \
+    --prefix="$PACKAGE_PREFIX" \
+    --disable-joystick-mfi
+make
+make install
+DYLIB=libSDL2-2.0.0.dylib
+install_name_tool -id "$PACKAGE_PREFIX/lib/$DYLIB" "$PACKAGE_PREFIX/lib/$DYLIB"
+else
+# Linux: with CMake, so that the cross mode (setup --host) works (package_cmake_configure). The
+# video and audio backends that are not disabled here are built when their development packages
+# are installed (od-fs/build/linux/apt-packages.txt), and loaded at run time (dlopen), so the
+# dist does not need them. No sndio (as the old recipe) or Raspberry Pi 0-3 video driver.
+package_cmake_configure -S . -B _build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DSDL_SNDIO=OFF \
+    -DSDL_RPI=OFF \
+    -DSDL_TEST=OFF \
+    -DSDL_STATIC=OFF
+cmake --build _build
+cmake --install _build --prefix "$PACKAGE_PREFIX"
+fi
+
+# --------------------------------------------------------------------------------------------------
+. "$PACKAGE_POST"
+# --------------------------------------------------------------------------------------------------

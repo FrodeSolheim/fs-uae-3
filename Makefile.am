@@ -101,6 +101,34 @@ ZIP = @ZIP@
 s = $(srcdir)
 b = $(builddir)
 
+# make dist names the tarball (and the directory in it) for the version FS-UAE shows (FSUAE_VERSION
+# in configure.ac): fs-uae-<version>.tar.xz for a release (make dist-xz), or for example
+# fs-uae-3.2.36-dev.<date>T<time>+g<hash>.tar.xz from another commit. The tarball has the version
+# in .tarball-version, which configure reads, so that builds from it show the same version. A
+# version from git must still be the checkout's (configure is not run again by a commit).
+distdir = $(PACKAGE)-$(FSUAE_VERSION)
+
+dist-hook:
+	@if test "$(FSUAE_VERSION_FROM_GIT)" = yes; then \
+	  version=`$(PYTHON) "$(srcdir)/od-fs/build/dist/version.py" "$(srcdir)"` || exit 1; \
+	  if test "$$version" != "$(FSUAE_VERSION)"; then \
+	    echo "Error: configured for the version $(FSUAE_VERSION), but the checkout's is" \
+	      "$$version: run configure again" >&2; \
+	    exit 1; \
+	  fi; \
+	fi
+	echo '$(FSUAE_VERSION)' > $(distdir)/.tarball-version
+	@# The Debian and RPM package version of the tarball: its version with "~" for "-", so that dpkg
+	@# and RPM sort a development version before its release.
+	@# (Removed first: the copies are read-only when make dist runs in an unpacked tarball, as in
+	@# make distcheck.)
+	rm -f $(distdir)/debian/changelog $(distdir)/fs-uae.spec
+	package_version=`echo '$(FSUAE_VERSION)' | sed 's/-/~/g'` && \
+	sed -e "1s/([^)]*)/($$package_version-0)/" $(srcdir)/debian/changelog \
+	  > $(distdir)/debian/changelog && \
+	sed -e "s/^%define fsbuild_version .*/%define fsbuild_version $$package_version/" \
+	  $(srcdir)/fs-uae.spec > $(distdir)/fs-uae.spec
+
 bin_PROGRAMS = \
 	fs-uae \
 	fs-uae-device-helper
@@ -140,6 +168,8 @@ fs_uae_SOURCES = \
 	src/fs-uae/config-sound.c \
 	src/fs-uae/config-sound.h \
 	src/fs-uae/fs-uae.h \
+	src/fs-uae/fsuae-buildinfo.c \
+	src/fs-uae/fsuae-buildinfo.h \
 	src/fs-uae/input.c \
 	src/fs-uae/joystick.c \
 	src/fs-uae/keyboard.c \
@@ -1206,19 +1236,10 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	debian/rules \
 	debian/source \
 	debian/source/format \
-	dist/linux/build.py \
-	dist/arch.py \
-	dist/linux/standalone-linux.py \
 	dist/macos/Entitlements.plist \
 	dist/macos/fs-uae-config.icns \
 	dist/macos/fs-uae.icns \
-	dist/macos/notarize.py \
 	dist/macos/PkgInfo \
-	dist/macos/sign.py \
-	dist/macos/standalone.py \
-	dist/windows/clib.py \
-	dist/windows/iscc.py \
-	dist/windows/sign.py \
 	flac/include/FLAC/all.h \
 	flac/include/FLAC/assert.h \
 	flac/include/FLAC/callback.h \
@@ -1459,9 +1480,6 @@ clean-local:
 	rm -f fs-uae.dat
 	find share -name fs-uae.mo -delete
 
-fs-uae-dist:
-	$(MAKE) -C dist/@OS_NAME@
-
 standalone: fs-uae$(EXEEXT) fs-uae.dat
 	@echo "Stripping fs-uae$(EXEEXT)"
 	strip fs-uae$(EXEEXT)
@@ -1469,47 +1487,3 @@ standalone: fs-uae$(EXEEXT) fs-uae.dat
 	cat fs-uae.dat >> fs-uae$(EXEEXT)
 	@echo "Correcting zip offsets"
 	zip -A fs-uae$(EXEEXT)
-
-bindist:
-	make distdir
-if LINUX
-	cd fs-uae-@PACKAGE_VERSION@ && fs-sdk-linux-x86-64 ./configure
-	fs-sdk-linux-x86-64 make -C fs-uae-@PACKAGE_VERSION@ -j4
-	fs-sdk-linux-x86-64 make -C fs-uae-@PACKAGE_VERSION@/dist/linux
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_linux_x86-64.tar.xz .
-endif
-if MACOS
-	cd fs-uae-@PACKAGE_VERSION@ && ./configure
-	make -C fs-uae-@PACKAGE_VERSION@ -j4
-	make -C fs-uae-@PACKAGE_VERSION@/dist/macos
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_macos_x86-64.tar.xz .
-endif
-if WINDOWS
-	cd fs-uae-@PACKAGE_VERSION@ && ./configure
-	make -C fs-uae-@PACKAGE_VERSION@ -j2
-	make -C fs-uae-@PACKAGE_VERSION@/dist/windows tar.xz
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_windows_x86-64.tar.xz .
-endif
-	rm -Rf fs-uae-@PACKAGE_VERSION@
-
-bindist-x86:
-	make distdir
-if LINUX
-	cd fs-uae-@PACKAGE_VERSION@ && fs-sdk-linux-x86 ./configure
-	fs-sdk-linux-x86 make -C fs-uae-@PACKAGE_VERSION@ -j4
-	fs-sdk-linux-x86 make -C fs-uae-@PACKAGE_VERSION@/dist/linux
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_linux_x86.tar.xz .
-endif
-if MACOS
-	cd fs-uae-@PACKAGE_VERSION@ && ./configure
-	make -C fs-uae-@PACKAGE_VERSION@ -j4
-	make -C fs-uae-@PACKAGE_VERSION@/dist/macos
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_macos_x86.tar.xz .
-endif
-if WINDOWS
-	cd fs-uae-@PACKAGE_VERSION@ && ./configure
-	make -C fs-uae-@PACKAGE_VERSION@ -j2
-	make -C fs-uae-@PACKAGE_VERSION@/dist/windows tar.xz
-	mv fs-uae-@PACKAGE_VERSION@/fs-uae_@PACKAGE_VERSION@_windows_x86.tar.xz .
-endif
-	rm -Rf fs-uae-@PACKAGE_VERSION@
