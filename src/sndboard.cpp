@@ -1248,7 +1248,7 @@ static bool sndboard_init_capture(int freq)
 #ifdef _WIN32
 
 #include <mmdeviceapi.h>
-#include <Audioclient.h>
+#include <audioclient.h>
 
 #define REFTIMES_PER_SEC  10000000
 

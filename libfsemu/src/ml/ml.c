@@ -6,7 +6,7 @@
 #include "../emu/video.h"
 #ifdef WINDOWS
 //#define _WIN32_WINNT 0x0501
-#include <Windows.h>
+#include <windows.h>
 #endif
 #include <stdio.h>
 #include <stdlib.h>

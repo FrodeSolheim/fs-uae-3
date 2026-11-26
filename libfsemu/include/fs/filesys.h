@@ -10,7 +10,7 @@
 #include <stdint.h>
 #ifdef WINDOWS
 // struct timeval is defined here...
-#include <Winsock2.h>
+#include <winsock2.h>
 #else
 #include <sys/time.h>
 #endif

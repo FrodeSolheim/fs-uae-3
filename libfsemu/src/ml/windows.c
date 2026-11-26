@@ -4,7 +4,7 @@
 
 #ifdef WINDOWS
 #define _WIN32_WINNT 0x0501
-#include <Windows.h>
+#include <windows.h>
 #include <stdlib.h>
 #include <string.h>
 #include <tchar.h>
@@ -198,7 +198,7 @@ void fs_ml_initialize_keymap()
 #ifdef WITH_WINDOWS_VIDEO
 
 #include "video.h"
-#include <Ddraw.h>
+#include <ddraw.h>
 
 /*
  * Background information:

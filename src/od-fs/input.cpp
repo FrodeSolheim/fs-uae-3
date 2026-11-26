@@ -192,7 +192,7 @@ void gui_gameport_button_change (int port, int button, int onoff) {
 }
 
 #ifdef WINDOWS
-#include <Windows.h>
+#include <windows.h>
 #endif
 
 int handle_msgpump (void) {

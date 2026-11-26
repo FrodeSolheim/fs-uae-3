@@ -7,7 +7,7 @@
 #ifdef WINDOWS
 //#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
-#include <Shlobj.h>
+#include <shlobj.h>
 #else
 #include <stdlib.h>
 #include <string.h>

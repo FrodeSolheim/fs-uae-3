@@ -15,7 +15,7 @@
 #include <fs/util.h>
 #include <unistd.h>
 #ifdef WINDOWS
-#include <Windows.h>
+#include <windows.h>
 #endif
 #include "fsdb_host.h"
 

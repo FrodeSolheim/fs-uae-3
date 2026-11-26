@@ -28,8 +28,8 @@ void fs_emu_set_state_check_function(fs_emu_checksum_function function) {
 #ifdef WITH_NETPLAY
 
 #ifdef WINDOWS
-#include <Winsock2.h>
-#include <Ws2tcpip.h>
+#include <winsock2.h>
+#include <ws2tcpip.h>
 #else
 #include <sys/types.h>
 #include <sys/socket.h>
