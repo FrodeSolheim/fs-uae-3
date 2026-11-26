@@ -5,19 +5,17 @@
 # dist version (FS-UAE_<version>-dev.<date>T<time>+g<hash>_<OS>_<arch>, or
 # FS-UAE_<version>_<OS>_<arch> for a v<version> tag; see od-fs/build/dist/version.py). For v* tags,
 # the release job then makes a draft GitHub Release with the archives, the source tarball
-# (source.yml) and SHA256SUMS. For pushes to fs-uae-3 of FrodeSolheim/fs-uae, the dev-release job
-# replaces the files of the rolling "fs-uae-3-dev" pre-release with the archives.
+# (source.yml) and SHA256SUMS. For pushes to main of FrodeSolheim/fs-uae-3, the dev-release job
+# replaces the files of the rolling "dev" pre-release with the archives.
 #
-# The same workflow as FS-UAE 5's (on main of the same repository), for FS-UAE 3 (on the fs-uae-3
-# branch): the cache keys and concurrency groups here start with "fs-uae-3-", so that the two do
-# not share them, and the dev pre-release has a tag of its own.
+# The same workflow as FS-UAE 5's (FrodeSolheim/fs-uae), for FS-UAE 3.
 #
 # The Linux dists are made directly on ubuntu-22.04 (x86_64) and ubuntu-22.04-arm (aarch64)
 # runners, without Docker, with the packages of the Linux dist image (od-fs/build/linux), and the
 # Windows dist with the cross-build on ubuntu-24.04 with the packages of its image
 # (od-fs/build/windows/crossbuild). The macOS dists are made on macOS runners with the env system,
-# as on a Mac (make -C od-fs dist-macos): signed and notarized for v* tags, and pushes to fs-uae-3
-# and manual runs on fs-uae-3, with the secrets MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD,
+# as on a Mac (make -C od-fs dist-macos): signed and notarized for v* tags, and pushes to main
+# and manual runs on main, with the secrets MACOS_CERTIFICATE_P12, MACOS_CERTIFICATE_PASSWORD,
 # NOTARYTOOL_APPLE_ID, NOTARYTOOL_PASSWORD and NOTARYTOOL_TEAM_ID (the same as FS-UAE 5's), and
 # unsigned for pull requests (see the macos job). What takes longest to set up is cached: the env
 # prefixes (SDL2 and OpenAL Soft for the Linux dists, every library for macOS) and quasi-msys2 (the
@@ -28,10 +26,10 @@ name: Dist
 
 on:
   push:
-    branches: [fs-uae-3]
+    branches: [main]
     tags: ["v*"]
   pull_request:
-    branches: [fs-uae-3]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -39,14 +37,14 @@ permissions:
 
 env:
   # Who made the dists, as FS-UAE shows it in the build header of its log file (FSUAE_DIST_ORIGIN,
-  # see od-fs/build/dist/common.sh): an official build only for the FrodeSolheim/fs-uae's own runs
+  # see od-fs/build/dist/common.sh): an official build only for FrodeSolheim/fs-uae-3's own runs
   # (pushes, tags and manual runs), not for pull requests, whose code is not the maintainer's until
   # it is merged, and not in forks or other repositories. The run ID finds the run
   # (https://github.com/<repository>/actions/runs/<run ID>). The origin is self-declared, not
   # proof: the macOS signature and a release's SHA256SUMS are.
   FSUAE_DIST_ORIGIN: >-
     ${{ format('{0} ({1}, GitHub Actions run {2}{3})',
-      github.repository == 'FrodeSolheim/fs-uae' && github.event_name != 'pull_request'
+      github.repository == 'FrodeSolheim/fs-uae-3' && github.event_name != 'pull_request'
         && 'Official build' || 'Unofficial build',
       github.repository, github.run_id,
       github.event_name == 'pull_request'
@@ -74,7 +72,7 @@ jobs:
     steps:
       # Only the commit (actions/checkout's default): version.py makes the version from the commit
       # alone. The checkout of a tag has the tag (it is fetched by name), but that of a branch has
-      # no tags, so a push to fs-uae-3 of a commit that is also tagged makes development builds (the
+      # no tags, so a push to main of a commit that is also tagged makes development builds (the
       # tag's own run makes the release). A pull request build is made from the pull request's own
       # commit (not GitHub's merge commit), so that the dist is named after it and its build header
       # names it.
@@ -106,7 +104,7 @@ jobs:
         with:
           path: ${{ env.FSUAE_ENV_DIR }}/${{ matrix.triplet }}
           key: >-
-            fs-uae-3-env-${{ matrix.triplet }}-ubuntu-22.04-${{ hashFiles(
+            env-${{ matrix.triplet }}-ubuntu-22.04-${{ hashFiles(
               'od-fs/build/triplet.sh',
               'od-fs/build/env/setup',
               'od-fs/build/env/linux.txt',
@@ -209,7 +207,7 @@ jobs:
             ${{ env.QUASI_MSYS2_DIR }}
             !${{ env.QUASI_MSYS2_DIR }}/cache
           key: >-
-            fs-uae-3-quasi-msys2-ubuntu-24.04-${{ hashFiles(
+            quasi-msys2-ubuntu-24.04-${{ hashFiles(
               'od-fs/build/windows/msys2/**',
               'od-fs/build/windows/quasi-msys2/**',
               'od-fs/build/windows/extra-libs.sh',
@@ -272,11 +270,11 @@ jobs:
       # See the Linux job.
       FSUAE_DIST_BUILD: ${{ github.workspace }}/.build
       FSUAE_ENV_DIR: ${{ github.workspace }}/.build/env
-      # Signed and notarized for v* tags (a release), and for pushes to fs-uae-3 and manual runs
-      # (workflow_dispatch) on fs-uae-3 of FrodeSolheim/fs-uae (a push's dists go into the dev
+      # Signed and notarized for v* tags (a release), and for pushes to main and manual runs
+      # (workflow_dispatch) on main of FrodeSolheim/fs-uae-3 (a push's dists go into the dev
       # pre-release, see the dev-release job; a manual run's do not), which fail without the
-      # signing secrets rather than make an unsigned .dmg. Pushes to fs-uae-3 and manual runs on
-      # fs-uae-3 elsewhere (such as in a fork) are signed when the secrets are there, and otherwise
+      # signing secrets rather than make an unsigned .dmg. Pushes to main and manual runs on
+      # main elsewhere (such as in a fork) are signed when the secrets are there, and otherwise
       # made unsigned with a warning, also shown as an annotation on the run. Never for pull
       # requests (also from forks, which get no secrets anyway) or other runs (such as manual runs
       # on other branches), which do not get the secrets at all. See od-fs/build/dist/common.sh and
@@ -284,10 +282,10 @@ jobs:
       FSUAE_MACOS_SIGNING: >-
         ${{ startsWith(github.ref, 'refs/tags/v') && 'required'
           || (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-            && github.ref == 'refs/heads/fs-uae-3' && github.repository == 'FrodeSolheim/fs-uae'
+            && github.ref == 'refs/heads/main' && github.repository == 'FrodeSolheim/fs-uae-3'
             && 'required'
           || (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-            && github.ref == 'refs/heads/fs-uae-3' && 'auto'
+            && github.ref == 'refs/heads/main' && 'auto'
           || 'off' }}
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
@@ -335,7 +333,7 @@ jobs:
         with:
           path: ${{ env.FSUAE_ENV_DIR }}/${{ matrix.triplet }}
           key: >-
-            fs-uae-3-env-${{ matrix.triplet }}-${{ matrix.runner }}-sdk${{
+            env-${{ matrix.triplet }}-${{ matrix.runner }}-sdk${{
               steps.tools.outputs.sdk }}-${{ hashFiles(
                 'od-fs/build/triplet.sh',
                 'od-fs/build/env/setup',
@@ -358,10 +356,10 @@ jobs:
           path: ${{ env.FSUAE_ENV_DIR }}/${{ matrix.triplet }}
           key: ${{ steps.env-prefix.outputs.cache-primary-key }}
 
-      # Only when signing (tags, and pushes to fs-uae-3 and manual runs on fs-uae-3): the Developer
-      # ID certificate in a temporary keychain, deleted at the end. A missing secret fails a tag
-      # build, or a push to fs-uae-3 or manual run on fs-uae-3 of FrodeSolheim/fs-uae, at once; for
-      # fs-uae-3 elsewhere, it is a warning (and an annotation), no keychain is made and the dist is
+      # Only when signing (tags, and pushes to main and manual runs on main): the Developer ID
+      # certificate in a temporary keychain, deleted at the end. A missing secret fails a tag build,
+      # or a push to main or manual run on main of FrodeSolheim/fs-uae-3, at once; for main
+      # elsewhere, it is a warning (and an annotation), no keychain is made and the dist is
       # unsigned.
       - name: Set up the signing keychain
         if: env.FSUAE_MACOS_SIGNING != 'off'
@@ -415,7 +413,7 @@ jobs:
           compression-level: 0
 
   # The source tarball, for releases: source.yml (make distcheck) as a reusable workflow, so that
-  # its artifact (named source) is in this run. Pull requests and pushes to fs-uae-3 run source.yml
+  # its artifact (named source) is in this run. Pull requests and pushes to main run source.yml
   # on its own.
   source:
     name: Source
@@ -439,7 +437,7 @@ jobs:
     # Two runs for the same tag (the workflow run again before the first has finished) would
     # otherwise both find no release and make one each.
     concurrency:
-      group: fs-uae-3-release-${{ github.ref }}
+      group: release-${{ github.ref }}
     steps:
       # See the Linux job (the tag is fetched with the commit).
       - uses: actions/checkout@v4
@@ -469,21 +467,20 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: od-fs/build/dist/draft-release "$GITHUB_REF_NAME" "$RUNNER_TEMP/release"
 
-  # Pushes to fs-uae-3 of FrodeSolheim/fs-uae (not forks or other repositories): when every dist
-  # archive is made, this job replaces the files of the rolling "fs-uae-3-dev" pre-release with
-  # them, so that the latest development build can be downloaded without a GitHub account, from
-  # links that stay the same
-  # (https://github.com/<owner>/<repo>/releases/download/fs-uae-3-dev/<name>). The archives have
+  # Pushes to main of FrodeSolheim/fs-uae-3 (not forks or other repositories): when every dist
+  # archive is made, this job replaces the files of the rolling "dev" pre-release with them, so
+  # that the latest development build can be downloaded without a GitHub account, from links that
+  # stay the same (https://github.com/<owner>/<repo>/releases/download/dev/<name>). The archives have
   # the names FS-UAE_dev_<OS>_<arch>.<extension>, with SHA256SUMS, whose first line names the
   # version, as do the title and notes; the source tarball is left out (source.yml runs on its own
-  # for pushes to fs-uae-3; GitHub's "Source code" archives of the pre-release are of the commit).
+  # for pushes to main; GitHub's "Source code" archives of the pre-release are of the commit).
   # The pre-release is never marked as the latest release. A run whose dists fail leaves the
   # previous build there. See od-fs/build/dist/dev_release.py for how the files are replaced.
   dev-release:
     name: Dev pre-release
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/fs-uae-3'
-      && github.repository == 'FrodeSolheim/fs-uae'
+      github.event_name == 'push' && github.ref == 'refs/heads/main'
+      && github.repository == 'FrodeSolheim/fs-uae-3'
     needs: [linux, windows, macos]
     runs-on: ubuntu-24.04
     # Only this job and the release job can write to the repository (its releases and tags).
@@ -492,9 +489,9 @@ jobs:
     # One run at a time. A later push's job waits rather than cancel this one, which could leave the
     # pre-release with some files of each build (GitHub keeps one waiting job per group: a newer
     # one replaces it). An earlier push whose dists finish later does not replace a newer build
-    # (dev_release.py checks). The group is not FS-UAE 5's ("dev-release", on main).
+    # (dev_release.py checks).
     concurrency:
-      group: fs-uae-3-dev-release
+      group: dev-release
       cancel-in-progress: false
     steps:
       # Only the commit, as in the dist jobs (see the Linux job), so that version.py gives the

@@ -57,7 +57,7 @@ echo "Making the dist for FS-UAE $FSUAE_DIST_VERSION"
 
 # The rest of the build's identity, which the program logs in its build header (see configure.ac),
 # passed to configure by build.sh like the version and checked by the dist check: who makes the dist
-# (FSUAE_DIST_ORIGIN unless set, as by the dist workflow in FrodeSolheim/fs-uae: "Unofficial
+# (FSUAE_DIST_ORIGIN unless set, as by the dist workflow in FrodeSolheim/fs-uae-3: "Unofficial
 # build", as configure's default), the commit, and the environment (FSUAE_DIST_ENVIRONMENT, see
 # build_environment in common.sh, unless set).
 FSUAE_DIST_ORIGIN="${FSUAE_DIST_ORIGIN:-Unofficial build}"

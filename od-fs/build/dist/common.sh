@@ -15,7 +15,7 @@
 #
 #   FSUAE_DIST_ORIGIN  Who makes the dist, as the program shows it (FSUAE_BUILD_ORIGIN in
 #                      configure.ac): "Unofficial build" by default; the dist workflow sets the
-#                      official origin in FrodeSolheim/fs-uae (.github/workflows/dist.yml).
+#                      official origin in FrodeSolheim/fs-uae-3 (.github/workflows/dist.yml).
 #
 #   FSUAE_DIST_ENVIRONMENT  What the dist is made in, as the program's build header shows it
 #                           (FSUAE_BUILD_ENVIRONMENT in configure.ac); by default, from

@@ -8,8 +8,8 @@ Version 3.2.36:
 * Development builds are versioned <version>-dev.<date>T<time>+g<commit>.
 * New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the
   dists are made by GitHub Actions for every push and tag, with draft releases
-  for tags and the rolling fs-uae-3-dev pre-release; the Windows version is
-  cross-compiled with Clang.
+  for tags and the rolling dev pre-release (now in the repository
+  FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.
 
 Version 3.2.35:
 

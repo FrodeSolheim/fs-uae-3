@@ -1,6 +1,6 @@
 # Dist scripts
 
-The scripts that make FS-UAE 3's dists (the Linux, Windows and macOS downloads), check them, and publish them on GitHub. They are FS-UAE 5's dist scripts (on `main`, in the same place), adapted to FS-UAE 3: the same versions, build header, workflow and release steps, and as many of the same files as possible (see [Differences from FS-UAE 5](#differences-from-fs-uae-5)).
+The scripts that make FS-UAE 3's dists (the Linux, Windows and macOS downloads), check them, and publish them on GitHub. They are FS-UAE 5's dist scripts ([FrodeSolheim/fs-uae](https://github.com/FrodeSolheim/fs-uae), in the same place), adapted to FS-UAE 3: the same versions, build header, workflow and release steps, and as many of the same files as possible (see [Differences from FS-UAE 5](#differences-from-fs-uae-5)).
 
 ## Usage
 
@@ -75,7 +75,7 @@ FS-UAE logs the build header first, so that it is at the top of stdout and of it
 
 ```text
 FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c
-  Origin: Official build (FrodeSolheim/fs-uae, GitHub Actions run 1234567890)
+  Origin: Official build (FrodeSolheim/fs-uae-3, GitHub Actions run 1234567890)
   Commit: adcb9e8f1c50418e088dc61ecc60fe00e918224f
   Build date: 2026-11-26 20:20:46 UTC
   Triplet: x86_64-linux-gnu
@@ -87,7 +87,7 @@ FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c
 
 It is made by `src/fs-uae/fsuae-buildinfo.c`, from configure's `FSUAE_VERSION`, `FSUAE_BUILD_ORIGIN` (default `Unofficial build`), `FSUAE_BUILD_COMMIT` (default: from git in a git checkout, otherwise `unknown`) and `FSUAE_BUILD_ENVIRONMENT` (default `unknown`), and `SOURCE_DATE_EPOCH` for the build date (default: when configure ran). The dist scripts set them from `FSUAE_DIST_ORIGIN`, the commit and `FSUAE_DIST_ENVIRONMENT` (default: the operating system, and the Docker or runner image), and the dist check checks that the program has them.
 
-Only the dist workflow's runs in `FrodeSolheim/fs-uae` (pushes to `fs-uae-3`, tags and manual runs, not pull requests) say "Official build"; pull requests say `Unofficial build (FrodeSolheim/fs-uae, GitHub Actions run <run ID>, pull request <n>)`, forks `Unofficial build (<owner>/<repository>, GitHub Actions run <run ID>)`, and everything else `Unofficial build` unless whoever builds it sets an origin. The origin is self-declared: what proves where a download comes from is the macOS signature and the `SHA256SUMS` on the release page.
+Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags and manual runs, not pull requests) say "Official build"; pull requests say `Unofficial build (FrodeSolheim/fs-uae-3, GitHub Actions run <run ID>, pull request <n>)`, forks `Unofficial build (<owner>/<repository>, GitHub Actions run <run ID>)`, and everything else `Unofficial build` unless whoever builds it sets an origin. The origin is self-declared: what proves where a download comes from is the macOS signature and the `SHA256SUMS` on the release page.
 
 ## Files
 
@@ -103,9 +103,9 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae` (pushes to `fs-uae-3`, ta
 | `macho.py` | Reads Mach-O files for the dist check's macOS checks, without macOS tools. |
 | `dmg.py` | Mounts a `.dmg` read-only with `hdiutil` (on a Mac), for the dist check. |
 | `smoke.py` | The smoke test: `smoke.py <archive or dist directory> <triplet>` starts a Linux dist headless and checks the build header at the top of its log file. Run by the dist workflow for Linux x86_64. |
-| `release_files.py` | Gathers the files of a GitHub release from a workflow run's artifacts and writes `SHA256SUMS`; with `--dev`, those of the `fs-uae-3-dev` pre-release. |
+| `release_files.py` | Gathers the files of a GitHub release from a workflow run's artifacts and writes `SHA256SUMS`; with `--dev`, those of the `dev` pre-release. |
 | `draft-release` | Makes the draft GitHub Release for a tag with `gh`, or replaces the files of an existing draft. |
-| `dev_release.py` | Replaces the files of the rolling `fs-uae-3-dev` pre-release with `gh`. |
+| `dev_release.py` | Replaces the files of the rolling `dev` pre-release with `gh`. |
 | `macos/` | The `.dmg` settings (`settings.py`, for dmgbuild) and `signing-keychain`, which puts the signing certificate from the workflow's secrets into a temporary keychain. The app's `Info.plist.in`, icons and entitlements are in `dist/macos`. |
 
 ## Environment variables
@@ -124,21 +124,21 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae` (pushes to `fs-uae-3`, ta
 
 Two workflows in `.github/workflows` build FS-UAE 3 on GitHub, with the same scripts as locally:
 
-- **`dist.yml`** makes all the dists on every pull request to `fs-uae-3`, push to `fs-uae-3` and `v*` tag, and on manual runs: Linux x86_64 and aarch64 on Ubuntu 22.04 runners of their architecture, Windows on an Ubuntu 24.04 runner with the cross-build, and macOS arm64 and x86_64 on macOS 15 runners. Each dist passes the dist check, and the Linux x86_64 dist is also smoke-tested. The archives are kept as workflow artifacts.
+- **`dist.yml`** makes all the dists on every pull request to `main`, push to `main` and `v*` tag, and on manual runs: Linux x86_64 and aarch64 on Ubuntu 22.04 runners of their architecture, Windows on an Ubuntu 24.04 runner with the cross-build, and macOS arm64 and x86_64 on macOS 15 runners. Each dist passes the dist check, and the Linux x86_64 dist is also smoke-tested. The archives are kept as workflow artifacts.
   - For a `v*` tag, the release job makes a draft GitHub Release with the dists, the source tarball and `SHA256SUMS` ([Making a release](#making-a-release)).
-  - For a push to `fs-uae-3` of `FrodeSolheim/fs-uae`, the `dev-release` job puts the dists into the rolling [`fs-uae-3-dev` pre-release](https://github.com/FrodeSolheim/fs-uae/releases/tag/fs-uae-3-dev), at `https://github.com/FrodeSolheim/fs-uae/releases/download/fs-uae-3-dev/FS-UAE_dev_<OS>_<arch>.<extension>`, with `SHA256SUMS` whose first line names the version. It is never marked as the latest release, and an earlier push whose dists finish later does not replace a newer build.
-- **`source.yml`** makes the source tarball (`make distcheck`) on every pull request to `fs-uae-3`, push to `fs-uae-3` and manual run, and keeps it as the `source` artifact. For tags, `dist.yml` runs it, and the tarball goes into the draft release.
+  - For a push to `main` of `FrodeSolheim/fs-uae-3`, the `dev-release` job puts the dists into the rolling [`dev` pre-release](https://github.com/FrodeSolheim/fs-uae-3/releases/tag/dev), at `https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/FS-UAE_dev_<OS>_<arch>.<extension>`, with `SHA256SUMS` whose first line names the version. It is never marked as the latest release, and an earlier push whose dists finish later does not replace a newer build.
+- **`source.yml`** makes the source tarball (`make distcheck`) on every pull request to `main`, push to `main` and manual run, and keeps it as the `source` artifact. For tags, `dist.yml` runs it, and the tarball goes into the draft release.
 
-FS-UAE 5 has the same workflows on `main` of the same repository. The two do not share caches (the keys here start with `fs-uae-3-`), concurrency groups or the dev pre-release (FS-UAE 5's is `dev`).
+FS-UAE 5 has the same workflows in `FrodeSolheim/fs-uae`. (Until 3.2.35, FS-UAE 3 was the `fs-uae-3` branch there, and its releases up to 3.2.35 are still there.)
 
 ### Signing the macOS dists
 
-The macOS dists are signed with the Developer ID certificate and notarized for `v*` tags, and for pushes to `fs-uae-3` and manual runs on `fs-uae-3` of `FrodeSolheim/fs-uae` (which fail without the secrets); pushes and manual runs on `fs-uae-3` in forks are signed when the secrets are there and otherwise made unsigned with a warning; pull requests are never signed (the app is signed ad hoc). The secrets are FS-UAE 5's: `MACOS_CERTIFICATE_P12` (the Developer ID Application certificate with its key, a `.p12` file in base64), `MACOS_CERTIFICATE_PASSWORD`, `NOTARYTOOL_APPLE_ID`, `NOTARYTOOL_PASSWORD` and `NOTARYTOOL_TEAM_ID`. The identity is `Developer ID Application: Frode Solheim (<team ID>)`.
+The macOS dists are signed with the Developer ID certificate and notarized for `v*` tags, and for pushes to `main` and manual runs on `main` of `FrodeSolheim/fs-uae-3` (which fail without the secrets); pushes and manual runs on `main` in forks are signed when the secrets are there and otherwise made unsigned with a warning; pull requests are never signed (the app is signed ad hoc). The secrets are the same as FS-UAE 5's (set them in both repositories with `Scripts/SetGitHubSecrets.sh` in the Amiga workspace): `MACOS_CERTIFICATE_P12` (the Developer ID Application certificate with its key, a `.p12` file in base64), `MACOS_CERTIFICATE_PASSWORD`, `NOTARYTOOL_APPLE_ID`, `NOTARYTOOL_PASSWORD` and `NOTARYTOOL_TEAM_ID`. The identity is `Developer ID Application: Frode Solheim (<team ID>)`.
 
 ## Making a release
 
 1. Check that `AC_INIT` in `configure.ac` has the version to release, that the `Version <version>:` section of `ChangeLog` is complete, and that the workflows passed for the commit.
-2. Tag the commit on `fs-uae-3` and push the tag:
+2. Tag the commit on `main` and push the tag:
 
    ```sh
    git tag -a v3.2.36 -m "FS-UAE 3.2.36"
@@ -148,18 +148,18 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 3. The dist workflow builds the tag. A tag that is not `v<version>` for `AC_INIT` fails the dists. When every dist and the source tarball are done, the `release` job makes a **draft** GitHub Release of the tag with the archives, the source tarball and `SHA256SUMS` (`release_files.py`, `draft-release`). Nothing is published automatically; running the workflow again for the tag replaces the draft's files.
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.2.36`, `Origin: Official build ...`).
 5. Make the Windows installer from the release's Windows zip (`dist/windows/installer`) and add it to the draft, if wanted.
-6. Edit the title and notes, and publish the release. Leave "Set as the latest release" unchecked: the latest release of the repository is FS-UAE 5's (the draft is made with `--latest=false`).
+6. Edit the title and notes, and publish the release.
 7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `Version <next>:` section at the top of `ChangeLog`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
 
-To fix a failed tag build before the release is published, delete the draft (if any) and the tag, fix the problem on `fs-uae-3`, and tag again. After the release is published, its tag is never moved.
+To fix a failed tag build before the release is published, delete the draft (if any) and the tag, fix the problem on `main`, and tag again. After the release is published, its tag is never moved.
 
 ## Differences from FS-UAE 5
 
 The scripts are kept as close to FS-UAE 5's as FS-UAE 3 allows, so that changes can be copied between them:
 
 - **The same as FS-UAE 5's:** `version.py`, `macos/signing-keychain`; the env system (`od-fs/build/env`: `shell`, `clean`, `scripts/` and the recipes for GLib, gettext, libffi, libiconv, libmpeg2, libpng and zlib); `od-fs/build/triplet.sh`, `build-dir.sh` and `scripts/standalone.py`; `od-fs/build/linux/apt-packages`, `config.site` and the CMake toolchain files; the Windows cross-build's `common.sh` and `quasi-msys2.sh`, `../extra-libs.sh`, the MSYS2 keyring, and quasi-msys2 itself.
-- **FS-UAE 5's with small, generic changes** (which could go back into FS-UAE 5 to make them the same): `linux_libs.py` and `macho.py` (`from __future__ import annotations`, for Python 3.9), `common.sh` (`dist_os_arch`), `env/setup` (no build Python in cross mode when there is no Python recipe), `../copy-windows-dlls.py` (`--no-python`), and the Docker wrappers (their own image names).
-- **FS-UAE 5's, adapted** (as below): `dist`, `build.sh`, `dmg.py`, `release_files.py`, `dev_release.py`, `draft-release`, `macos/settings.py`, the Dockerfiles, package lists and READMEs, the cross-build's `dist`, and `../update-msys2.sh` (comments).
+- **FS-UAE 5's with small, generic changes** (which could go back into FS-UAE 5 to make them the same): `linux_libs.py`, `macho.py` and `dev_release.py` (`from __future__ import annotations`, for Python 3.9), `common.sh` (`dist_os_arch`), `env/setup` (no build Python in cross mode when there is no Python recipe), `../copy-windows-dlls.py` (`--no-python`), and the Docker wrappers (their own image names).
+- **FS-UAE 5's, adapted** (as below): `dist`, `build.sh`, `dmg.py`, `release_files.py`, `draft-release` (the `ChangeLog` path), `macos/settings.py`, the Dockerfiles, package lists and READMEs, the cross-build's `dist`, and `../update-msys2.sh` (comments).
 - **FS-UAE 3's own:** `assemble.sh`, `check.py` and `smoke.py` (FS-UAE 5's structure and checks, for FS-UAE 3's dists), the `sdl2` and `openal-soft` recipes, and the MSYS2 snapshot.
 
 What is different, and why:
@@ -169,5 +169,5 @@ What is different, and why:
 - **Ubuntu 22.04** for the Linux dists (glibc 2.35, as FS-UAE 3's dists have been built), not 24.04. The Windows cross-build stays on Ubuntu 24.04, which has Clang 20.
 - **The code generators.** FS-UAE 3's build builds and runs its own code generators (the CPU emulation and the blitter), which cannot run when cross-compiling (the Windows dist, and a Linux dist for the other architecture), so `build.sh` runs them in a native build first and configures the cross build with `--disable-codegen`. FS-UAE 5 has no generators (it compiles WinUAE's generated sources).
 - **The layout and names.** The dists are FS-UAE 3's plugin folder (`assemble.sh`), and the archives have FS-UAE 3's (and FS-UAE Launcher 3's) names, `FS-UAE_<version>_<OS>_<arch>`, not `FS-UAE-<version>-<triplet>`; the source tarball is `.tar.xz`. `assemble.sh`, `check.py`, `smoke.py` and `release_files.py` are FS-UAE 3's for this; the `.dmg` has only the app (`macos/settings.py`, `dmg.py`).
-- **The repository.** FS-UAE 3 is the `fs-uae-3` branch of the repository whose `main` is FS-UAE 5: its dev pre-release is `fs-uae-3-dev` (`dev_release.py`), its releases are not made the latest (`draft-release`), and the workflows' cache keys and concurrency groups are its own.
+- **The repository.** FS-UAE 3 is `FrodeSolheim/fs-uae-3`; the workflows check for it where FS-UAE 5's check for `FrodeSolheim/fs-uae`.
 - **Development builds** of FS-UAE 3 use the autotools build at the top of the tree (`./bootstrap`, `./configure`, `make`); there is no `od-fs/configure`, no development cross-build for Windows and no native MSYS2 dist.

@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
-"""Replaces the files of the rolling "fs-uae-3-dev" pre-release on GitHub with those of a newer
-build of the fs-uae-3 branch, so that the latest development build of FS-UAE 3 can be downloaded
-without a GitHub account, from links that stay the same
-(https://github.com/<owner>/<repo>/releases/download/fs-uae-3-dev/<name>). (FS-UAE 5, on main of
-the same repository, has the pre-release of the tag "dev".)
+"""Replaces the files of the rolling "dev" pre-release on GitHub with those of a newer build of
+main, so that the latest development build can be downloaded without a GitHub account, from links
+that stay the same (https://github.com/<owner>/<repo>/releases/download/dev/<name>).
 
 Usage: dev_release.py --commit <commit> --version <version> <directory>
 
@@ -12,10 +10,9 @@ The directory has the files of the build of the commit and their SHA256SUMS
 version is its dist version (version.py). Every file in it is uploaded. Runs in the git checkout of
 the commit (with the whole history) and calls gh (the GitHub CLI) for the repository GH_REPO, with
 the token in GH_TOKEN. Used by the dev release job of .github/workflows/dist.yml, for pushes to
-fs-uae-3.
+main.
 
-The pre-release is one long-lived GitHub release of the tag "fs-uae-3-dev" (not v*, so version.py
-does not
+The pre-release is one long-lived GitHub release of the tag "dev" (not v*, so version.py does not
 take a build of it for a release build), marked as a pre-release and never as the latest release.
 It is kept and updated rather than deleted and made again for every build: the links are the same
 either way, but a new release would notify everyone who watches the repository's releases on every
@@ -25,10 +22,9 @@ makes it (and the tag). Every run then:
 
 1. Does nothing if the tag is already at a newer commit: the dists of an earlier push can finish
    after those of a later one. The checkout is made when the job starts, after the previous dev
-   release job (the job's concurrency group), so it has the tag's commit, and the commits of the
-   branch up to this one; the commit is older if it is an ancestor of the tag's. (After a
-   force-push to the branch, a build of a commit that is no longer on it is not recognized as
-   older.)
+   release job (the job's concurrency group), so it has the tag's commit, and the commits of main
+   up to this one; the commit is older if it is an ancestor of the tag's. (After a force-push to
+   main, a build of a commit that is no longer on main is not recognized as older.)
 2. Uploads the files under temporary names (incoming-<name>), first deleting any that an earlier,
    failed run left. A failure here (most of the time is spent uploading) leaves the previous build
    as it was.
@@ -55,9 +51,7 @@ from typing import Any
 
 from release_files import CHECKSUMS, sha256
 
-DEV_TAG = "fs-uae-3-dev"
-# The branch the pre-release has the builds of.
-DEV_BRANCH = "fs-uae-3"
+DEV_TAG = "dev"
 # The prefix of the files of a build while they are uploaded, before they replace the previous
 # build's.
 INCOMING_PREFIX = "incoming-"
@@ -145,10 +139,8 @@ def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
     server = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
     link = f"[{commit[:10]}]({server}/{repo}/commit/{commit})"
     notes = (
-        f"FS-UAE {version}, a development build of {link} on `{DEV_BRANCH}`. It is not a "
-        "release.\n\n"
-        f"Every push to `{DEV_BRANCH}` replaces the files with those of its build, under the same "
-        "names, "
+        f"FS-UAE {version}, a development build of {link} on `main`. It is not a release.\n\n"
+        "Every push to `main` replaces the files with those of its build, under the same names, "
         "so links to them always give the latest build. The files can be checked with "
         "`sha256sum -c SHA256SUMS`; its first line names the version.\n\n"
         'There is no source tarball (`make dist`); the "Source code" archives of this '

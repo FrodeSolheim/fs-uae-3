@@ -7,9 +7,9 @@ name: Source
 
 on:
   push:
-    branches: [fs-uae-3]
+    branches: [main]
   pull_request:
-    branches: [fs-uae-3]
+    branches: [main]
   workflow_dispatch:
   # For v* tags, the dist workflow (dist.yml) runs this one, and releases the tarball.
   workflow_call:

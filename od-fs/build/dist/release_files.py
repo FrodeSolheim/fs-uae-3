@@ -18,7 +18,7 @@ format sha256sum -c takes, with bare file names. Other artifacts are left out, s
 notarization logs of failed jobs. A missing release file is an error, so that a release never lacks
 a platform.
 
-With --dev, the files are those of the dev pre-release, which every push to fs-uae-3 replaces: the
+With --dev, the files are those of the dev pre-release, which every push to main replaces: the
 archives under names without the version, FS-UAE_dev_<OS>_<arch>.<extension>, so that links to them
 always give the latest build, and no source tarball (see dev_release.py). SHA256SUMS then starts
 with a comment line, "# FS-UAE <version>", which sha256sum -c skips.
