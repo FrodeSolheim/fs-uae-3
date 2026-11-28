@@ -3,16 +3,16 @@
 set -e
 # --------------------------------------------------------------------------------------------------
 
-PACKAGE=openal-soft-1.24.3
+PACKAGE=openal-soft-1.25.2
 PACKAGE_REVISION=0
-CHECKSUM=cb5e6197a1c0da0edcf2a81024953cc8fa8545c3b9474e48c852af709d587892
+CHECKSUM=1dbaac44e7579d5bc8847ca8db4b2e8b9fd3961041f35ee20def4958301e1089
 
 # --------------------------------------------------------------------------------------------------
 . "$PACKAGE_PRE"
 # --------------------------------------------------------------------------------------------------
 
 "$BUILD_ENV_DIR/scripts/download.py" \
-https://fs-uae.net/files/openal-soft-1.24.3.tar.bz2 \
+https://fs-uae.net/files/$PACKAGE.tar.bz2 \
 sha256:$CHECKSUM
 
 tar xf "$PACKAGE_SOURCES/$PACKAGE.tar.bz2"

@@ -10,6 +10,7 @@ Version 3.2.36:
   dists are made by GitHub Actions for every push and tag, with draft releases
   for tags and the rolling dev pre-release (now in the repository
   FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.
+* Updated SDL2 to 2.32.10 and OpenAL Soft to 1.25.2 in the downloads.
 
 Version 3.2.35:
 

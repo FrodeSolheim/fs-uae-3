@@ -6,9 +6,9 @@ set -e
 # Dependency: pulseaudio?
 # Dependency: wayland?
 
-PACKAGE=SDL2-2.32.6
+PACKAGE=SDL2-2.32.10
 PACKAGE_REVISION=0
-CHECKSUM=6a7a40d6c2e00016791815e1a9f4042809210bdf10cc78d2c75b45c4f52f93ad
+CHECKSUM=5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165
 
 # --------------------------------------------------------------------------------------------------
 . "$PACKAGE_PRE"
