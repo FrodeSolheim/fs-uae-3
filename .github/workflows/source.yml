@@ -1,5 +1,5 @@
 # The FS-UAE 3 source tarball (make distcheck, fs-uae-<version>.tar.xz): bootstrap, configure and
-# make distcheck on Ubuntu 22.04, with the libraries from Ubuntu's packages, as a Linux distribution
+# make distcheck on Ubuntu 24.04, with the libraries from Ubuntu's packages, as a Linux distribution
 # builds it. The tarball is kept as an artifact. For v* tags, the dist workflow (dist.yml) runs this
 # workflow as a job of its own and puts the tarball in the draft release.
 
@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   source:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     steps:
       # Only the commit: configure takes the version from git (od-fs/build/dist/version.py), which
       # makes it from the commit alone (and the tag, for a tag build: the checkout of a tag has it),
@@ -30,7 +30,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              autoconf automake build-essential gettext libtool pkg-config python3 zip \
+              autoconf automake build-essential gettext libtool pkgconf python3 zip \
               libgl-dev libglib2.0-dev libmpeg2-4-dev libopenal-dev libpng-dev libsdl2-dev \
               libx11-dev zlib1g-dev
 

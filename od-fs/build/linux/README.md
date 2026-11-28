@@ -1,6 +1,6 @@
 # Linux dist environment
 
-The environment the Linux dists of FS-UAE 3 are made in: Ubuntu 22.04 (glibc 2.35), so that the dists run on every Linux distribution with glibc 2.35 or newer, whatever the host runs. Locally it is a Docker image; on GitHub, the dist workflow installs the same packages on Ubuntu 22.04 runners. See [the dist scripts' README](../dist/README.md) for the dists.
+The environment the Linux dists of FS-UAE 3 are made in: Ubuntu 24.04 (glibc 2.39), so that the dists run on every Linux distribution with glibc 2.39 or newer, whatever the host runs. Locally it is a Docker image; on GitHub, the dist workflow installs the same packages on Ubuntu 24.04 runners. See [the dist scripts' README](../dist/README.md) for the dists.
 
 ## Usage
 
@@ -17,7 +17,7 @@ The make targets run the dist entry script (`od-fs/build/dist/dist <triplet>`) w
 
 | File | Does |
 | --- | --- |
-| `Dockerfile` | The image: `ubuntu:22.04` with the packages in `apt-packages.txt`, for both architectures (multi-arch): the build tools for the image's own architecture, the development packages for x86_64 and aarch64, and the cross compiler for the other architecture. It holds only Ubuntu packages: SDL2 and OpenAL Soft are built by the env system at dist time, into the mounted project. |
+| `Dockerfile` | The image: `ubuntu:24.04` with the packages in `apt-packages.txt`, for both architectures (multi-arch): the build tools for the image's own architecture, the development packages for x86_64 and aarch64, and the cross compiler for the other architecture. It holds only Ubuntu packages: SDL2 and OpenAL Soft are built by the env system at dist time, into the mounted project. |
 | `docker-run` | Runs a command in a throwaway container made from the image (built first, quick when cached): as your own user, with `HOME=/tmp`, the project directory mounted at the same path as on the host (the env prefixes and build directories have absolute paths in them), and a TTY only when run from a terminal. |
 | `apt-packages.txt` | The Ubuntu packages: `[tools]` (for the build machine) and `[libraries]` (development packages for the dist's architecture, as plain names). |
 | `apt-packages` | Prints a section of `apt-packages.txt`: `apt-packages tools` or `apt-packages libraries`. The Dockerfile and the dist workflow use it; the workflow appends the runner's architecture to the libraries (`libglib2.0-dev:arm64`). |
@@ -36,4 +36,4 @@ The make targets run the dist entry script (`od-fs/build/dist/dist <triplet>`) w
 
 ## Without Docker
 
-On Ubuntu 22.04 (as on the GitHub runners), the dist entry script (`od-fs/build/dist/dist`) also runs directly, once the packages in `apt-packages.txt` are installed for the host's architecture: the Linux job of the dist workflow (`.github/workflows/dist.yml`) shows how. On newer systems it works too, but the dist then needs their newer glibc. Cross-compiling needs the other architecture's development packages and cross compiler too, as the image has them.
+On Ubuntu 24.04 (as on the GitHub runners), the dist entry script (`od-fs/build/dist/dist`) also runs directly, once the packages in `apt-packages.txt` are installed for the host's architecture: the Linux job of the dist workflow (`.github/workflows/dist.yml`) shows how. On newer systems it works too, but the dist then needs their newer glibc. Cross-compiling needs the other architecture's development packages and cross compiler too, as the image has them.

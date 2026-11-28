@@ -251,7 +251,7 @@ if [ "$OS" = "LINUX" ]; then
 
 # The libraries the executables need, directly or through other libraries, found by walking their
 # dependencies (linux_libs.py, which reads the ELF files without running them): SDL2 and OpenAL Soft
-# from the env prefix, the others from the system (Ubuntu 22.04), except those on its exclusion
+# from the env prefix, the others from the system (Ubuntu 24.04), except those on its exclusion
 # list, which must come from the user's system (glibc, libstdc++, GL, X11, audio and so on). It
 # fails if a needed library is in neither.
 python3 "$PROJECT_DIR/od-fs/build/dist/linux_libs.py" \

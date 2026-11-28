@@ -1,5 +1,5 @@
-# Build environment for the Linux dists: Ubuntu 22.04 (glibc 2.35), so the dists run on every
-# Linux with glibc 2.35 or newer. docker-run (in this directory) builds the image and runs a command
+# Build environment for the Linux dists: Ubuntu 24.04 (glibc 2.39), so the dists run on every
+# Linux with glibc 2.39 or newer. docker-run (in this directory) builds the image and runs a command
 # in a throwaway container, which is what "make -C od-fs dist-linux" does.
 #
 # The image is multi-arch: on an amd64 host it makes the x86_64-linux-gnu dist natively and the
@@ -11,22 +11,34 @@
 # where later runs reuse them. A cross-compiled dist uses the toolchain files and config.site in
 # this directory.
 
-FROM ubuntu:22.04
+FROM ubuntu:24.04
 
 COPY apt-packages apt-packages.txt /tmp/apt/
 
 # Ubuntu serves amd64 from archive.ubuntu.com and security.ubuntu.com, and arm64 from
 # ports.ubuntu.com, so each source is limited to its architecture (whichever the host is).
-RUN for suite in jammy jammy-updates jammy-backports; do \
-        echo "deb [arch=amd64] http://archive.ubuntu.com/ubuntu/ $suite" \
-            "main restricted universe multiverse"; \
-    done > /etc/apt/sources.list \
- && echo "deb [arch=amd64] http://security.ubuntu.com/ubuntu/ jammy-security" \
-        "main restricted universe multiverse" >> /etc/apt/sources.list \
- && for suite in jammy jammy-updates jammy-backports jammy-security; do \
-        echo "deb [arch=arm64] http://ports.ubuntu.com/ubuntu-ports/ $suite" \
-            "main restricted universe multiverse"; \
-    done >> /etc/apt/sources.list
+RUN printf '%s\n' \
+        'Types: deb' \
+        'URIs: http://archive.ubuntu.com/ubuntu/' \
+        'Suites: noble noble-updates noble-backports' \
+        'Components: main restricted universe multiverse' \
+        'Architectures: amd64' \
+        'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+        '' \
+        'Types: deb' \
+        'URIs: http://security.ubuntu.com/ubuntu/' \
+        'Suites: noble-security' \
+        'Components: main restricted universe multiverse' \
+        'Architectures: amd64' \
+        'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+        '' \
+        'Types: deb' \
+        'URIs: http://ports.ubuntu.com/ubuntu-ports/' \
+        'Suites: noble noble-updates noble-backports noble-security' \
+        'Components: main restricted universe multiverse' \
+        'Architectures: arm64' \
+        'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg' \
+        > /etc/apt/sources.list.d/ubuntu.sources
 
 # The other architecture: its Debian name and the name in its cross compiler's package names. (The
 # lists are read first, so that an error in the file stops the build.)

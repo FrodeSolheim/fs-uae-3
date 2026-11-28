@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Runs a command in a throwaway Docker container made from the Dockerfile in this directory (Ubuntu
-# 22.04 with the packages from apt-packages.txt), so the Linux dists are made in the same
+# 24.04 with the packages from apt-packages.txt), so the Linux dists are made in the same
 # environment whatever the host runs. "make -C od-fs dist-linux" uses it to run the dist entry
 # script.
 #

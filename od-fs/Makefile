@@ -26,7 +26,7 @@ default:
 LINUX_TRIPLET = $(UNAME_M:arm64=aarch64)-linux-gnu
 MACOS_TRIPLET = $(UNAME_M:aarch64=arm64)-apple-darwin
 
-# The Linux dists, in the multi-arch Ubuntu 22.04 Docker image (build/linux): dist-linux for the
+# The Linux dists, in the multi-arch Ubuntu 24.04 Docker image (build/linux): dist-linux for the
 # host's architecture, and dist-linux-x86_64 and dist-linux-aarch64 for either, natively or with the
 # cross compiler in the image. The env prefix with SDL2 and OpenAL Soft is set up (or reused) in
 # ../.build/env/<triplet> (FSUAE_ENV_DIR).

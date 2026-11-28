@@ -11,7 +11,7 @@ od-fs/build/dist/dist [<triplet> [<make argument>...]]
 makes a complete dist for the triplet (default: the host's) in the current environment: it configures FS-UAE and builds it, assembles the dist, writes its archive and runs the dist check on it. It does not set up an environment: the make targets run it in the environment for each platform, and the dist workflow (`.github/workflows/dist.yml`) runs it on GitHub's runners:
 
 ```sh
-make -C od-fs dist-linux           # Linux, for this machine's architecture, in Docker (Ubuntu 22.04)
+make -C od-fs dist-linux           # Linux, for this machine's architecture, in Docker (Ubuntu 24.04)
 make -C od-fs dist-linux-aarch64   # Linux aarch64 or x86_64, in Docker (cross-compiled when it is
 make -C od-fs dist-linux-x86_64    # not this machine's architecture)
 make -C od-fs dist-windows         # Windows, cross-compiled in Docker
@@ -48,7 +48,7 @@ The version is made from `AC_INIT` in `configure.ac` and git (see [Versions](#ve
 
 The plugin folder is FS-UAE 3's, as FS-UAE Launcher finds it: `FS-UAE/` with `Plugin.ini`, `Version.txt`, `ReadMe.txt`, `Licenses/` and `Locale/` (the translations), and `FS-UAE/<OS>/<arch>/` with `fs-uae`, `fs-uae-device-helper`, `fs-uae.dat`, `Version.txt` and the libraries.
 
-- **Linux**: built on Ubuntu 22.04, so it runs on Linux distributions with glibc 2.35 or newer. It bundles every library it needs next to the executables (rpath `$ORIGIN`), except those that must come from the user's system: glibc, `libstdc++`, `libgcc_s`, OpenGL/EGL/GLX, X11/xcb/Wayland, ALSA/PulseAudio/PipeWire/JACK, D-Bus, udev and DRM/GBM (`EXCLUDED` in `linux_libs.py`). SDL2 and OpenAL Soft are built with the env system (the same versions as for macOS); the other libraries (GLib, libpng, libmpeg2, zlib) come from Ubuntu 22.04.
+- **Linux**: built on Ubuntu 24.04, so it runs on Linux distributions with glibc 2.39 or newer. It bundles every library it needs next to the executables (rpath `$ORIGIN`), except those that must come from the user's system: glibc, `libstdc++`, `libgcc_s`, OpenGL/EGL/GLX, X11/xcb/Wayland, ALSA/PulseAudio/PipeWire/JACK, D-Bus, udev and DRM/GBM (`EXCLUDED` in `linux_libs.py`). SDL2 and OpenAL Soft are built with the env system (the same versions as for macOS); the other libraries (GLib, libpng, libmpeg2, zlib) come from Ubuntu 24.04.
 - **Windows**: cross-compiled on Linux with Clang against the pinned MSYS2 MINGW64 packages (`od-fs/build/windows/msys2`), and bundles the DLLs FS-UAE needs.
 - **macOS**: every library built with the env system, for macOS 10.13 or newer on x86_64 (11.0 on arm64).
 
@@ -79,10 +79,10 @@ FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c
   Commit: adcb9e8f1c50418e088dc61ecc60fe00e918224f
   Build date: 2026-11-26 20:20:46 UTC
   Triplet: x86_64-linux-gnu
-  Compiler: GCC 11.4.0
-  Built with: SDL 2.32.6, GLib 2.72.4
-  Build environment: Ubuntu 22.04.5 LTS; GitHub Actions runner image ubuntu22 20261109.1.0
-  Running with: SDL 2.32.6, GLib 2.72.4
+  Compiler: GCC 13.3.0
+  Built with: SDL 2.32.10, GLib 2.80.0
+  Build environment: Ubuntu 24.04.5 LTS; GitHub Actions runner image ubuntu24 20261109.1.0
+  Running with: SDL 2.32.10, GLib 2.80.0
 ```
 
 It is made by `src/fs-uae/fsuae-buildinfo.c`, from configure's `FSUAE_VERSION`, `FSUAE_BUILD_ORIGIN` (default `Unofficial build`), `FSUAE_BUILD_COMMIT` (default: from git in a git checkout, otherwise `unknown`) and `FSUAE_BUILD_ENVIRONMENT` (default `unknown`), and `SOURCE_DATE_EPOCH` for the build date (default: when configure ran). The dist scripts set them from `FSUAE_DIST_ORIGIN`, the commit and `FSUAE_DIST_ENVIRONMENT` (default: the operating system, and the Docker or runner image), and the dist check checks that the program has them.
@@ -124,7 +124,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 
 Two workflows in `.github/workflows` build FS-UAE 3 on GitHub, with the same scripts as locally:
 
-- **`dist.yml`** makes all the dists on every pull request to `main`, push to `main` and `v*` tag, and on manual runs: Linux x86_64 and aarch64 on Ubuntu 22.04 runners of their architecture, Windows on an Ubuntu 24.04 runner with the cross-build, and macOS arm64 and x86_64 on macOS 15 runners. Each dist passes the dist check, and the Linux x86_64 dist is also smoke-tested. The archives are kept as workflow artifacts.
+- **`dist.yml`** makes all the dists on every pull request to `main`, push to `main` and `v*` tag, and on manual runs: Linux x86_64 and aarch64 on Ubuntu 24.04 runners of their architecture, Windows on an Ubuntu 24.04 runner with the cross-build, and macOS arm64 and x86_64 on macOS 15 runners. Each dist passes the dist check, and the Linux x86_64 dist is also smoke-tested. The archives are kept as workflow artifacts.
   - For a `v*` tag, the release job makes a draft GitHub Release with the dists, the source tarball and `SHA256SUMS` ([Making a release](#making-a-release)).
   - For a push to `main` of `FrodeSolheim/fs-uae-3`, the `dev-release` job puts the dists into the rolling [`dev` pre-release](https://github.com/FrodeSolheim/fs-uae-3/releases/tag/dev), at `https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/FS-UAE_dev_<OS>_<arch>.<extension>`, with `SHA256SUMS` whose first line names the version. It is never marked as the latest release, and an earlier push whose dists finish later does not replace a newer build.
 - **`source.yml`** makes the source tarball (`make distcheck`) on every pull request to `main`, push to `main` and manual run, and keeps it as the `source` artifact. For tags, `dist.yml` runs it, and the tarball goes into the draft release.
@@ -166,7 +166,6 @@ What is different, and why:
 
 - **No Python.** FS-UAE 3 embeds no Python, so nothing bundles or byte-compiles one, the dist check has no Python checks, and the Windows cross-build builds no build Python. Python (3.9 or newer, the macOS system Python is enough) is only needed for the scripts and for configure's version from git.
 - **The libraries.** FS-UAE 3 uses SDL2, GLib, OpenAL and libpng, so the env packages (`od-fs/build/env/linux.txt`, `macos.txt`), the env recipes (`sdl2`, `openal-soft`), the Ubuntu packages and the MSYS2 snapshot (`od-fs/build/windows/msys2`) are its own.
-- **Ubuntu 22.04** for the Linux dists (glibc 2.35, as FS-UAE 3's dists have been built), not 24.04. The Windows cross-build stays on Ubuntu 24.04, which has Clang 20.
 - **The code generators.** FS-UAE 3's build builds and runs its own code generators (the CPU emulation and the blitter), which cannot run when cross-compiling (the Windows dist, and a Linux dist for the other architecture), so `build.sh` runs them in a native build first and configures the cross build with `--disable-codegen`. FS-UAE 5 has no generators (it compiles WinUAE's generated sources).
 - **The layout and names.** The dists are FS-UAE 3's plugin folder (`assemble.sh`), and the archives have FS-UAE 3's (and FS-UAE Launcher 3's) names, `FS-UAE_<version>_<OS>_<arch>`, not `FS-UAE-<version>-<triplet>`; the source tarball is `.tar.xz`. `assemble.sh`, `check.py`, `smoke.py` and `release_files.py` are FS-UAE 3's for this; the `.dmg` has only the app (`macos/settings.py`, `dmg.py`).
 - **The repository.** FS-UAE 3 is `FrodeSolheim/fs-uae-3`; the workflows check for it where FS-UAE 5's check for `FrodeSolheim/fs-uae`.

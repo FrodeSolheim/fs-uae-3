@@ -1,4 +1,4 @@
-# The Ubuntu 22.04 packages for making the Linux dists, read with apt-packages (in this directory).
+# The Ubuntu 24.04 packages for making the Linux dists, read with apt-packages (in this directory).
 # Used by the Dockerfile here, and by the GitHub runners (.github/workflows/dist.yml).
 #
 # [tools]: tools that run on the build machine. Always installed without an architecture suffix.
@@ -25,7 +25,7 @@ gettext         # msgfmt (configure)
 git
 libtool
 patchelf        # rpaths in the dist
-pkg-config
+pkgconf
 python3         # env system scripts, version.py, the dist check (3.9+)
 tar
 unzip
