@@ -13,6 +13,8 @@ Version 3.2.36:
 * The Linux downloads are built on Ubuntu 24.04, and need glibc 2.39 or newer
   (Ubuntu 24.04, Debian 13, Fedora 40 or newer).
 * Updated SDL2 to 2.32.10 and OpenAL Soft to 1.25.2 in the downloads.
+* Updated GLib to 2.90.2, libffi to 3.8.2, libiconv to 1.19.1, libpng to
+  1.6.59 and zlib to 1.4 in the macOS downloads.
 
 Version 3.2.35:
 
