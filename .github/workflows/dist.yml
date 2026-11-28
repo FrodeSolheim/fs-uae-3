@@ -154,7 +154,7 @@ jobs:
           ARCHIVE: ${{ steps.archive.outputs.path }}
         run: |
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-              libgl1 libegl1 libasound2
+              libgl1 libegl1 libasound2t64
           python3 od-fs/build/dist/smoke.py --out "$RUNNER_TEMP/smoke" \
               --origin "$FSUAE_DIST_ORIGIN" "$ARCHIVE" "$TRIPLET"
 
