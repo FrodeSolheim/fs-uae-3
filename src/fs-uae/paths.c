@@ -100,6 +100,12 @@ static const char* fs_uae_documents_dir()
 
 /* Large (fsuae-directories.h), so not on the stack. */
 static fsuae_directories_result_t g_directories;
+static bool g_directories_read_only;
+
+void fs_uae_set_directories_read_only(void)
+{
+    g_directories_read_only = true;
+}
 
 static char *absolute_path(const char *path)
 {
@@ -128,6 +134,24 @@ static void exit_with_directories_error(const char *problem,
     fs_log("%s\n", message);
     fprintf(stderr, "%s\n", message);
     exit(1);
+}
+
+/* For a read-only lookup, which goes on without the directories. */
+static void warn_directories_error(const fsuae_directories_error_t *error)
+{
+    char *message;
+    if (error->path[0] && error->line > 0) {
+        message = g_strdup_printf("%s, line %d: %s", error->path, error->line,
+                error->message);
+    } else if (error->path[0]) {
+        message = g_strdup_printf("%s: %s", error->path, error->message);
+    } else {
+        message = g_strdup(error->message);
+    }
+    fs_log("WARNING: Directories: %s\n", message);
+    fprintf(stderr, "Warning: the directories could not be found: %s\n",
+            message);
+    g_free(message);
 }
 
 /* Where the directories come from, for an error about one of them. */
@@ -202,6 +226,7 @@ static const fsuae_directories_result_t *fs_uae_directories(void)
     char *timestamp = g_date_time_format(now, "%Y-%m-%d %H:%M:%S");
     g_date_time_unref(now);
     input.timestamp = timestamp;
+    input.allow_write = !g_directories_read_only;
 
     fs_log("Directories: executable's directory: %s\n",
             input.exe_dir ? input.exe_dir : "(unknown)");
@@ -212,7 +237,12 @@ static const fsuae_directories_result_t *fs_uae_directories(void)
         fs_log("Directories: FS_UAE_BASE_DIR: %s\n", env_base_dir);
     }
 
-    if (!fsuae_directories_resolve(&input, &g_directories)) {
+    bool found = fsuae_directories_resolve(&input, &g_directories);
+    if (!found && g_directories_read_only) {
+        /* Goes on with every directory empty. */
+        warn_directories_error(&g_directories.error);
+        memset(&g_directories, 0, sizeof(g_directories));
+    } else if (!found) {
         const fsuae_directories_error_t *error = &g_directories.error;
         if (error->code == FSUAE_DIRECTORIES_ERROR_INVALID_PATHS_INI ||
                 error->code == FSUAE_DIRECTORIES_ERROR_READ_PATHS_INI) {
@@ -222,18 +252,20 @@ static const fsuae_directories_result_t *fs_uae_directories(void)
         }
         exit_with_directories_error("its directories could not be found.",
                 error, "");
-    }
-    log_directories(&g_directories);
-    if (g_directories.lookup == FSUAE_DIRECTORIES_LOOKUP_CHOSEN &&
-            base_dir_option == NULL) {
-        fs_emu_deprecated("FS_UAE_BASE_DIR is deprecated");
+    } else {
+        log_directories(&g_directories);
+        if (g_directories.lookup == FSUAE_DIRECTORIES_LOOKUP_CHOSEN &&
+                base_dir_option == NULL) {
+            fs_emu_deprecated("FS_UAE_BASE_DIR is deprecated");
+        }
     }
     g_free(timestamp);
     g_free(base_dir_option);
     g_free(env_base_dir);
 
     fsuae_directories_error_t error;
-    if (!fsuae_directories_create_startup_dirs(&g_directories, &error)) {
+    if (found && !g_directories_read_only &&
+            !fsuae_directories_create_startup_dirs(&g_directories, &error)) {
         exit_with_directories_error("a directory could not be created.",
                 &error, paths_ini_hint());
     }

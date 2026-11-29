@@ -376,6 +376,8 @@ int main(int argc, char* argv[])
     flush_stdout();
 
     fs_set_argv(argc, argv);
+    /* Only the keyboards directory is read. */
+    fs_uae_set_directories_read_only();
 
     if (argc < 2 || strcmp(argv[1], "--help") == 0) {
         print_usage();

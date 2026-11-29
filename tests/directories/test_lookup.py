@@ -374,21 +374,34 @@ class DeviceHelperTest(LookupTestCase):
         self.assertFalse(self.data_dir.exists())
         self.assertFalse((self.home / "FS-UAE").exists())
 
-    def test_list_finds_keyboards_in_a_legacy_layout_and_creates_no_data_folder(self) -> None:
+    def files_under_home(self) -> List[Path]:
+        """The files and folders in the home directory, but for libfsemu's early log
+        (~/.local/share/fs-uae/fs-uae.log), which every FS-UAE 3 program writes, and the
+        folders it is in."""
+        early_log_dir = self.home / ".local" / "share" / "fs-uae"
+        return sorted(
+            path
+            for path in self.home.rglob("*")
+            if path != early_log_dir
+            and early_log_dir not in path.parents
+            and path not in early_log_dir.parents
+        )
+
+    def test_list_finds_keyboards_in_a_legacy_layout_and_writes_nothing(self) -> None:
         legacy = self.home / "FS-UAE"
         (legacy / "Kickstarts").mkdir(parents=True)
         self.write(
             legacy / "Data" / "Devs" / "Keyboards" / "My Keyboard.ini",
             "[device]\ntype = keyboard\nattached = 1\n",
         )
+        before = self.files_under_home()
 
         result = self.run_device_helper("--list")
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("K: My Keyboard\n", result.stdout)
-        self.assertIn(f"base_dir = {legacy}", (self.data_dir / "Paths.ini").read_text())
-        self.assertFilesUnder(self.data_dir, ["Paths.ini"])
-        self.assertFalse((legacy / "Keyboards").exists())
+        # Detection runs in memory: no Paths.ini, and no startup directories.
+        self.assertEqual(self.files_under_home(), before)
 
     def test_list_finds_keyboards_in_keyboards_dir(self) -> None:
         self.write(
@@ -398,17 +411,33 @@ class DeviceHelperTest(LookupTestCase):
             self.data_dir / "My Keyboards" / "My Keyboard.ini",
             "[device]\ntype = keyboard\nattached = 1\n",
         )
+        before = self.files_under_home()
 
         result = self.run_device_helper("--list")
 
         self.assertIn("K: My Keyboard\n", result.stdout)
+        self.assertEqual(self.files_under_home(), before)
 
-    def test_list_on_a_new_system_creates_no_data_folder(self) -> None:
+    def test_list_on_a_new_system_writes_and_creates_nothing(self) -> None:
         result = self.run_device_helper("--list")
 
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertTrue((self.data_dir / "Paths.ini").is_file())
-        self.assertFalse((self.data_dir / "Data").exists())
+        self.assertIn("# End\n", result.stdout)
+        self.assertEqual(self.files_under_home(), [])
+
+    def test_list_with_an_invalid_paths_ini_warns_and_lists_without_custom_keyboards(
+        self,
+    ) -> None:
+        text = "[paths]\nbase_dir = .\nnot a key and value\n"
+        paths_ini = self.write(self.data_dir / "Paths.ini", text)
+
+        result = self.run_device_helper("--list")
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("# End\n", result.stdout)
+        self.assertIn(f"{paths_ini}, line 3", result.stderr)
+        self.assertEqual(paths_ini.read_text(), text)
+        self.assertEqual(self.files_under_home(), [self.data_dir, paths_ini])
 
 
 class ErrorTest(LookupTestCase):

@@ -70,6 +70,8 @@ Earlier versions created a `Data` folder in the base directory. FS-UAE no longer
 
 After that, only you change `Paths.ini`. To detect the directories again, delete it. If `Paths.ini` is not valid (a line that is not `key = value`, a key given twice, an empty value, no `base_dir`, or a file that is not UTF-8 text), FS-UAE does not start: it prints the error, with the file and the line, and writes it in the log.
 
+`fs-uae-device-helper`, which FS-UAE Launcher runs to list the input devices, only reads: it finds the keyboards directory the same way, but writes no `Paths.ini` and creates no directories. When `Paths.ini` is not valid, it prints a warning and lists the devices without your custom keyboards.
+
 ### Directories set by hand
 
 Earlier versions read the location of a single directory from a file next to `base-dir` (`kickstarts-dir`, `hard-drives-dir` and the like). These files are no longer read: put the path into `Paths.ini` instead, for example:

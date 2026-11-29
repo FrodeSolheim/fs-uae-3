@@ -1,3 +1,8 @@
+/* Looks up the directories without writing Paths.ini or creating any
+ * directory, and goes on without them when they cannot be found (warning on
+ * stderr). Called before the first lookup, by fs-uae-device-helper. */
+void fs_uae_set_directories_read_only(void);
+
 const char* fs_uae_base_dir(void);
 const char *fs_uae_settings_file(void);
 const char *fs_uae_plugins_dir(void);
