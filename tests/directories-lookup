@@ -1,0 +1,6 @@
+#!/bin/sh
+# FS-UAE's own directory lookup and screenshots directory, with the fs-uae built here
+# (tests/directories).
+PYTHON=${PYTHON:-python3}
+FS_UAE="$PWD/fs-uae" PYTHONDONTWRITEBYTECODE=1 exec "$PYTHON" -m unittest discover \
+    -s "${srcdir:-.}/tests/directories" -v

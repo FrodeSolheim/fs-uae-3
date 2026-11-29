@@ -1,5 +1,5 @@
-Default [base_dir]/Save States
+Default: save_states_dir in Paths.ini
 Example: path/to/save/state/dir
 
 Save states are stored in save_states_dir.
-The default is (My) Documents/FS-UAE/Save States
+The default is save_states_dir in Paths.ini (see Paths and directories).

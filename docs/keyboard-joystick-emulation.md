@@ -32,4 +32,4 @@ FIXME: Missing documentation
 
 ## Disabling the keyboard joystick device
 
-To disable the built-in joystick keyboard emulation, make sure the following (empty) file exists: `FS-UAE/Data/Devs/Keyboard.fs-device-disabled`. You might want to do this if you create other custom joystick keyboard emulation such as [x-arcade](x-arcade.md).
+To disable the built-in joystick keyboard emulation, make sure an (empty) file named `Keyboard.disabled` exists in the keyboards directory (`keyboards_dir`, see [Paths and directories](paths-and-directories.md)). You might want to do this if you create other custom joystick keyboard emulation such as [x-arcade](x-arcade.md).

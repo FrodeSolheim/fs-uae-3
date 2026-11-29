@@ -8,8 +8,11 @@ Specify the name of an alternative floppy drive sound set, such as
 * ST
 * LOUD
 
-You need to provide these files yourself and put them into
-Documents/FS-UAE/Floppy Sounds/. A zip file with the drive sounds can be
+You need to provide these files yourself and put them into the floppy
+sounds directory (`floppy_sounds_dir` in `Paths.ini`, by default
+`Floppy sounds` in the base directory, or `Floppy Sounds` from earlier
+versions; see [Paths and directories](../paths-and-directories.md)).
+A zip file with the drive sounds can be
 downloaded from www.winuae.net (Download section).
 
 The default is to use the included drive sounds. You can also use this

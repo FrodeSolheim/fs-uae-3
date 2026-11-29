@@ -37,6 +37,7 @@ char *fs_uae_decode_path(const char *path);
 
 void fs_uae_init_configs();
 void fs_uae_configure_directories();
+void fs_uae_configure_screenshots_dir(void);
 void fs_uae_configure_amiga_hardware();
 void fs_uae_configure_amiga_model();
 void fs_uae_configure_mouse(void);

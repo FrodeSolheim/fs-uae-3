@@ -1205,9 +1205,9 @@ int main(int argc, char *argv[])
     fs_emu_init_overlays(overlay_names);
     fse_init_early();
 
-    /* Then load the config file and set data dir */
     load_config_file();
-    fs_set_data_dir(fs_uae_data_dir());
+    fs_set_keyboards_dir(fs_uae_keyboards_dir());
+    fs_set_shaders_dir(fs_uae_shaders_dir());
 
     init_i18n();
 
@@ -1263,6 +1263,7 @@ int main(int argc, char *argv[])
     fs_uae_kickstarts_dir();
     fs_uae_configurations_dir();
     fs_uae_init_path_resolver();
+    fs_uae_configure_screenshots_dir();
 
     fs_uae_plugins_init();
 

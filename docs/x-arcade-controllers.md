@@ -9,7 +9,7 @@ title: X-Arcade controllers
 
 If you have an X-Arcade controller, you need to install some special config files in order for it to be recognized. This is because the X-Arcade device appears as a keyboard, and not a joystick device.
 
-Copy the three files from docs/x-arcade into `FS-UAE/Data/Devs/Keyboards` in order to:
+Copy the three files from docs/x-arcade into the keyboards directory (`keyboards_dir`, see [Paths and directories](paths-and-directories.md)) in order to:
 
 - Tell FS-UAE about the controllers, and how the keys are mapped.
 - Disable the default Keyboard device, as this will otherwise conflict with the X-Arcade controllers.

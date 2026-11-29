@@ -112,17 +112,29 @@ char *fs_get_data_file(const char *relative)
     return NULL;
 }
 
-static const char *g_data_dir;
+static const char *g_keyboards_dir;
+static const char *g_shaders_dir;
 
-void fs_set_data_dir(const char *path)
+void fs_set_keyboards_dir(const char *path)
 {
-    g_data_dir = path;
+    g_keyboards_dir = path;
 }
 
-const char *fs_data_dir(void)
+const char *fs_keyboards_dir(void)
 {
-    g_assert(g_data_dir != NULL);
-    return g_data_dir;
+    g_assert(g_keyboards_dir != NULL);
+    return g_keyboards_dir;
+}
+
+void fs_set_shaders_dir(const char *path)
+{
+    g_shaders_dir = path;
+}
+
+const char *fs_shaders_dir(void)
+{
+    g_assert(g_shaders_dir != NULL);
+    return g_shaders_dir;
 }
 
 char *fs_get_program_data_file(const char *relative)

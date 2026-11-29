@@ -1580,9 +1580,7 @@ static void init_input_configs()
         read_input_configs_from_dir(g_controllers_dir);
     }
     // read override configurations
-    gchar *devs_dir = g_build_filename(fs_data_dir(), "Devs", "Keyboards", NULL);
-    read_input_configs_from_dir(devs_dir);
-    g_free(devs_dir);
+    read_input_configs_from_dir(fs_keyboards_dir());
     if (g_controllers_dir) {
         read_input_configs_from_dir(g_controllers_dir);
     }

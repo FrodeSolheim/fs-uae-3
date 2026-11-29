@@ -376,7 +376,6 @@ int main(int argc, char* argv[])
     flush_stdout();
 
     fs_set_argv(argc, argv);
-    fs_set_data_dir(fs_uae_data_dir());
 
     if (argc < 2 || strcmp(argv[1], "--help") == 0) {
         print_usage();
@@ -390,6 +389,7 @@ int main(int argc, char* argv[])
         if (argc >= 3 && strcmp(argv[2], "--multiple-mice") == 0) {
             multiple_mice = 1;
         }
+        fs_set_keyboards_dir(fs_uae_keyboards_dir());
         list_joysticks();
         printf("# End\n");
         flush_stdout();
@@ -399,6 +399,7 @@ int main(int argc, char* argv[])
         if (argc >= 3 && strcmp(argv[2], "--multiple-mice") == 0) {
             multiple_mice = 1;
         }
+        fs_set_keyboards_dir(fs_uae_keyboards_dir());
         print_events();
         printf("# End\n");
         flush_stdout();

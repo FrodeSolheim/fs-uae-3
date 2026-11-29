@@ -347,6 +347,24 @@ static void fix_border(fs_emu_video_buffer *buffer, int *upload_x,
 #define R5G5B5A1_SHIFT_G 6
 #define R5G5B5A1_SHIFT_B 1
 
+/* Creates the screenshots directory with its parents if it doesn't exist,
+ * and warns when it can't. */
+static int create_screenshots_dir(const char *dir)
+{
+    if (dir == NULL) {
+        fs_emu_warning("No directory for screenshots");
+        return 0;
+    }
+    if (g_file_test(dir, G_FILE_TEST_IS_DIR)) {
+        return 1;
+    }
+    if (g_mkdir_with_parents(dir, 0755) != 0) {
+        fs_emu_warning("Could not create the screenshots directory %s", dir);
+        return 0;
+    }
+    return 1;
+}
+
 static void save_screenshot(const char *path, int cx, int cy, int cw, int ch,
         int count, uint8_t *frame, int frame_width, int frame_height,
         int frame_bpp)
@@ -486,23 +504,16 @@ static int update_texture(void)
     // (keyboard shortcut), but screenshot is saved here, as soon as possible.
 
     if (g_fs_emu_screenshot > 0) {
+        static int initialized = 0;
         static char* screenshots_dir = NULL;
         static char* screenshots_prefix = NULL;
         static int screenshots_mask = 7;
-        if (screenshots_dir == NULL) {
+        if (!initialized) {
+            initialized = 1;
+            /* Set by FS-UAE, also when it is the default directory. */
             char *path = fs_config_get_string(OPTION_SCREENSHOTS_OUTPUT_DIR);
             if (path) {
-                path = fs_emu_path_expand_and_free(path);
-                if (fs_path_exists(path)) {
-                    screenshots_dir = path;
-                }
-                else {
-                    fs_emu_warning("Directory does not exist: %s", path);
-                    g_free(path);
-                }
-            }
-            if (!screenshots_dir) {
-                screenshots_dir = g_strdup(fs_get_desktop_dir());
+                screenshots_dir = fs_emu_path_expand_and_free(path);
             }
             screenshots_mask = fs_config_get_int("screenshots_output_mask");
             if (screenshots_mask == FS_CONFIG_NONE) {
@@ -517,7 +528,10 @@ static int update_texture(void)
         }
 
         static int total_count = 0;
-        if (g_fs_emu_screenshot == 1) {
+        if (g_fs_emu_screenshot == 1 &&
+                !create_screenshots_dir(screenshots_dir)) {
+            g_fs_emu_screenshot = 0;
+        } else if (g_fs_emu_screenshot == 1) {
 
             char *name, *path;
             time_t t = time(NULL);

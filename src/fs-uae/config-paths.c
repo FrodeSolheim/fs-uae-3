@@ -14,6 +14,9 @@
 #include "config-common.h"
 #include "paths.h"
 #include "options.h"
+#include "screenshotdir.h"
+#include <fs/emu/options.h>
+#include <fs/inifile.h>
 
 void fs_uae_configure_directories(void)
 {
@@ -113,7 +116,44 @@ void fs_uae_set_uae_paths(void)
     }
 
     // find path for custom drive sounds
-    path = g_build_filename(fs_uae_base_dir(), "Floppy Sounds", NULL);
-    amiga_set_floppy_sounds_dir(path);
-    free(path);
+    amiga_set_floppy_sounds_dir(fs_uae_floppy_sounds_dir());
+}
+
+/* screenshots_output_dir from the configuration or the command line, else
+ * from [settings] in the settings file (the only key FS-UAE reads there),
+ * else the default screenshots directory. The directory is created when a
+ * screenshot is taken. */
+void fs_uae_configure_screenshots_dir(void)
+{
+    const char *value = fs_config_get_const_string(
+            OPTION_SCREENSHOTS_OUTPUT_DIR);
+    if (value) {
+        fs_log("Screenshots: screenshots_output_dir from the configuration: "
+                "%s\n", value);
+        return;
+    }
+    const char *settings_file = fs_uae_settings_file();
+    fs_ini_file *ini_file = fs_ini_file_open(settings_file);
+    if (ini_file) {
+        char *setting = fs_ini_file_get_value(ini_file, "settings",
+                OPTION_SCREENSHOTS_OUTPUT_DIR);
+        fs_ini_file_destroy(ini_file);
+        if (setting && setting[0]) {
+            fs_log("Screenshots: screenshots_output_dir from %s: %s\n",
+                    settings_file, setting);
+            fs_config_set_string(OPTION_SCREENSHOTS_OUTPUT_DIR, setting);
+            g_free(setting);
+            return;
+        }
+        g_free(setting);
+    }
+    char *default_dir = fs_uae_screenshotdir_get_default();
+    if (default_dir == NULL) {
+        fs_log("Screenshots: WARNING: no default directory (no home "
+                "directory)\n");
+        return;
+    }
+    fs_log("Screenshots: the default directory: %s\n", default_dir);
+    fs_config_set_string(OPTION_SCREENSHOTS_OUTPUT_DIR, default_dir);
+    g_free(default_dir);
 }

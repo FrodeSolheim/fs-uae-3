@@ -151,13 +151,7 @@ static int fs_ml_check_joystick_blacklist_by_guid(const char *guid)
 
 GList *fs_ml_input_list_custom_keyboards(void)
 {
-#if 0
-    char *keyboards_path = g_build_filename(
-        fs_data_dir(), "Devs", NULL);
-#else
-    char *keyboards_path = g_build_filename(
-        fs_data_dir(), "Devs", "Keyboards", NULL);
-#endif
+    char *keyboards_path = g_strdup(fs_keyboards_dir());
     printf("# Keyboards path: %s\n", keyboards_path);
     GList *list = NULL;
     GDir *dir = g_dir_open(keyboards_path, 0, NULL);

@@ -1,4 +1,4 @@
-Default: [base_dir]/Kickstarts
+Default: roms_dir in Paths.ini
 Example: path/to/dir/with/kickstarts
 
 The following directory is scanned for kickstart ROMs, and kickstart file
@@ -10,4 +10,4 @@ FS-UAE uses WinUAE’s quickstart code for this, so if you haven’t got exactly
 the preferred ROM files the automatic configuration will fail. You should use
 [kickstart_file]/[kickstart_ext_file] instead in this case.
 
-The default is (My) Documents/FS-UAE/Kickstarts
+The default is roms_dir in Paths.ini (see Paths and directories).

@@ -1,0 +1,10 @@
+#!/bin/sh
+# The shared test cases of the data directory and Paths.ini, run against the copied C
+# implementation, and the check of the copies' hashes (od-fs/tests/directories).
+PYTHON=${PYTHON:-python3}
+if ! "$PYTHON" -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
+    echo "Skipped: needs Python 3.10 or later"
+    exit 77
+fi
+PYTHONDONTWRITEBYTECODE=1 exec "$PYTHON" -m unittest discover \
+    -s "${srcdir:-.}/od-fs/tests/directories" -v

@@ -11,6 +11,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include <glib.h>
+#include <glib/gstdio.h>
 
 #define NEW_PLUGINS 1
 
@@ -256,17 +257,64 @@ static void load_plugins_from_dir(const char *plugins_dir)
     g_dir_close(dir);
 }
 
+#ifdef WINDOWS
+/* The path in a form where two names of the same folder compare equal:
+ * case-folded, with \\ separators and no trailing separator. */
+static char *comparable_folder_path(const char *path)
+{
+    char *key = g_utf8_casefold(path, -1);
+    g_strdelimit(key, "/", '\\');
+    size_t len = strlen(key);
+    while (len > 1 && key[len - 1] == '\\') {
+        key[--len] = '\0';
+    }
+    return key;
+}
+#endif
+
+/* Whether a and b are the same existing folder. */
+static bool same_folder(const char *a, const char *b)
+{
+#ifdef WINDOWS
+    if (!g_file_test(a, G_FILE_TEST_IS_DIR)) {
+        return false;
+    }
+    char *path_a = comparable_folder_path(a);
+    char *path_b = comparable_folder_path(b);
+    bool same = strcmp(path_a, path_b) == 0;
+    g_free(path_a);
+    g_free(path_b);
+    return same;
+#else
+    GStatBuf stat_a, stat_b;
+    return g_stat(a, &stat_a) == 0 && g_stat(b, &stat_b) == 0 &&
+            stat_a.st_dev == stat_b.st_dev && stat_a.st_ino == stat_b.st_ino;
+#endif
+}
+
 void fs_uae_plugins_init()
 {
     fs_log("[PLUGINS] Initializing\n");
     provides = g_hash_table_new(g_str_hash, g_str_equal);
     amiga_set_plugin_lookup_function(lookup_plugin);
 
-    // First check FS-UAE/System
-    load_plugins_from_dir(fs_uae_system_dir());
-
-    // Then the older FS-UAE/Plugins directory
-    load_plugins_from_dir(fs_uae_plugins_dir());
+    // plugins_dir, then System and Plugins under the base directory, each
+    // folder once (in a legacy layout plugins_dir can be either).
+    char *base_plugins_dir = g_build_filename(
+            fs_uae_base_dir(), "Plugins", NULL);
+    const char *dirs[] = {
+        fs_uae_plugins_dir(), fs_uae_system_dir(), base_plugins_dir
+    };
+    for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++) {
+        bool seen = false;
+        for (size_t j = 0; j < i; j++) {
+            seen = seen || same_folder(dirs[i], dirs[j]);
+        }
+        if (!seen) {
+            load_plugins_from_dir(dirs[i]);
+        }
+    }
+    g_free(base_plugins_dir);
 
     // Then load side-by-side plugins
     gchar *path;

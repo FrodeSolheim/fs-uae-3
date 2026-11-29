@@ -1,0 +1,269 @@
+{
+  "comment": "These files are copies from FS-UAE 5's repository, made by od-fs/tests/directories/copies/sync.py there. Don't edit them here: change them there and sync again. test_copied_files.py checks them against the hashes below.",
+  "source_commit": "b7b940b0541e310a5bcffc7dae56ddc99c2b07f3",
+  "directories": [
+    "cases"
+  ],
+  "files": {
+    "../../fsuae/fsuae-directories.c": {
+      "source": "od-fs/fsuae/fsuae-directories.c",
+      "sha256": "408602fd65b767ffe13b5286fdda3a92edb571bd60d69e09b9732fdc8a07cca5"
+    },
+    "../../fsuae/fsuae-directories.h": {
+      "source": "od-fs/fsuae/fsuae-directories.h",
+      "sha256": "57d8a09cf44c05b166356dde050a1eeb213eb49b5b15b7510f9d60ba73607960"
+    },
+    "cases/base_dir_file_fs_uae_3.json": {
+      "source": "od-fs/tests/directories/cases/base_dir_file_fs_uae_3.json",
+      "sha256": "73431cb8b8b78f03313841409391bd0e11d76d751c466178ee4276fd399d7c67"
+    },
+    "cases/base_dir_file_launcher.json": {
+      "source": "od-fs/tests/directories/cases/base_dir_file_launcher.json",
+      "sha256": "78a4bfa95936806b7f7fdd603ed05368da557dcf285ff6e4c842ba23be08105b"
+    },
+    "cases/base_dir_file_missing_folder.json": {
+      "source": "od-fs/tests/directories/cases/base_dir_file_missing_folder.json",
+      "sha256": "fb61fccd61cc280cb92a58b787a7c3a9368a797279021afa2c6e2980cde78c35"
+    },
+    "cases/base_dir_files_both.json": {
+      "source": "od-fs/tests/directories/cases/base_dir_files_both.json",
+      "sha256": "75076b34c178fd4668e6b8b9268050f56cf9c7f42c1d70b13630a531d72b7ade"
+    },
+    "cases/case_differences.json": {
+      "source": "od-fs/tests/directories/cases/case_differences.json",
+      "sha256": "3ffba1eea8e7138f5fe058a2402b207c64c743d9182feade17dcf6fa72ab75a2"
+    },
+    "cases/case_exact_match_preferred.json": {
+      "source": "od-fs/tests/directories/cases/case_exact_match_preferred.json",
+      "sha256": "fa05efb5d0f6295ad85695fac0ac770ccca451d5e1abdb81e9db3dc016af36e3"
+    },
+    "cases/chosen_env_base_dir_new.json": {
+      "source": "od-fs/tests/directories/cases/chosen_env_base_dir_new.json",
+      "sha256": "646e7049c91ac6f55e8fcb524191fe6c762f10e08e3760d504720d9ec4b79208"
+    },
+    "cases/chosen_option_legacy_layout.json": {
+      "source": "od-fs/tests/directories/cases/chosen_option_legacy_layout.json",
+      "sha256": "ee66f729e21182a2368af3e1078a30cca33e19fbc244c3e21c2862e811f4e6db"
+    },
+    "cases/chosen_option_over_env_base_dir.json": {
+      "source": "od-fs/tests/directories/cases/chosen_option_over_env_base_dir.json",
+      "sha256": "e76dc9d6ed759b6d59baae0eaac7878428a30f87d71b413362a0c8b21b61e53d"
+    },
+    "cases/chosen_option_over_env_base_dir_paths_ini.json": {
+      "source": "od-fs/tests/directories/cases/chosen_option_over_env_base_dir_paths_ini.json",
+      "sha256": "d185de46c6b9047dcf6c4b0520e413c6a6d4a23a0ff83341771a8725a38ae498"
+    },
+    "cases/chosen_over_portable.json": {
+      "source": "od-fs/tests/directories/cases/chosen_over_portable.json",
+      "sha256": "24568108c4fad46ad821055d61ba09f4898c8402e6a1ea586793fa474dc9875b"
+    },
+    "cases/chosen_own_paths_ini.json": {
+      "source": "od-fs/tests/directories/cases/chosen_own_paths_ini.json",
+      "sha256": "9e932161bf2060708af426654e7a8c3b00ff59bbc2159d752fe4cd2c42370551"
+    },
+    "cases/create_dir.json": {
+      "source": "od-fs/tests/directories/cases/create_dir.json",
+      "sha256": "42a38cc0ca31e465cdb830e270f0c9ac2bc954307a5046812351dbe7aee4bd50"
+    },
+    "cases/create_dir_fails.json": {
+      "source": "od-fs/tests/directories/cases/create_dir_fails.json",
+      "sha256": "954c558eb7b23464289f68366ef300f41cb520ffecb3d1e5b2d91e09d813719d"
+    },
+    "cases/create_startup_dirs.json": {
+      "source": "od-fs/tests/directories/cases/create_startup_dirs.json",
+      "sha256": "c4b3a1bfaf949040088c2dd8b13861424b7db5d09494986c17d293b1ec4d0ac7"
+    },
+    "cases/detected_in_memory.json": {
+      "source": "od-fs/tests/directories/cases/detected_in_memory.json",
+      "sha256": "7f42e556408bb515a8664679aa3dec360c5cc9950ed9a5fed5b8e0e587a0c7ea"
+    },
+    "cases/documents_fs_uae.json": {
+      "source": "od-fs/tests/directories/cases/documents_fs_uae.json",
+      "sha256": "644f98760299ac221079a7f073fa76762ed2ccc4e85e0fcd00958821c6fc1811"
+    },
+    "cases/earlier_fs_uae_5_layout.json": {
+      "source": "od-fs/tests/directories/cases/earlier_fs_uae_5_layout.json",
+      "sha256": "cfc7bc3d2c8740003eba5e11b690671c86b1acb356c44bb5776259ab8cee35e3"
+    },
+    "cases/every_legacy_location.json": {
+      "source": "od-fs/tests/directories/cases/every_legacy_location.json",
+      "sha256": "7e6d2e7bb458b5403a629971dbd545e6e964d677863d6e34bbd99bf1efa436aa"
+    },
+    "cases/file_is_not_a_directory.json": {
+      "source": "od-fs/tests/directories/cases/file_is_not_a_directory.json",
+      "sha256": "852af264c68b650f81ce3424ecfd9de7e91bb2cf68280d5975a5be2c9317cf38"
+    },
+    "cases/home_before_documents.json": {
+      "source": "od-fs/tests/directories/cases/home_before_documents.json",
+      "sha256": "8b57add0f476f84ecb62d451d5803fea29490a9644cfff412fdfeec73f88b78f"
+    },
+    "cases/home_fs_uae_typical.json": {
+      "source": "od-fs/tests/directories/cases/home_fs_uae_typical.json",
+      "sha256": "a46151057cd46446db0d68baedfc8f05e1039adfcd8bc8d2bdb78407012fd90e"
+    },
+    "cases/invalid_duplicate_key.json": {
+      "source": "od-fs/tests/directories/cases/invalid_duplicate_key.json",
+      "sha256": "bc6beda2a96732a6ea0b1b3ab7b92d597ee02a9aa9b6586f12256a6e3d27831a"
+    },
+    "cases/invalid_duplicate_key_in_second_section.json": {
+      "source": "od-fs/tests/directories/cases/invalid_duplicate_key_in_second_section.json",
+      "sha256": "d8a01f11f38d97800689f89887e6f828e2ee1507ac2aaa0e53e8886093c4b29a"
+    },
+    "cases/invalid_empty_key.json": {
+      "source": "od-fs/tests/directories/cases/invalid_empty_key.json",
+      "sha256": "4bc5145be2c30434d8b0eb58318d299fea3e825a9ad4393a0a30d8ae662023aa"
+    },
+    "cases/invalid_empty_value.json": {
+      "source": "od-fs/tests/directories/cases/invalid_empty_value.json",
+      "sha256": "a617ba22d64453a34f65e2ca934617c7bc0d7a40c415a78569ada95d74cd7952"
+    },
+    "cases/invalid_malformed_line.json": {
+      "source": "od-fs/tests/directories/cases/invalid_malformed_line.json",
+      "sha256": "7edcc88d42e8648a8c2781490fc9d47e878e17d0fe5985015e9ddee0cb8371de"
+    },
+    "cases/invalid_no_base_dir.json": {
+      "source": "od-fs/tests/directories/cases/invalid_no_base_dir.json",
+      "sha256": "7fcf84d2b26d3f80a1ce50cc8cf74c1ab3f3dca46e2ce8f780e4b69b831da65e"
+    },
+    "cases/invalid_not_utf8.json": {
+      "source": "od-fs/tests/directories/cases/invalid_not_utf8.json",
+      "sha256": "93163be9bc35ab44c24cc91bc0227614578a5373d634333b1de09b526dd95963"
+    },
+    "cases/invalid_nul_byte.json": {
+      "source": "od-fs/tests/directories/cases/invalid_nul_byte.json",
+      "sha256": "0990a7104d5c06caa4014efdb0d3320b24d6207598664c7ab1cfcd361f2b1456"
+    },
+    "cases/invalid_section_header.json": {
+      "source": "od-fs/tests/directories/cases/invalid_section_header.json",
+      "sha256": "8e895a31c0cee91af2984581a003e1595f1eaa783302831de1dbbe5dbfafed3d"
+    },
+    "cases/invalid_unreadable.json": {
+      "source": "od-fs/tests/directories/cases/invalid_unreadable.json",
+      "sha256": "28470fa88c7d5652f47ba2dcc341d0870bf214590027658ea81819e1ec43fc7d"
+    },
+    "cases/legacy_known_dirs_absent.json": {
+      "source": "od-fs/tests/directories/cases/legacy_known_dirs_absent.json",
+      "sha256": "0db89656d2fba251fe78fbbe33f652194f1413d30a0d78a6704c7088b5f91444"
+    },
+    "cases/legacy_location_before_new_name.json": {
+      "source": "od-fs/tests/directories/cases/legacy_location_before_new_name.json",
+      "sha256": "bf28dd35ca0e49f3ba85fcacf0adcfd93b450f82e91b803e1f5a0e09c44db882"
+    },
+    "cases/new_names_in_legacy_base_dir.json": {
+      "source": "od-fs/tests/directories/cases/new_names_in_legacy_base_dir.json",
+      "sha256": "5c62cd340f914b4ecbd79de38c21352b579437e7b4a0d2b3a6990cddba6ca62b"
+    },
+    "cases/new_system.json": {
+      "source": "od-fs/tests/directories/cases/new_system.json",
+      "sha256": "28def131a1fcb11cf8016772b31c2f950de8e02b4d9704d18e655d0adffd89f1"
+    },
+    "cases/no_home_dir.json": {
+      "source": "od-fs/tests/directories/cases/no_home_dir.json",
+      "sha256": "0667711c779276b15f8d4d61424e31f8a6985beef70a66792794c14566c104eb"
+    },
+    "cases/no_portable_ini.json": {
+      "source": "od-fs/tests/directories/cases/no_portable_ini.json",
+      "sha256": "384b81dd833adff2530cd706f2bcb7848160be62422d96d57428997f0ee653f2"
+    },
+    "cases/no_user_locations.json": {
+      "source": "od-fs/tests/directories/cases/no_user_locations.json",
+      "sha256": "e0e3adb13d788891fbccc5142551820cf0c7a966ef86a4e1bd67adf1c6228769"
+    },
+    "cases/plugins_data_plugins.json": {
+      "source": "od-fs/tests/directories/cases/plugins_data_plugins.json",
+      "sha256": "3ba433a60a42b14ccb7ab7407b65c3cbb5aa9d515d5375d02c26a88bdd0676f4"
+    },
+    "cases/plugins_first_that_exists.json": {
+      "source": "od-fs/tests/directories/cases/plugins_first_that_exists.json",
+      "sha256": "77dee5b532c87c8a9f2d53257b353c2b27158f7902b5e6d550a5e67edc7a139e"
+    },
+    "cases/plugins_plugins_first.json": {
+      "source": "od-fs/tests/directories/cases/plugins_plugins_first.json",
+      "sha256": "671f78f6b482f33c786de54bc91b76f5075e9457ddf280ab255742a44e14c426"
+    },
+    "cases/portable_closest.json": {
+      "source": "od-fs/tests/directories/cases/portable_closest.json",
+      "sha256": "b56de4d808449365b9203b7a6256d6acde3c48abe51fb96946573544d686770a"
+    },
+    "cases/portable_detected_in_memory.json": {
+      "source": "od-fs/tests/directories/cases/portable_detected_in_memory.json",
+      "sha256": "a635886e11540a202727a4a7acdd44f4a8be8966ad49d0c3682543ec4fd91c4b"
+    },
+    "cases/portable_in_exe_dir.json": {
+      "source": "od-fs/tests/directories/cases/portable_in_exe_dir.json",
+      "sha256": "c3cf7c395e436641f65528a74c099711ed40ea6e5bbe1abb2be670e8b104a7d4"
+    },
+    "cases/portable_legacy_layout.json": {
+      "source": "od-fs/tests/directories/cases/portable_legacy_layout.json",
+      "sha256": "52f397adbdfb69da80a0a391f495ffe191be9c5a154a7a2125e97c6b70212763"
+    },
+    "cases/portable_new.json": {
+      "source": "od-fs/tests/directories/cases/portable_new.json",
+      "sha256": "f9def34f19937697543f7f164445d370e0bbcfd2df711715f10b30c595fa86fe"
+    },
+    "cases/portable_paths_ini_home_dir.json": {
+      "source": "od-fs/tests/directories/cases/portable_paths_ini_home_dir.json",
+      "sha256": "a2b87cb55afe1b7fc4e1831e6c52b4894e105a48e628f93bffe61ba7fa582735"
+    },
+    "cases/publish_fallback.json": {
+      "source": "od-fs/tests/directories/cases/publish_fallback.json",
+      "sha256": "d45ee9a02090ce9c3d4587145d96c6ad7428b61351aae1f67173f58e5eaf3cc5"
+    },
+    "cases/publish_fallback_race.json": {
+      "source": "od-fs/tests/directories/cases/publish_fallback_race.json",
+      "sha256": "6227e0c46720d57b55d7ab36118d6530ca66a186bafaa3f3385de5c78b10f493"
+    },
+    "cases/publish_race.json": {
+      "source": "od-fs/tests/directories/cases/publish_race.json",
+      "sha256": "f7dac83b478b2570dfe6f7ca0beac39f032153b3bf72fb8f30e696ad9dd3120a"
+    },
+    "cases/publish_race_invalid.json": {
+      "source": "od-fs/tests/directories/cases/publish_race_invalid.json",
+      "sha256": "d178d53711b692f439c7a7a113b4c95e78596cf751c1bd67dc8401b2b7136356"
+    },
+    "cases/read_absolute_paths.json": {
+      "source": "od-fs/tests/directories/cases/read_absolute_paths.json",
+      "sha256": "7e9d1250a44596b1bbdab57b2a0c0e7c29f926b8c136e808997bc53176b42e1f"
+    },
+    "cases/read_accepted_extras.json": {
+      "source": "od-fs/tests/directories/cases/read_accepted_extras.json",
+      "sha256": "4843256532e03a0e5217dd21384ae2479577210c92f77df82f8c17e42a6f247f"
+    },
+    "cases/read_backslashes_on_windows.json": {
+      "source": "od-fs/tests/directories/cases/read_backslashes_on_windows.json",
+      "sha256": "706a62e62627b590945aeea34d6dbea23c2d1608d6c0921db0b812029f8d8881"
+    },
+    "cases/read_home_paths.json": {
+      "source": "od-fs/tests/directories/cases/read_home_paths.json",
+      "sha256": "a8a0325ce2f5382b7b6cd1f1129e90e14eb62a165e99368aa0a12d3e2d9f8590"
+    },
+    "cases/read_relative_paths.json": {
+      "source": "od-fs/tests/directories/cases/read_relative_paths.json",
+      "sha256": "1619268287b77a57dadb144815ddb0190abf733414ab1dd15eeee5c0a4551d8c"
+    },
+    "cases/read_without_writing.json": {
+      "source": "od-fs/tests/directories/cases/read_without_writing.json",
+      "sha256": "0df472597b687ecccce6e9a4a40caa4848f94687dd3a684b2a6e67cf899e3515"
+    },
+    "cases/whdload_existing_folder.json": {
+      "source": "od-fs/tests/directories/cases/whdload_existing_folder.json",
+      "sha256": "d9e876c550e19f23af61e3b2a8562321b152cfd2cfd3e836d2479d245e20e3af"
+    },
+    "cases/whdload_without_files.json": {
+      "source": "od-fs/tests/directories/cases/whdload_without_files.json",
+      "sha256": "7ce2263da624eaf9d69df708d491f75cfe4795444d0860e85ef600cadfecc320"
+    },
+    "directories_driver.c": {
+      "source": "od-fs/tests/directories/directories_driver.c",
+      "sha256": "1efaa001e1ca5b0a96fcf0c631d3d21807d54cd90c9e38142ce0521a50bb425c"
+    },
+    "test_copied_files.py": {
+      "source": "od-fs/tests/directories/copies/test_copied_files.py",
+      "sha256": "5a004bb4cde02306b53586122331dce2e6834376b029c2ee12f29ac8dd4519ef"
+    },
+    "test_directories.py": {
+      "source": "od-fs/tests/directories/test_directories.py",
+      "sha256": "1cbe876c714c17af4b62636862e1403fccc6db915ea5a3ca12f048321e4cfb30"
+    }
+  }
+}
