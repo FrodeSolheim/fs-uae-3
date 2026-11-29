@@ -150,6 +150,7 @@ log
 /SDL-*
 /SERIES
 /snapshot_blob.bin
+/src/fs-uae/fsuae-build.h
 src/od-win32/lib
 /stamp-h1
 /state
