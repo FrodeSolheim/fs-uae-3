@@ -42,7 +42,19 @@ jobs:
         run: mkdir -p .build/source && cd .build/source && ../../configure
 
       - name: Make distcheck
+        id: distcheck
         run: make -C .build/source -j"$(nproc)" distcheck
+
+      # The test logs, when make check fails (distcheck leaves its build directory then). The
+      # failing tests' own logs are in test-suite.log.
+      - name: Show the test logs
+        if: failure() && steps.distcheck.outcome == 'failure'
+        run: |
+          find .build/source -name test-suite.log | while read -r log; do
+              echo "::group::$log"
+              cat "$log"
+              echo "::endgroup::"
+          done
 
       - name: Keep the source tarball
         uses: actions/upload-artifact@v4
