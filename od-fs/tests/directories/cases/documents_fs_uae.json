@@ -43,7 +43,8 @@
       "saves_dir": "home/Documents/FS-UAE/Saves",
       "images_dir": "home/Documents/FS-UAE/Images",
       "databases_dir": "home/Documents/FS-UAE/Databases",
-      "cache_dir": "home/Documents/FS-UAE/Cache"
+      "cache_dir": "home/Documents/FS-UAE/Cache",
+      "logs_dir": "home/Documents/FS-UAE/Logs"
     },
     "settings_file": "home/Documents/FS-UAE/Settings.ini"
   }

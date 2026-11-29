@@ -51,7 +51,8 @@
       "saves_dir": "chosen/Saves",
       "images_dir": "chosen/Images",
       "databases_dir": "chosen/Databases",
-      "cache_dir": "chosen/Cache"
+      "cache_dir": "chosen/Cache",
+      "logs_dir": "chosen/Cache/Logs"
     },
     "settings_file": "chosen/Data/Settings.ini",
     "called": {

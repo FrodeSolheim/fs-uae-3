@@ -40,7 +40,8 @@
       "saves_dir": "home/.local/share/FS-UAE/Amiga/Saves",
       "images_dir": "home/.local/share/FS-UAE/Amiga/Images",
       "databases_dir": "home/.local/share/FS-UAE/Amiga/Databases",
-      "cache_dir": "home/.local/share/FS-UAE/Amiga/Cache"
+      "cache_dir": "home/.local/share/FS-UAE/Amiga/Cache",
+      "logs_dir": "home/.local/share/FS-UAE/Amiga/Logs"
     },
     "settings_file": "home/.local/share/FS-UAE/Amiga/Data/Settings.ini",
     "called": {

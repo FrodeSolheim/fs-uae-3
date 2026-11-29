@@ -62,6 +62,7 @@ typedef enum fsuae_directories_known_dir_t {
     FSUAE_DIRECTORIES_IMAGES_DIR,
     FSUAE_DIRECTORIES_DATABASES_DIR,
     FSUAE_DIRECTORIES_CACHE_DIR,
+    FSUAE_DIRECTORIES_LOGS_DIR,
     FSUAE_DIRECTORIES_KNOWN_DIR_COUNT
 } fsuae_directories_known_dir_t;
 

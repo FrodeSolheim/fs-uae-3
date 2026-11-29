@@ -43,7 +43,8 @@
       "saves_dir": "home/FS-UAE/Saves",
       "images_dir": "home/FS-UAE/Images",
       "databases_dir": "home/FS-UAE/Databases",
-      "cache_dir": "home/FS-UAE/Cache"
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Logs"
     },
     "settings_file": "home/FS-UAE/Settings.ini",
     "create_error": {

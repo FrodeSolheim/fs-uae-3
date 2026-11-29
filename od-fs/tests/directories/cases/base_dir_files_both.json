@@ -46,7 +46,8 @@
       "saves_dir": "home/Launcher/Saves",
       "images_dir": "home/Launcher/Images",
       "databases_dir": "home/Launcher/Databases",
-      "cache_dir": "home/Launcher/Cache"
+      "cache_dir": "home/Launcher/Cache",
+      "logs_dir": "home/Launcher/Logs"
     },
     "settings_file": "home/Launcher/Settings.ini"
   }

@@ -76,6 +76,7 @@ static const known_dir_info_t known_dir_infos[FSUAE_DIRECTORIES_KNOWN_DIR_COUNT]
     {"images_dir", "Images", {"Data/Images"}},
     {"databases_dir", "Databases", {"Data/Databases"}},
     {"cache_dir", "Cache", {"Cache"}},
+    {"logs_dir", "Logs", {"Cache/Logs"}},
 };
 
 static const fsuae_directories_known_dir_t startup_dirs[] = {

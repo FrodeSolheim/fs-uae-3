@@ -48,7 +48,8 @@
       "saves_dir": "outer/inner/Saves",
       "images_dir": "outer/inner/Images",
       "databases_dir": "outer/inner/Databases",
-      "cache_dir": "outer/inner/Cache"
+      "cache_dir": "outer/inner/Cache",
+      "logs_dir": "outer/inner/Logs"
     },
     "settings_file": "outer/inner/Settings.ini",
     "called": {

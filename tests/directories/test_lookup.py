@@ -224,6 +224,38 @@ class PerUserTest(LookupTestCase):
         self.assertEqual(run.used["Floppies"], str(self.data_dir / "Base" / "Floppies"))
 
 
+class LogsTest(LookupTestCase):
+    """The log file, which FS-UAE 3 opens after the plugins are initialised: these runs go on
+    until the emulation starts."""
+
+    def test_a_new_system_logs_to_logs_in_the_base_dir(self) -> None:
+        run = self.run_fs_uae(until=FLOPPY_SOUNDS_LINE)
+
+        self.assertLoggedDirs(run)
+        self.assertEqual(run.dirs["logs_dir"], str(self.data_dir / "Logs"))
+        self.assertTrue((self.data_dir / "Logs" / "FS-UAE-3.log.txt").is_file())
+
+    def test_a_legacy_base_dir_keeps_its_cache_logs(self) -> None:
+        legacy = self.home / "FS-UAE"
+        (legacy / "Cache" / "Logs").mkdir(parents=True)
+
+        run = self.run_fs_uae(until=FLOPPY_SOUNDS_LINE)
+
+        self.assertLoggedDirs(run)
+        self.assertIn("logs_dir = Cache/Logs", (self.data_dir / "Paths.ini").read_text())
+        self.assertTrue((legacy / "Cache" / "Logs" / "FS-UAE-3.log.txt").is_file())
+        self.assertFalse((legacy / "Logs").exists())
+
+    def test_the_logs_dir_option_overrides_paths_ini(self) -> None:
+        logs = self.root / "My Logs"
+
+        run = self.run_fs_uae(f"--logs_dir={logs}", until=FLOPPY_SOUNDS_LINE)
+
+        self.assertLoggedDirs(run)
+        self.assertTrue((logs / "FS-UAE-3.log.txt").is_file())
+        self.assertFalse((self.data_dir / "Logs").exists())
+
+
 class ChosenTest(LookupTestCase):
     def test_base_dir_option_over_fs_uae_base_dir(self) -> None:
         a = self.root / "A"

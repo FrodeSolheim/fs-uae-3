@@ -43,6 +43,7 @@
       "keyboards_dir": "Data/Devs/Keyboards",
       "plugins_dir": "Data/Plugins",
       "whdload_dir": ".",
+      "logs_dir": "Cache/Logs",
       "settings_file": "Data/Settings.ini"
     },
     "base_dir": "portable",
@@ -63,7 +64,8 @@
       "saves_dir": "portable/Saves",
       "images_dir": "portable/Images",
       "databases_dir": "portable/Databases",
-      "cache_dir": "portable/Cache"
+      "cache_dir": "portable/Cache",
+      "logs_dir": "portable/Cache/Logs"
     },
     "settings_file": "portable/Data/Settings.ini",
     "called": {

@@ -50,6 +50,7 @@ KNOWN_DIRS = [
     "images_dir",
     "databases_dir",
     "cache_dir",
+    "logs_dir",
 ]
 ROOT_PLACEHOLDER = "{root}"
 

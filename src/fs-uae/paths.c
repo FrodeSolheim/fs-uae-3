@@ -503,7 +503,8 @@ const char *fs_uae_logs_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_cache_folder("Logs", "logs_dir");
+        path = create_known_dir("Logs", "logs_dir", NULL,
+                FSUAE_DIRECTORIES_LOGS_DIR);
     }
     return path;
 }

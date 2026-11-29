@@ -43,7 +43,8 @@
       "saves_dir": "external/FS-UAE/Saves",
       "images_dir": "external/FS-UAE/Images",
       "databases_dir": "external/FS-UAE/Databases",
-      "cache_dir": "external/FS-UAE/Cache"
+      "cache_dir": "external/FS-UAE/Cache",
+      "logs_dir": "external/FS-UAE/Logs"
     },
     "settings_file": "external/FS-UAE/Settings.ini"
   }

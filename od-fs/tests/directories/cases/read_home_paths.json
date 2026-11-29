@@ -40,7 +40,8 @@
       "saves_dir": "home/Amiga/Saves",
       "images_dir": "home/Amiga/Images",
       "databases_dir": "home/Amiga/Databases",
-      "cache_dir": "home/Amiga/Cache"
+      "cache_dir": "home/Amiga/Cache",
+      "logs_dir": "home/Amiga/Logs"
     },
     "settings_file": "home/Amiga/Settings.ini",
     "called": {

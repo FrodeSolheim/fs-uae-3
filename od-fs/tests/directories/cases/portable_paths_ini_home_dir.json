@@ -44,7 +44,8 @@
       "saves_dir": "portable/Saves",
       "images_dir": "portable/Images",
       "databases_dir": "portable/Databases",
-      "cache_dir": "portable/Cache"
+      "cache_dir": "portable/Cache",
+      "logs_dir": "portable/Logs"
     },
     "settings_file": "portable/Settings.ini",
     "called": {

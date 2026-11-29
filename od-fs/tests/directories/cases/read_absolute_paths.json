@@ -40,7 +40,8 @@
       "saves_dir": "external/Amiga/Saves",
       "images_dir": "external/Amiga/Images",
       "databases_dir": "external/Amiga/Databases",
-      "cache_dir": "external/Amiga/Cache"
+      "cache_dir": "external/Amiga/Cache",
+      "logs_dir": "external/Amiga/Logs"
     },
     "settings_file": "external/Settings.ini",
     "called": {

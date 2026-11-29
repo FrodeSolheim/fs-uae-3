@@ -47,6 +47,7 @@
       "floppy_sounds_dir": "Floppy Sounds",
       "whdload_dir": ".",
       "databases_dir": "Data/Databases",
+      "logs_dir": "Cache/Logs",
       "settings_file": "Data/Settings.ini"
     },
     "base_dir": "home/FS-UAE",
@@ -67,7 +68,8 @@
       "saves_dir": "home/FS-UAE/Saves",
       "images_dir": "home/FS-UAE/Images",
       "databases_dir": "home/FS-UAE/Data/Databases",
-      "cache_dir": "home/FS-UAE/Cache"
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Cache/Logs"
     },
     "settings_file": "home/FS-UAE/Data/Settings.ini"
   }

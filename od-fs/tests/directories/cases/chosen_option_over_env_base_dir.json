@@ -53,7 +53,8 @@
       "saves_dir": "b/Saves",
       "images_dir": "b/Images",
       "databases_dir": "b/Databases",
-      "cache_dir": "b/Cache"
+      "cache_dir": "b/Cache",
+      "logs_dir": "b/Logs"
     },
     "settings_file": "b/Settings.ini",
     "called": {

@@ -972,34 +972,6 @@ static void configure_logging(const char *logstr)
     }
 }
 
-static void cleanup_old_file(const char *path)
-{
-    char *p = fs_uae_expand_path(path);
-    if (fs_path_exists(p)) {
-        if (fs_path_is_dir(p)) {
-            fs_log("trying to remove old directory %s\n", p);
-            g_rmdir(p);
-        }
-        else {
-            fs_log("trying to remove old file %s\n", p);
-            g_unlink(p);
-        }
-    }
-    free(p);
-}
-
-static void cleanup_old_files()
-{
-    // Logs are now stored in $BASE/Cache/Logs by default
-    cleanup_old_file("$BASE/Logs/FS-UAE.log");
-    cleanup_old_file("$BASE/Logs/FS-UAE.log.txt");
-    cleanup_old_file("$BASE/Logs/DebugConfig.uae");
-    cleanup_old_file("$BASE/Logs/Launcher.log.txt");
-    cleanup_old_file("$BASE/Logs/Synchronization.log");
-    // try to remove the dir - if it now is empty
-    cleanup_old_file("$BASE/Logs");
-}
-
 static bool check_extension(const char *path, const char *ext)
 {
     if (path == NULL) {
@@ -1302,7 +1274,7 @@ int main(int argc, char *argv[])
         }
         g_free(log_file);
 
-        log_file = g_build_filename(logs_dir, "fs-uae.log.txt", NULL);
+        log_file = g_build_filename(logs_dir, "FS-UAE-3.log.txt", NULL);
         fs_config_set_log_file(log_file);
         g_free(log_file);
     }
@@ -1439,7 +1411,6 @@ int main(int argc, char *argv[])
                 fs_uae_state_dir());
     }
     fs_log("end of main function\n");
-    cleanup_old_files();
 
 #ifdef WITH_CEF
     cef_destroy();

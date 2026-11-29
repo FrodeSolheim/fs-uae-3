@@ -43,7 +43,8 @@
       "saves_dir": "home/.local/share/FS-UAE/Other/Saves",
       "images_dir": "home/.local/share/FS-UAE/Other/Images",
       "databases_dir": "home/.local/share/FS-UAE/Other/Databases",
-      "cache_dir": "home/.local/share/FS-UAE/Other/Cache"
+      "cache_dir": "home/.local/share/FS-UAE/Other/Cache",
+      "logs_dir": "home/.local/share/FS-UAE/Other/Logs"
     },
     "settings_file": "home/.local/share/FS-UAE/Other/Settings.ini",
     "called": {

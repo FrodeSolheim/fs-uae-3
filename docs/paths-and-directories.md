@@ -49,8 +49,9 @@ On Windows, the data directory is in your roaming application data folder. With 
 | `images_dir` | `Images` | `Data/Images` |
 | `databases_dir` | `Databases` | `Data/Databases` |
 | `cache_dir` | `Cache` | |
+| `logs_dir` | `Logs` | `Cache/Logs` |
 
-The log file is `fs-uae.log.txt` in `Logs` in the cache directory.
+The log file is `FS-UAE-3.log.txt` in the logs directory (FS-UAE 5's is `FS-UAE-5.log.txt` next to it).
 
 ### The first start
 

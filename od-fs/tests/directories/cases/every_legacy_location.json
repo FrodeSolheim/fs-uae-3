@@ -17,6 +17,7 @@
     "home/FS-UAE/Data/Images/": null,
     "home/FS-UAE/Data/Databases/": null,
     "home/FS-UAE/Cache/": null,
+    "home/FS-UAE/Cache/Logs/": null,
     "home/FS-UAE/WHDLoad.prefs": "",
     "home/FS-UAE/Data/Settings.ini": ""
   },
@@ -49,6 +50,7 @@
       "saves_dir": "Data/Saves",
       "images_dir": "Data/Images",
       "databases_dir": "Data/Databases",
+      "logs_dir": "Cache/Logs",
       "settings_file": "Data/Settings.ini"
     },
     "base_dir": "home/FS-UAE",
@@ -69,7 +71,8 @@
       "saves_dir": "home/FS-UAE/Data/Saves",
       "images_dir": "home/FS-UAE/Data/Images",
       "databases_dir": "home/FS-UAE/Data/Databases",
-      "cache_dir": "home/FS-UAE/Cache"
+      "cache_dir": "home/FS-UAE/Cache",
+      "logs_dir": "home/FS-UAE/Cache/Logs"
     },
     "settings_file": "home/FS-UAE/Data/Settings.ini"
   }
