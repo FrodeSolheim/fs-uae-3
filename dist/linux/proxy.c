@@ -21,7 +21,9 @@
 #error TRIPLET must be defined
 #endif
 
-#define REAL_EXE "Libs/" TRIPLET "/fs-uae-3"
+// The path is kept in the program as one string (used), which the dist check
+// looks for: GCC copies a constant string from instructions, in pieces.
+__attribute__((used)) static const char REAL_EXE[] = "Libs/" TRIPLET "/fs-uae-3";
 
 int main(int argc, char **argv)
 {
