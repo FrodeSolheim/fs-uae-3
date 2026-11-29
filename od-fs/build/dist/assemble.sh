@@ -6,18 +6,18 @@
 # dist-archive.txt in the build directory. Run by dist.
 #
 # The Linux and Windows dists have the flat layout of FS-UAE 5 and FS-UAE Launcher, with the files of
-# one platform (an archive per platform), in the top folder FS-UAE:
+# one platform (an archive per platform), and, as theirs, no top folder in the archive:
 #
-#   FS-UAE/FS-UAE(.exe)               the proxy, which starts Libs/<triplet>/fs-uae-3(.exe)
-#   FS-UAE/FS-UAE.txt                 the readme (dist/FS-UAE.txt)
-#   FS-UAE/Licenses/, FS-UAE/Locale/  the licenses, and the translations
-#   FS-UAE/Libs/<triplet>/            the program: fs-uae-3(.exe) (the built fs-uae, renamed),
-#                                     fs-uae-device-helper(.exe), fs-uae.dat and the libraries
-#                                     (Linux: the .so files, Windows: the DLLs)
+#   FS-UAE(.exe)          the proxy, which starts Libs/<triplet>/fs-uae-3(.exe)
+#   FS-UAE.txt            the readme (dist/FS-UAE.txt)
+#   Licenses/, Locale/    the licenses, and the translations
+#   Libs/<triplet>/       the program: fs-uae-3(.exe) (the built fs-uae, renamed),
+#                         fs-uae-device-helper(.exe), fs-uae.dat and the libraries (Linux: the .so
+#                         files, Windows: the DLLs)
 #
-# Unpacking the contents of FS-UAE/ and of FS-UAE Launcher's dist into one folder puts the two
-# programs side by side, as FS-UAE Suite does (it renames the proxy and the readme to FS-UAE-3(.exe)
-# and FS-UAE-3.txt), and FS-UAE Launcher finds fs-uae-3 there. Both real executables are two folders
+# Unpacking it and FS-UAE Launcher's dist into one folder puts the two programs side by side, as
+# FS-UAE Suite does (it renames the proxy and the readme to FS-UAE-3(.exe) and FS-UAE-3.txt), and
+# FS-UAE Launcher finds fs-uae-3 there. Both real executables are two folders
 # down, so FS-UAE 3 still finds ../../Locale. Its archive is FS-UAE_<version>_<OS>_<arch>.tar.xz
 # (Linux) or .zip (Windows). The macOS dist is FS-UAE.app (with its libraries in
 # Contents/Frameworks) on a .dmg, FS-UAE_<version>_macOS_<arch>.dmg.
@@ -199,8 +199,7 @@ fi
 
 if [ "$OS" = "LINUX" ] || [ "$OS" = "WINDOWS" ]; then
 
-TOP_DIR="$DIST_DIR/FS-UAE"
-BIN_DIR="$TOP_DIR/Libs/$HOST_TRIPLET"
+BIN_DIR="$DIST_DIR/Libs/$HOST_TRIPLET"
 mkdir -p "$BIN_DIR"
 
 # The executable is fs-uae-3, so that it is not mistaken for FS-UAE 5's (FS-UAE Launcher looks for
@@ -209,14 +208,14 @@ cp "$BUILD_DIR/fs-uae$EXE" "$BIN_DIR/fs-uae-3$EXE"
 cp "$BUILD_DIR/fs-uae-device-helper$EXE" "$BUILD_DIR/fs-uae.dat" "$BIN_DIR/"
 $STRIP "$BIN_DIR/fs-uae-3$EXE" "$BIN_DIR/fs-uae-device-helper$EXE"
 
-mkdir -p "$TOP_DIR/Locale"
-cp -a "$BUILD_DIR/share/locale"/* "$TOP_DIR/Locale/"
-cp -a "$PROJECT_DIR/licenses" "$TOP_DIR/Licenses"
+mkdir -p "$DIST_DIR/Locale"
+cp -a "$BUILD_DIR/share/locale"/* "$DIST_DIR/Locale/"
+cp -a "$PROJECT_DIR/licenses" "$DIST_DIR/Licenses"
 # The readme, named after the program (FS-UAE Launcher's is Launcher.txt), with Windows line endings
 # on Windows.
-cp "$PROJECT_DIR/dist/FS-UAE.txt" "$TOP_DIR/FS-UAE.txt"
+cp "$PROJECT_DIR/dist/FS-UAE.txt" "$DIST_DIR/FS-UAE.txt"
 if [ "$OS" = "WINDOWS" ]; then
-    unix2dos -q "$TOP_DIR/FS-UAE.txt"
+    unix2dos -q "$DIST_DIR/FS-UAE.txt"
 fi
 
 fi
@@ -230,9 +229,10 @@ if [ "$OS" = "WINDOWS" ]; then
 # MSYS2 package changes such as DLL renames).
 MINGW_PREFIX="${MINGW_PREFIX:-/mingw64}"
 # (--no-python: FS-UAE 3 has no Python, though the MinGW prefix has it, as a dependency of GLib.)
+# The DLLs are copied as they are, not stripped, as FS-UAE 5's dist does: FS-UAE Suite installs both
+# in one folder, where the DLLs both have must be identical (stripping writes the time into them).
 python3 "$PROJECT_DIR/od-fs/build/windows/copy-windows-dlls.py" --no-python "$MINGW_PREFIX" \
     "$BIN_DIR" "$BIN_DIR/fs-uae-3.exe" "$BIN_DIR/fs-uae-device-helper.exe"
-$STRIP "$BIN_DIR"/*.dll
 
 # The proxy (dist/windows/proxy.c), with the cross-build's compiler (CC) and windres (WINDRES), set
 # by its environment (see od-fs/build/windows/crossbuild/common.sh).
@@ -240,16 +240,17 @@ PROXY_RES="$BUILD_DIR/proxy-res.o"
 "${WINDRES:-$HOST_TRIPLET-windres}" -I "$PROJECT_DIR/icon" -i "$PROJECT_DIR/dist/windows/proxy.rc" \
     -o "$PROXY_RES"
 # shellcheck disable=SC2086 # CC may be a command with options.
-${CC:-$HOST_TRIPLET-gcc} -Os -DUNICODE -D_UNICODE -mwindows -static -o "$TOP_DIR/FS-UAE.exe" \
+${CC:-$HOST_TRIPLET-gcc} -Os -DUNICODE -D_UNICODE -mwindows -static -o "$DIST_DIR/FS-UAE.exe" \
     "$PROJECT_DIR/dist/windows/proxy.c" "$PROXY_RES" -lshlwapi
-$STRIP "$TOP_DIR/FS-UAE.exe"
+$STRIP "$DIST_DIR/FS-UAE.exe"
 
 OUT_DIR="$DIST_BUILD_DIR/release/$VERSION"
 mkdir -p "$OUT_DIR"
 DIST_FILE=FS-UAE_${VERSION}_${OS_ARCH}.zip
 cd "$DIST_DIR"
 rm -f "$OUT_DIR/$DIST_FILE"
-zip -r -9 "$OUT_DIR/$DIST_FILE" FS-UAE
+# shellcheck disable=SC2035 # The dist's files have no leading dashes.
+zip -r -9 "$OUT_DIR/$DIST_FILE" *
 
 fi
 
@@ -288,14 +289,15 @@ patchelf --set-rpath "\$ORIGIN" $BUNDLED_LIBRARIES
 # requires for cross-compiling), static and not PIE (see proxy.c).
 # shellcheck disable=SC2086 # CC may be a command with options.
 ${CC:-$HOST_TRIPLET-gcc} -Os -s -static -no-pie -DTRIPLET="\"$HOST_TRIPLET\"" \
-    -o "$TOP_DIR/FS-UAE" "$PROJECT_DIR/dist/linux/proxy.c"
+    -o "$DIST_DIR/FS-UAE" "$PROJECT_DIR/dist/linux/proxy.c"
 
 OUT_DIR="$DIST_BUILD_DIR/release/$VERSION"
 mkdir -p "$OUT_DIR"
 DIST_FILE=FS-UAE_${VERSION}_${OS_ARCH}.tar.xz
 cd "$DIST_DIR"
 rm -f "$OUT_DIR/$DIST_FILE"
-tar Jcvf "$OUT_DIR/$DIST_FILE" FS-UAE
+# shellcheck disable=SC2035 # The dist's files have no leading dashes.
+tar Jcvf "$OUT_DIR/$DIST_FILE" *
 
 fi
 

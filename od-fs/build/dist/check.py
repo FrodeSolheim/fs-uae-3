@@ -72,10 +72,11 @@ OS_ARCHES = {
     "arm64-apple-darwin": "macOS_ARM64",
 }
 
-# The top folder of the Linux and Windows dists (see assemble.sh), with the proxy, the readme (with
-# Windows line endings on Windows), Licenses/, Locale/ and Libs/<triplet>/, which has the program.
-TOP_DIR = "FS-UAE"
-README = f"{TOP_DIR}/FS-UAE.txt"
+# The top of the Linux and Windows dists (see assemble.sh; the archives have no top folder): the
+# proxy, the readme (with Windows line endings on Windows), Licenses/, Locale/ and Libs/<triplet>/,
+# which has the program. Nothing else is at the top.
+README = "FS-UAE.txt"
+TOP_NAMES = ("FS-UAE", "FS-UAE.exe", README, "Libs", "Licenses", "Locale")
 # The program in Libs/<triplet> (the built fs-uae, renamed), which the proxy starts.
 PROGRAM_NAME = "fs-uae-3"
 
@@ -224,18 +225,18 @@ class Dist:
 
     @property
     def bin_dir(self) -> str:
-        """Where the program and its libraries are: FS-UAE/Libs/<triplet>."""
-        return f"{TOP_DIR}/Libs/{self.triplet}"
+        """Where the program and its libraries are: Libs/<triplet>."""
+        return f"Libs/{self.triplet}"
 
     @property
     def proxy(self) -> str:
         """The proxy at the top, which starts the program (Linux and Windows)."""
         exe = ".exe" if self.os == WINDOWS else ""
-        return f"{TOP_DIR}/FS-UAE{exe}"
+        return f"FS-UAE{exe}"
 
     @property
     def proxy_target(self) -> str:
-        """The program's path relative to the top folder, as the proxy has it."""
+        """The program's path relative to the proxy's folder, as the proxy has it."""
         if self.os == WINDOWS:
             return f"Libs\\{self.triplet}\\{PROGRAM_NAME}.exe"
         return f"Libs/{self.triplet}/{PROGRAM_NAME}"
@@ -438,8 +439,8 @@ def build_header_fields(header: str) -> dict[str, str]:
 
 def check_layout(dist: Dist) -> None:
     """The executables, fs-uae.dat, the translations and the other files are where FS-UAE (and
-    FS-UAE Launcher, which finds fs-uae-3 next to itself) look for them, nothing is outside the top
-    folder (or the app), and there is no Plugin.ini or Version.txt (FS-UAE 3 is no longer a
+    FS-UAE Launcher, which finds fs-uae-3 next to itself) look for them, nothing else is at the top
+    (or outside the app), and there is no Plugin.ini or Version.txt (FS-UAE 3 is no longer a
     FS-UAE Launcher plugin)."""
     if dist.os == MACOS:
         resources = "FS-UAE.app/Contents/Resources"
@@ -450,11 +451,11 @@ def check_layout(dist: Dist) -> None:
             f"{resources}/fs-uae.icns",
         ]
         required_dirs = [f"{resources}/locale"]
-        top = "FS-UAE.app"
+        top_names: tuple[str, ...] = ("FS-UAE.app",)
     else:
         required_files = dist.executables + [dist.proxy, f"{dist.bin_dir}/fs-uae.dat", README]
-        required_dirs = [f"{TOP_DIR}/Licenses", f"{TOP_DIR}/Locale"]
-        top = TOP_DIR
+        required_dirs = ["Licenses", "Locale"]
+        top_names = TOP_NAMES
 
     for path in required_files:
         if path not in dist.files:
@@ -467,8 +468,8 @@ def check_layout(dist: Dist) -> None:
         mode = dist.files.get(path)
         if dist.os != WINDOWS and mode is not None and not mode & stat.S_IXUSR:
             dist.fail(f"{path} is not executable")
-    outside = [path for path in dist.files if path.split("/", 1)[0] != top]
-    fail_for_files(dist, f"Files outside {top}", outside)
+    outside = [path for path in dist.files if path.split("/", 1)[0] not in top_names]
+    fail_for_files(dist, f"Files other than {', '.join(top_names)} at the top", outside)
     plugin_files = [
         path for path in dist.files if posixpath.basename(path) in ("Plugin.ini", "Version.txt")
     ]

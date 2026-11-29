@@ -18,8 +18,9 @@ Version 3.2.36:
 * The Linux and Windows downloads have the same flat layout as FS-UAE 5 and
   FS-UAE Launcher: FS-UAE (FS-UAE.exe) at the top starts
   Libs/<triplet>/fs-uae-3, next to Locale, Licenses and the readme FS-UAE.txt.
-  Unpacked into the same folder as the FS-UAE Launcher download of the same
-  version, FS-UAE Launcher finds FS-UAE there.
+  As FS-UAE 5's, the archives have no top folder. Unpacked into the same
+  folder as the FS-UAE Launcher download of the same version, FS-UAE Launcher
+  finds FS-UAE there.
 * FS-UAE is no longer a FS-UAE Launcher plugin (no Plugin.ini): FS-UAE
   Launcher 3.2.35 and older do not find it, and plugins next to an FS-UAE
   plugin folder are no longer loaded.
