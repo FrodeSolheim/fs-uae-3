@@ -71,7 +71,7 @@ The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.2.
 
 ## The build header
 
-FS-UAE logs the build header first, so that it is at the top of stdout and of its log file (`fs-uae.log.txt` in `Cache/Logs` in the base directory, see [Paths and directories](../../../docs/paths-and-directories.md)):
+FS-UAE logs the build header first, so that it is at the top of stdout and of its log file (`FS-UAE-3.log.txt` in the logs directory, `Logs` in a new base directory, see [Paths and directories](../../../docs/paths-and-directories.md)):
 
 ```text
 FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c

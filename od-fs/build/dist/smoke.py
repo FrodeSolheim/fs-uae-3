@@ -9,7 +9,7 @@ offscreen video driver and dummy audio driver) with a base directory of its own 
 configuration, lets it run for a while, and stops it. It then checks:
 
 - that it started at all: a missing or broken bundled library stops it before main();
-- the build header at the top of Cache/Logs/fs-uae.log.txt in the base directory: the version (the
+- the build header at the top of Logs/FS-UAE-3.log.txt in the base directory: the version (the
   one given, or the archive name's), the origin and the commit (when given), the triplet, and that
   it runs with the SDL version it was built with (the bundled SDL2, not the system's).
 
@@ -39,7 +39,7 @@ from pathlib import Path
 
 from check import OS_ARCHES, VERSION_PATTERN
 
-LOG_FILE = Path("Cache") / "Logs" / "fs-uae.log.txt"
+LOG_FILE = Path("Logs") / "FS-UAE-3.log.txt"
 
 
 class SmokeError(Exception):

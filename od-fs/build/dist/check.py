@@ -114,7 +114,7 @@ VERSION_PATTERN = r"\d+\.\d+\.\d+(?:-dev\.\d{8}T\d{4}\+g[0-9a-f]{10,})?"
 # src/fs-uae/fsuae-buildinfo.c), as a C string.
 PROGRAM_VERSION_PATTERN = rb"FS-UAE version ([\x21-\x7e]+)\0"
 
-# The build header in the FS-UAE executable, which it logs first in fs-uae.log.txt (g_build_header
+# The build header in the FS-UAE executable, which it logs first in FS-UAE-3.log.txt (g_build_header
 # in src/fs-uae/fsuae-buildinfo.c), as a C string: the version line, then indented
 # "<name>: <value>" lines.
 BUILD_HEADER_PATTERN = rb"(FS-UAE version [\x21-\x7e]+(?:\n  [\x20-\x7e]+)+)\0"
