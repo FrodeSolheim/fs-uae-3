@@ -15,6 +15,16 @@ Version 3.2.36:
 * Updated SDL2 to 2.32.10 and OpenAL Soft to 1.25.2 in the downloads.
 * Updated GLib to 2.90.2, libffi to 3.8.2, libiconv to 1.19.1, libpng to
   1.6.59 and zlib to 1.4 in the macOS downloads.
+* The Linux and Windows downloads have the same flat layout as FS-UAE 5 and
+  FS-UAE Launcher: FS-UAE (FS-UAE.exe) at the top starts
+  Libs/<triplet>/fs-uae-3, next to Locale, Licenses and the readme FS-UAE.txt.
+  Unpacked into the same folder as the FS-UAE Launcher download of the same
+  version, FS-UAE Launcher finds FS-UAE there.
+* FS-UAE is no longer a FS-UAE Launcher plugin (no Plugin.ini): FS-UAE
+  Launcher 3.2.35 and older do not find it, and plugins next to an FS-UAE
+  plugin folder are no longer loaded.
+* Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install
+  folder (next to Libs), after those in the base directory.
 
 Version 3.2.35:
 

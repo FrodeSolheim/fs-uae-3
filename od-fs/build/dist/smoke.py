@@ -5,10 +5,12 @@ Usage: smoke.py [--out DIR] [--seconds SECONDS] [--version VERSION] [--origin OR
                 [--commit COMMIT] <archive or dist directory> <triplet>
 
 Unpacks the dist (a .tar.xz, or a dist directory as it is), starts FS-UAE from it headless (SDL's
-offscreen video driver and dummy audio driver) with a base directory of its own and no
-configuration, lets it run for a while, and stops it. It then checks:
+offscreen video driver and dummy audio driver) through the proxy at the top (FS-UAE/FS-UAE, which
+starts FS-UAE/Libs/<triplet>/fs-uae-3) with a base directory of its own and no configuration, lets
+it run for a while, and stops it. It then checks:
 
-- that it started at all: a missing or broken bundled library stops it before main();
+- that it started at all: a proxy that does not find the program, or a missing or broken bundled
+  library, stops it before main();
 - the build header at the top of Logs/FS-UAE-3.log.txt in the base directory: the version (the
   one given, or the archive name's), the origin and the commit (when given), the triplet, and that
   it runs with the SDL version it was built with (the bundled SDL2, not the system's).
@@ -37,7 +39,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from check import OS_ARCHES, VERSION_PATTERN
+from check import OS_ARCHES, TOP_DIR, VERSION_PATTERN
 
 LOG_FILE = Path("Logs") / "FS-UAE-3.log.txt"
 
@@ -117,7 +119,7 @@ def check(args: argparse.Namespace, out_dir: Path) -> list[str]:
         match = re.fullmatch(rf"FS-UAE_({VERSION_PATTERN})_{os_arch}\.tar\.xz", args.path.name)
         version = match.group(1) if match else None
     dist_dir = unpack(args.path, out_dir)
-    executable = dist_dir / "FS-UAE" / "Linux" / os_arch.split("_", 1)[1] / "fs-uae"
+    executable = dist_dir / TOP_DIR / "FS-UAE"
     if not executable.is_file():
         raise SmokeError(f"no {executable.relative_to(dist_dir)} in the dist")
 

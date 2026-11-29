@@ -46,7 +46,6 @@ core
 /dist/macos/Info.plist
 /dist/macos/Makefile
 /dist/steamos/Makefile
-/dist/windows/fs-uae.iss
 /dist/windows/Makefile
 *.dll
 /*.dsc
@@ -166,7 +165,6 @@ temp
 util/temp
 /VERSION
 .vscode/ipch
-/windows/fs-uae.iss
 /windows/fs-uae*_windows*
 /windows/Makefile
 winuae-merge.txt

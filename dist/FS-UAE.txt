@@ -1,0 +1,37 @@
+# FS-UAE 3
+
+FS-UAE 3 is an Amiga emulator based on WinUAE, with a focus on emulating
+games. It has no configuration window of its own: start it from FS-UAE
+Launcher, or with a configuration file. The documentation is at
+https://fs-uae.net/.
+
+## Starting FS-UAE 3
+
+Run the program at the top of this folder. The program itself and its
+libraries are in Libs; start it through the one at the top.
+
+## FS-UAE Launcher
+
+FS-UAE Launcher, the graphical front-end, starts the FS-UAE 3 that is
+installed with it. Unpack the FS-UAE Launcher download of the same version
+into this folder: FS-UAE Launcher then sits next to FS-UAE 3 and finds it
+there. FS-UAE Suite, the Windows installer, installs both programs together
+like this.
+
+## Plugins
+
+FS-UAE 3's plugins (CAPSImg, for IPF floppy images, and QEMU-UAE, for PPC
+emulation) go in the Plugins folder in the FS-UAE base directory, or in a
+Plugins folder in this folder. A plugin in the base directory is used before
+the same plugin here.
+
+## Portable mode
+
+In portable mode, FS-UAE 3 keeps its files in a portable folder of your
+choice instead of in your user folder. The portable folder is the folder
+with a file named Portable.ini (whatever it holds): FS-UAE 3 looks for it in
+its own folder and in the folders above it. FS-UAE Launcher and FS-UAE 5 use
+the same portable folder.
+
+To make this folder portable, create an empty Portable.ini in it, next to
+this file.

@@ -955,8 +955,6 @@ AC_CONFIG_SUBDIRS([libmpeg2])
 
 AC_CONFIG_FILES([
     dist/macos/Info.plist
-    dist/windows/installer/fs-uae.iss
-    dist/windows/installer/Makefile
     src/fs-uae/fs-uae.rc
     src/fs-uae/fsuae-build.h
     Makefile

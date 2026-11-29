@@ -5,18 +5,22 @@
 # $FSUAE_DIST_BUILD/release/<version> (see common.sh). The archive's path is written to
 # dist-archive.txt in the build directory. Run by dist.
 #
-# The dist is FS-UAE 3's plugin folder, as FS-UAE Launcher finds it, with the files of one platform
-# (an archive per platform):
+# The Linux and Windows dists have the flat layout of FS-UAE 5 and FS-UAE Launcher, with the files of
+# one platform (an archive per platform), in the top folder FS-UAE:
 #
-#   FS-UAE/Plugin.ini, Version.txt, ReadMe.txt   the plugin's name and version, and the README
-#   FS-UAE/Licenses/, FS-UAE/Locale/             the licenses, and the translations
-#   FS-UAE/<OS>/<arch>/                          the program: fs-uae, fs-uae-device-helper,
-#                                                fs-uae.dat, Version.txt and the libraries (Linux:
-#                                                the .so files, Windows: the DLLs)
+#   FS-UAE/FS-UAE(.exe)               the proxy, which starts Libs/<triplet>/fs-uae-3(.exe)
+#   FS-UAE/FS-UAE.txt                 the readme (dist/FS-UAE.txt)
+#   FS-UAE/Licenses/, FS-UAE/Locale/  the licenses, and the translations
+#   FS-UAE/Libs/<triplet>/            the program: fs-uae-3(.exe) (the built fs-uae, renamed),
+#                                     fs-uae-device-helper(.exe), fs-uae.dat and the libraries
+#                                     (Linux: the .so files, Windows: the DLLs)
 #
-# where <OS>/<arch> is Linux/x86-64, Linux/ARM64 or Windows/x86-64. Its archive is
-# FS-UAE_<version>_<OS>_<arch>.tar.xz (Linux) or .zip (Windows). The macOS dist is FS-UAE.app (with
-# its libraries in Contents/Frameworks) on a .dmg, FS-UAE_<version>_macOS_<arch>.dmg.
+# Unpacking the contents of FS-UAE/ and of FS-UAE Launcher's dist into one folder puts the two
+# programs side by side, as FS-UAE Suite does (it renames the proxy and the readme to FS-UAE-3(.exe)
+# and FS-UAE-3.txt), and FS-UAE Launcher finds fs-uae-3 there. Both real executables are two folders
+# down, so FS-UAE 3 still finds ../../Locale. Its archive is FS-UAE_<version>_<OS>_<arch>.tar.xz
+# (Linux) or .zip (Windows). The macOS dist is FS-UAE.app (with its libraries in
+# Contents/Frameworks) on a .dmg, FS-UAE_<version>_macOS_<arch>.dmg.
 
 set -e
 
@@ -45,8 +49,7 @@ if [ -z "$STRIP" ]; then
     STRIP=$HOST_TRIPLET-strip
 fi
 
-# The OS and architecture names in the plugin folder and the archive name (dist_os_arch in
-# common.sh).
+# The OS and architecture names in the archive name (dist_os_arch in common.sh).
 OS_ARCH="$(dist_os_arch "$HOST_TRIPLET")"
 OS_NAME="${OS_ARCH%_*}"
 ARCH_NAME="${OS_ARCH#*_}"
@@ -75,12 +78,6 @@ echo "FS-UAE version $VERSION"
 
 rm -Rf "$DIST_DIR"
 mkdir -p "$DIST_DIR"
-
-# Writes a text file with Windows line endings (as all the plugin's text files have).
-text_file() {
-    printf '%s\n' "$2" > "$1"
-    unix2dos -q "$1"
-}
 
 # --------------------------------------------------------------------------------------------------
 
@@ -202,24 +199,25 @@ fi
 
 if [ "$OS" = "LINUX" ] || [ "$OS" = "WINDOWS" ]; then
 
-PLUGIN_DIR="$DIST_DIR/FS-UAE"
-BIN_DIR="$PLUGIN_DIR/$OS_NAME/$ARCH_NAME"
+TOP_DIR="$DIST_DIR/FS-UAE"
+BIN_DIR="$TOP_DIR/Libs/$HOST_TRIPLET"
 mkdir -p "$BIN_DIR"
 
-cp "$BUILD_DIR/fs-uae$EXE" "$BUILD_DIR/fs-uae-device-helper$EXE" "$BUILD_DIR/fs-uae.dat" \
-    "$BIN_DIR/"
-$STRIP "$BIN_DIR/fs-uae$EXE" "$BIN_DIR/fs-uae-device-helper$EXE"
+# The executable is fs-uae-3, so that it is not mistaken for FS-UAE 5's (FS-UAE Launcher looks for
+# fs-uae-3 first, then fs-uae). fs-uae-device-helper and fs-uae.dat keep their names.
+cp "$BUILD_DIR/fs-uae$EXE" "$BIN_DIR/fs-uae-3$EXE"
+cp "$BUILD_DIR/fs-uae-device-helper$EXE" "$BUILD_DIR/fs-uae.dat" "$BIN_DIR/"
+$STRIP "$BIN_DIR/fs-uae-3$EXE" "$BIN_DIR/fs-uae-device-helper$EXE"
 
-mkdir -p "$PLUGIN_DIR/Locale"
-cp -a "$BUILD_DIR/share/locale"/* "$PLUGIN_DIR/Locale/"
-cp -a "$PROJECT_DIR/licenses" "$PLUGIN_DIR/Licenses"
-cp "$PROJECT_DIR/README" "$PLUGIN_DIR/ReadMe.txt"
-unix2dos -q "$PLUGIN_DIR/ReadMe.txt"
-text_file "$PLUGIN_DIR/Plugin.ini" "[plugin]
-name = FS-UAE
-version = $VERSION"
-text_file "$PLUGIN_DIR/Version.txt" "$VERSION"
-text_file "$BIN_DIR/Version.txt" "$VERSION"
+mkdir -p "$TOP_DIR/Locale"
+cp -a "$BUILD_DIR/share/locale"/* "$TOP_DIR/Locale/"
+cp -a "$PROJECT_DIR/licenses" "$TOP_DIR/Licenses"
+# The readme, named after the program (FS-UAE Launcher's is Launcher.txt), with Windows line endings
+# on Windows.
+cp "$PROJECT_DIR/dist/FS-UAE.txt" "$TOP_DIR/FS-UAE.txt"
+if [ "$OS" = "WINDOWS" ]; then
+    unix2dos -q "$TOP_DIR/FS-UAE.txt"
+fi
 
 fi
 
@@ -233,8 +231,18 @@ if [ "$OS" = "WINDOWS" ]; then
 MINGW_PREFIX="${MINGW_PREFIX:-/mingw64}"
 # (--no-python: FS-UAE 3 has no Python, though the MinGW prefix has it, as a dependency of GLib.)
 python3 "$PROJECT_DIR/od-fs/build/windows/copy-windows-dlls.py" --no-python "$MINGW_PREFIX" \
-    "$BIN_DIR" "$BIN_DIR/fs-uae.exe" "$BIN_DIR/fs-uae-device-helper.exe"
+    "$BIN_DIR" "$BIN_DIR/fs-uae-3.exe" "$BIN_DIR/fs-uae-device-helper.exe"
 $STRIP "$BIN_DIR"/*.dll
+
+# The proxy (dist/windows/proxy.c), with the cross-build's compiler (CC) and windres (WINDRES), set
+# by its environment (see od-fs/build/windows/crossbuild/common.sh).
+PROXY_RES="$BUILD_DIR/proxy-res.o"
+"${WINDRES:-$HOST_TRIPLET-windres}" -I "$PROJECT_DIR/icon" -i "$PROJECT_DIR/dist/windows/proxy.rc" \
+    -o "$PROXY_RES"
+# shellcheck disable=SC2086 # CC may be a command with options.
+${CC:-$HOST_TRIPLET-gcc} -Os -DUNICODE -D_UNICODE -mwindows -static -o "$TOP_DIR/FS-UAE.exe" \
+    "$PROJECT_DIR/dist/windows/proxy.c" "$PROXY_RES" -lshlwapi
+$STRIP "$TOP_DIR/FS-UAE.exe"
 
 OUT_DIR="$DIST_BUILD_DIR/release/$VERSION"
 mkdir -p "$OUT_DIR"
@@ -258,7 +266,7 @@ python3 "$PROJECT_DIR/od-fs/build/dist/linux_libs.py" \
     --search-dir "$BUILD_ENV_PREFIX/lib" \
     --search-dir "/usr/lib/$HOST_TRIPLET" \
     --search-dir "/lib/$HOST_TRIPLET" \
-    "$BIN_DIR" "$BIN_DIR/fs-uae" "$BIN_DIR/fs-uae-device-helper"
+    "$BIN_DIR" "$BIN_DIR/fs-uae-3" "$BIN_DIR/fs-uae-device-helper"
 
 # The bundled libraries: the .so files next to the executables.
 BUNDLED_LIBRARIES="$(find "$BIN_DIR" -maxdepth 1 -type f -name '*.so*' | sort)"
@@ -272,9 +280,15 @@ $STRIP $BUNDLED_LIBRARIES
 
 # The rpaths find the bundled libraries next to the executables; they also replace the RUNPATH into
 # the env prefix that the executables get from sdl2.pc. The dist check checks them.
-patchelf --set-rpath "\$ORIGIN" "$BIN_DIR/fs-uae" "$BIN_DIR/fs-uae-device-helper"
+patchelf --set-rpath "\$ORIGIN" "$BIN_DIR/fs-uae-3" "$BIN_DIR/fs-uae-device-helper"
 # shellcheck disable=SC2086 # As above.
 patchelf --set-rpath "\$ORIGIN" $BUNDLED_LIBRARIES
+
+# The proxy (dist/linux/proxy.c), with the compiler for the triplet (CC, or <triplet>-gcc, as dist
+# requires for cross-compiling), static and not PIE (see proxy.c).
+# shellcheck disable=SC2086 # CC may be a command with options.
+${CC:-$HOST_TRIPLET-gcc} -Os -s -static -no-pie -DTRIPLET="\"$HOST_TRIPLET\"" \
+    -o "$TOP_DIR/FS-UAE" "$PROJECT_DIR/dist/linux/proxy.c"
 
 OUT_DIR="$DIST_BUILD_DIR/release/$VERSION"
 mkdir -p "$OUT_DIR"

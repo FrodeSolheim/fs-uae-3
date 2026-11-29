@@ -61,9 +61,9 @@ check_configured_triplet() {
     fi
 }
 
-# Prints the OS and architecture of a triplet as FS-UAE 3's archive names and plugin folders have
-# them (<OS>_<arch>): Linux_x86-64, Linux_ARM64, Windows_x86-64, macOS_x86-64 or macOS_ARM64 (as
-# OS_ARCHES in release_files.py).
+# Prints the OS and architecture of a triplet as FS-UAE 3's archive names have them (<OS>_<arch>):
+# Linux_x86-64, Linux_ARM64, Windows_x86-64, macOS_x86-64 or macOS_ARM64 (as OS_ARCHES in
+# release_files.py).
 dist_os_arch() {
     case "$1" in
         x86_64-linux-gnu) echo Linux_x86-64 ;;

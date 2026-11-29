@@ -1264,6 +1264,10 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	dist/macos/fs-uae-config.icns \
 	dist/macos/fs-uae.icns \
 	dist/macos/PkgInfo \
+	dist/FS-UAE.txt \
+	dist/linux/proxy.c \
+	dist/windows/proxy.c \
+	dist/windows/proxy.rc \
 	flac/include/FLAC/all.h \
 	flac/include/FLAC/assert.h \
 	flac/include/FLAC/callback.h \

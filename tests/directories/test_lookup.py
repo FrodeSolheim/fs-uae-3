@@ -29,7 +29,7 @@ TIMEOUT = 30
 # Logged after the directories and the path resolver (the *_dir options) are set up.
 LAST_LINE = "[PLUGINS] Initializing"
 # Logged at the end of the plugins' initialisation.
-PLUGINS_LINE = "[PLUGINS] Is plugin:"
+PLUGINS_LINE = "[PLUGINS] Initialized"
 # Logged as the emulation starts, after the plugins.
 FLOPPY_SOUNDS_LINE = '- using "Floppy Sounds" directory'
 STARTUP_DIRS = ["ROMs", "Configurations", "Floppies", "Hard drives", "CD-ROMs", "Plugins"]
@@ -309,6 +309,24 @@ class PortableTest(LookupTestCase):
         self.assertTrue((portable / "ROMs").is_dir())
         self.assertFalse(self.data_dir.exists())
 
+    def test_portable_ini_next_to_the_dist_layout(self) -> None:
+        """The dist's layout: Portable.ini next to the proxy, which starts
+        Libs/<triplet>/fs-uae-3 (with that path as argv[0])."""
+        portable = self.root / "Portable"
+        self.write(portable / "Portable.ini", "")
+        executable = portable / "Libs" / "x86_64-linux-gnu" / "fs-uae-3"
+        executable.parent.mkdir(parents=True)
+        executable.symlink_to(self.executable)
+
+        run = self.run_fs_uae(executable=executable)
+
+        self.assertLoggedDirs(run)
+        self.assertEqual(
+            (run.lookup, run.paths_ini_status, run.paths_ini),
+            ("portable", "written", str(portable / "Paths.ini")),
+        )
+        self.assertEqual(run.dirs["base_dir"], str(portable))
+
 
 class DataFolderTest(LookupTestCase):
     def test_a_new_system_gets_no_data_folder(self) -> None:
@@ -381,6 +399,74 @@ class PluginsTest(LookupTestCase):
         self.assertEqual(
             self.plugin_folders(run), [str(legacy / "System"), str(legacy / "Plugins")]
         )
+
+    def install(self, plugins: bool = True) -> Path:
+        """The dist's layout in Install: Libs/<triplet>/fs-uae-3 (and Plugins/)."""
+        install = self.root / "Install"
+        executable = install / "Libs" / "x86_64-linux-gnu" / "fs-uae-3"
+        executable.parent.mkdir(parents=True)
+        executable.symlink_to(self.executable)
+        if plugins:
+            self.write(
+                install / "Plugins" / "CAPSImg" / "Plugin.ini",
+                "[plugin]\nname = CAPSImg\nversion = 5.1\n",
+            )
+        return executable
+
+    def test_plugins_in_the_install_folder_after_the_base_dir(self) -> None:
+        executable = self.install()
+
+        run = self.run_fs_uae(executable=executable, until=PLUGINS_LINE)
+
+        self.assertEqual(
+            self.plugin_folders(run),
+            [
+                str(self.data_dir / "Plugins"),
+                str(self.data_dir / "System"),
+                str(self.root / "Install" / "Plugins"),
+            ],
+        )
+
+    def test_no_plugins_folder_in_the_install_folder(self) -> None:
+        executable = self.install(plugins=False)
+
+        run = self.run_fs_uae(executable=executable, until=PLUGINS_LINE)
+
+        self.assertEqual(
+            self.plugin_folders(run),
+            [str(self.data_dir / "Plugins"), str(self.data_dir / "System")],
+        )
+
+    def test_a_portable_install_folder_is_scanned_once(self) -> None:
+        executable = self.install()
+        self.write(self.root / "Install" / "Portable.ini", "")
+
+        run = self.run_fs_uae(executable=executable, until=PLUGINS_LINE)
+
+        install = self.root / "Install"
+        self.assertEqual(
+            self.plugin_folders(run), [str(install / "Plugins"), str(install / "System")]
+        )
+
+    def test_the_folder_of_an_fs_uae_plugin_is_not_a_plugin_folder(self) -> None:
+        """FS-UAE 3 is no longer a FS-UAE Launcher plugin: with a Plugin.ini two folders up (the
+        old FS-UAE/<OS>/<arch> layout), the plugins next to its plugin folder are not loaded."""
+        old = self.root / "Old"
+        self.write(old / "FS-UAE" / "Plugin.ini", "[plugin]\nname = FS-UAE\nversion = 3.2.35\n")
+        self.write(old / "CAPSImg" / "Plugin.ini", "[plugin]\nname = CAPSImg\nversion = 5.1\n")
+        executable = old / "FS-UAE" / "Linux" / "x86-64" / "fs-uae"
+        executable.parent.mkdir(parents=True)
+        executable.symlink_to(self.executable)
+
+        # Until the emulation starts, well after the plugins.
+        run = self.run_fs_uae(executable=executable, until=FLOPPY_SOUNDS_LINE)
+
+        self.assertIn(FLOPPY_SOUNDS_LINE, run.stdout)
+        self.assertEqual(
+            self.plugin_folders(run),
+            [str(self.data_dir / "Plugins"), str(self.data_dir / "System")],
+        )
+        self.assertNotIn(str(old / "CAPSImg"), run.stdout)
 
 
 class DeviceHelperTest(LookupTestCase):

@@ -40,19 +40,23 @@ The version is made from `AC_INIT` in `configure.ac` and git (see [Versions](#ve
 
 | Platform | Triplet | Archive | Contents |
 | --- | --- | --- | --- |
-| Linux x86-64 | `x86_64-linux-gnu` | `FS-UAE_<version>_Linux_x86-64.tar.xz` | The plugin folder (below) |
-| Linux ARM64 | `aarch64-linux-gnu` | `FS-UAE_<version>_Linux_ARM64.tar.xz` | The plugin folder |
-| Windows x86-64 | `x86_64-w64-mingw32` | `FS-UAE_<version>_Windows_x86-64.zip` | The plugin folder |
+| Linux x86-64 | `x86_64-linux-gnu` | `FS-UAE_<version>_Linux_x86-64.tar.xz` | The flat layout (below) |
+| Linux ARM64 | `aarch64-linux-gnu` | `FS-UAE_<version>_Linux_ARM64.tar.xz` | The flat layout |
+| Windows x86-64 | `x86_64-w64-mingw32` | `FS-UAE_<version>_Windows_x86-64.zip` | The flat layout |
 | macOS x86-64 | `x86_64-apple-darwin` | `FS-UAE_<version>_macOS_x86-64.dmg` | `FS-UAE.app`, and a link to Applications |
 | macOS ARM64 | `arm64-apple-darwin` | `FS-UAE_<version>_macOS_ARM64.dmg` | `FS-UAE.app`, and a link to Applications |
 
-The plugin folder is FS-UAE 3's, as FS-UAE Launcher finds it: `FS-UAE/` with `Plugin.ini`, `Version.txt`, `ReadMe.txt`, `Licenses/` and `Locale/` (the translations), and `FS-UAE/<OS>/<arch>/` with `fs-uae`, `fs-uae-device-helper`, `fs-uae.dat`, `Version.txt` and the libraries.
+The flat layout is FS-UAE 5's and FS-UAE Launcher's, in the top folder `FS-UAE/`: the proxy `FS-UAE` (`FS-UAE.exe`), the readme `FS-UAE.txt` (`dist/FS-UAE.txt`), `Licenses/`, `Locale/` (the translations), and `Libs/<triplet>/` with `fs-uae-3` (the built `fs-uae`, renamed), `fs-uae-device-helper`, `fs-uae.dat` and the libraries. FS-UAE 3 is no longer a FS-UAE Launcher plugin: there is no `Plugin.ini` or `Version.txt`.
+
+- **The proxy** (`dist/linux/proxy.c`, `dist/windows/proxy.c`, FS-UAE Launcher's with another path) starts `Libs/<triplet>/fs-uae-3`: on Linux it replaces itself with it (`execv`, with the real path as `argv[0]`, from which FS-UAE 3 finds its directory), built statically and not as PIE; on Windows it starts it and passes on the command line, the standard handles and the exit code. `assemble.sh` builds it with the dist's compiler (`CC`, or `<triplet>-gcc`; on Windows also `WINDRES`).
+- **Side by side with FS-UAE Launcher:** unpacking the contents of `FS-UAE/` and of FS-UAE Launcher's dist (of the same version) into one folder puts `FS-UAE` and `Launcher` next to each other, and `fs-uae-3` and `fs-uae-launcher` in the same `Libs/<triplet>/` (the Launcher's libraries stay in its `_internal/`), where FS-UAE Launcher finds FS-UAE 3. FS-UAE Suite does this, and renames the proxy and the readme to `FS-UAE-3(.exe)` and `FS-UAE-3.txt`; nothing depends on their names.
+- **Plugins** (CAPSImg, QEMU-UAE) can go in `Plugins/` in the top folder, next to `Libs/`: FS-UAE 3 loads them after those in `plugins_dir` and in the base directory's `System` and `Plugins` (`src/fs-uae/plugins.c`), so the base directory's come first.
 
 - **Linux**: built on Ubuntu 24.04, so it runs on Linux distributions with glibc 2.39 or newer. It bundles every library it needs next to the executables (rpath `$ORIGIN`), except those that must come from the user's system: glibc, `libstdc++`, `libgcc_s`, OpenGL/EGL/GLX, X11/xcb/Wayland, ALSA/PulseAudio/PipeWire/JACK, D-Bus, udev and DRM/GBM (`EXCLUDED` in `linux_libs.py`). SDL2 and OpenAL Soft are built with the env system (the same versions as for macOS); the other libraries (GLib, libpng, libmpeg2, zlib) come from Ubuntu 24.04.
 - **Windows**: cross-compiled on Linux with Clang against the pinned MSYS2 MINGW64 packages (`od-fs/build/windows/msys2`), and bundles the DLLs FS-UAE needs.
 - **macOS**: every library built with the env system, for macOS 10.13 or newer on x86_64 (11.0 on arm64).
 
-The Windows installer (`FS-UAE_<version>_Windows_x86-64.exe`, with FS-UAE Launcher) is still made by hand from the release zips, with `dist/windows/installer`.
+The Windows installer with FS-UAE Launcher is made by FS-UAE Suite ([FrodeSolheim/fs-uae-suite](https://github.com/FrodeSolheim/fs-uae-suite)) from the releases. (The 3.2.35 installer was made by hand from the release zips, with `dist/windows/installer`, which was removed with the flat layout.)
 
 ## Versions
 
@@ -99,7 +103,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 | `build.sh` | Configures (with the version and identity) and builds FS-UAE in the build directory; when cross-compiling, runs the code generators natively first. |
 | `assemble.sh` | Assembles the dist from the build and writes the archive; on macOS, signs and notarizes it when it can. |
 | `linux_libs.py` | Finds and copies the libraries a Linux dist bundles, by walking the executables' dependencies; it fails on a library that is neither found nor on its list of libraries that come from the user's system. |
-| `check.py` | The dist check: `check.py <archive or dist directory> <triplet>` checks a dist without running it (the archive name and version, the layout and the plugin's files, the build header; the libraries and rpaths on Linux; on macOS the minimum versions, `Info.plist`, the signatures and entitlements, and what is on the `.dmg`, which it opens on a Mac). |
+| `check.py` | The dist check: `check.py <archive or dist directory> <triplet>` checks a dist without running it (the archive name and version, the layout, the readme and the proxy, the build header; the libraries and rpaths on Linux; on macOS the minimum versions, `Info.plist`, the signatures and entitlements, and what is on the `.dmg`, which it opens on a Mac). |
 | `macho.py` | Reads Mach-O files for the dist check's macOS checks, without macOS tools. |
 | `dmg.py` | Mounts a `.dmg` read-only with `hdiutil` (on a Mac), for the dist check. |
 | `smoke.py` | The smoke test: `smoke.py <archive or dist directory> <triplet>` starts a Linux dist headless and checks the build header at the top of its log file. Run by the dist workflow for Linux x86_64. |
@@ -147,7 +151,7 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 
 3. The dist workflow builds the tag. A tag that is not `v<version>` for `AC_INIT` fails the dists. When every dist and the source tarball are done, the `release` job makes a **draft** GitHub Release of the tag with the archives, the source tarball and `SHA256SUMS` (`release_files.py`, `draft-release`). Nothing is published automatically; running the workflow again for the tag replaces the draft's files.
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.2.36`, `Origin: Official build ...`).
-5. Make the Windows installer from the release's Windows zip (`dist/windows/installer`) and add it to the draft, if wanted.
+5. The Windows installer is made by FS-UAE Suite, from this release and FS-UAE Launcher's.
 6. Edit the title and notes, and publish the release.
 7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `Version <next>:` section at the top of `ChangeLog`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
 
@@ -167,6 +171,6 @@ What is different, and why:
 - **No Python.** FS-UAE 3 embeds no Python, so nothing bundles or byte-compiles one, the dist check has no Python checks, and the Windows cross-build builds no build Python. Python (3.9 or newer, the macOS system Python is enough) is only needed for the scripts and for configure's version from git.
 - **The libraries.** FS-UAE 3 uses SDL2, GLib, OpenAL and libpng, so the env packages (`od-fs/build/env/linux.txt`, `macos.txt`), the env recipes (`sdl2`, `openal-soft`), the Ubuntu packages and the MSYS2 snapshot (`od-fs/build/windows/msys2`) are its own.
 - **The code generators.** FS-UAE 3's build builds and runs its own code generators (the CPU emulation and the blitter), which cannot run when cross-compiling (the Windows dist, and a Linux dist for the other architecture), so `build.sh` runs them in a native build first and configures the cross build with `--disable-codegen`. FS-UAE 5 has no generators (it compiles WinUAE's generated sources).
-- **The layout and names.** The dists are FS-UAE 3's plugin folder (`assemble.sh`), and the archives have FS-UAE 3's (and FS-UAE Launcher 3's) names, `FS-UAE_<version>_<OS>_<arch>`, not `FS-UAE-<version>-<triplet>`; the source tarball is `.tar.xz`. `assemble.sh`, `check.py`, `smoke.py` and `release_files.py` are FS-UAE 3's for this; the `.dmg` has only the app (`macos/settings.py`, `dmg.py`).
+- **The layout and names.** The Linux and Windows dists have a proxy at the top (FS-UAE 5's Linux dist has none) and the executable `fs-uae-3` (`assemble.sh`), and the archives have FS-UAE 3's (and FS-UAE Launcher 3's) names, `FS-UAE_<version>_<OS>_<arch>`, not `FS-UAE-<version>-<triplet>`; the source tarball is `.tar.xz`. `assemble.sh`, `check.py`, `smoke.py` and `release_files.py` are FS-UAE 3's for this; the `.dmg` has only the app (`macos/settings.py`, `dmg.py`).
 - **The repository.** FS-UAE 3 is `FrodeSolheim/fs-uae-3`; the workflows check for it where FS-UAE 5's check for `FrodeSolheim/fs-uae`.
 - **Development builds** of FS-UAE 3 use the autotools build at the top of the tree (`./bootstrap`, `./configure`, `make`); there is no `od-fs/configure`, no development cross-build for Windows and no native MSYS2 dist.

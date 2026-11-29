@@ -292,60 +292,75 @@ static bool same_folder(const char *a, const char *b)
 #endif
 }
 
+/* The Plugins folder of the dist's install folder, the folder that holds
+ * Libs/<triplet>/ with the executable (and Locale/, Licenses/ and the proxy),
+ * or NULL when FS-UAE is not in that layout (a system install, a build
+ * directory, macOS). */
+static char *install_plugins_dir(void)
+{
+#ifdef MACOSX
+    return NULL;
+#else
+    char executable_dir[FS_PATH_MAX];
+    if (!fs_get_application_exe_dir(executable_dir, FS_PATH_MAX)) {
+        return NULL;
+    }
+    char *libs_dir = g_path_get_dirname(executable_dir);
+    char *libs_name = g_path_get_basename(libs_dir);
+    char *result = NULL;
+    if (strcmp(libs_name, "Libs") == 0) {
+        char *install_dir = g_path_get_dirname(libs_dir);
+        result = g_build_filename(install_dir, "Plugins", NULL);
+        g_free(install_dir);
+    }
+    g_free(libs_name);
+    g_free(libs_dir);
+    return result;
+#endif
+}
+
 void fs_uae_plugins_init()
 {
     fs_log("[PLUGINS] Initializing\n");
     provides = g_hash_table_new(g_str_hash, g_str_equal);
     amiga_set_plugin_lookup_function(lookup_plugin);
 
-    // plugins_dir, then System and Plugins under the base directory, each
-    // folder once (in a legacy layout plugins_dir can be either).
+    // plugins_dir, then System and Plugins under the base directory, then
+    // Plugins in the install folder (next to Libs), each folder once (in a
+    // legacy layout plugins_dir can be either, and in a portable install the
+    // base directory can be the install folder). A plugin is looked up in the
+    // folders in this order, so the base directory's plugins come first.
+    // FS-UAE 3 is no longer a FS-UAE Launcher plugin, so the folder next to
+    // an FS-UAE plugin folder (with a Plugin.ini) is not a plugin folder.
     char *base_plugins_dir = g_build_filename(
             fs_uae_base_dir(), "Plugins", NULL);
+    char *install_dir = install_plugins_dir();
     const char *dirs[] = {
-        fs_uae_plugins_dir(), fs_uae_system_dir(), base_plugins_dir
+        fs_uae_plugins_dir(), fs_uae_system_dir(), base_plugins_dir,
+        install_dir
     };
     for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++) {
+        if (dirs[i] == NULL) {
+            continue;
+        }
         bool seen = false;
         for (size_t j = 0; j < i; j++) {
-            seen = seen || same_folder(dirs[i], dirs[j]);
+            seen = seen || (dirs[j] != NULL && same_folder(dirs[i], dirs[j]));
         }
-        if (!seen) {
-            load_plugins_from_dir(dirs[i]);
+        if (seen) {
+            continue;
         }
+        // The install folder's Plugins is optional; the others are logged
+        // even when missing.
+        if (dirs[i] == install_dir &&
+                !g_file_test(install_dir, G_FILE_TEST_IS_DIR)) {
+            fs_log("[PLUGINS] No plugins folder in the install folder (%s)\n",
+                   install_dir);
+            continue;
+        }
+        load_plugins_from_dir(dirs[i]);
     }
+    g_free(install_dir);
     g_free(base_plugins_dir);
-
-    // Then load side-by-side plugins
-    gchar *path;
-    char executable_dir[FS_PATH_MAX];
-    fs_get_application_exe_dir(executable_dir, FS_PATH_MAX);
-#if 0
-    path = g_build_filename(
-                executable_dir, "..", "lib", "fs-uae", "plugins", NULL);
-    if (g_file_test(path, G_FILE_TEST_IS_DIR)) {
-        load_plugins_from_dir(path);
-    }
-    g_free(path);
-#endif
-#ifdef MACOSX
-    path = g_build_filename(executable_dir, "..", "..", "..", "..", "..", "Plugin.ini", NULL);
-#else
-    path = g_build_filename(executable_dir, "..", "..", "Plugin.ini", NULL);
-#endif
-    fs_log("[PLUGINS] Test %s\n", path);
-    bool is_plugin = g_file_test(path, G_FILE_TEST_EXISTS);
-    g_free(path);
-    fs_log("[PLUGINS] Is plugin: %d\n", is_plugin);
-    if (is_plugin) {
-        #ifdef MACOSX
-            path = g_build_filename(executable_dir, "..", "..", "..", "..", "..", "..", NULL);
-        #else
-            path = g_build_filename(executable_dir, "..", "..", "..", NULL);
-        #endif
-        if (g_file_test(path, G_FILE_TEST_IS_DIR)) {
-            load_plugins_from_dir(path);
-        }
-        g_free(path);
-    }
+    fs_log("[PLUGINS] Initialized\n");
 }

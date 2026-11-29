@@ -17,8 +17,8 @@ list with the dependency walk (linux_libs.py, next to this script); the macOS ch
 files and their code signatures with macho.py (also next to it), without needing macOS tools.
 
 FS-UAE 3's version of FS-UAE 5's dist check: the same checks of the archive name, the version and
-the build header, the Linux libraries and the macOS app, for FS-UAE 3's dists (the plugin folder
-on Linux and Windows, see assemble.sh), which have no Python.
+the build header, the Linux libraries and the macOS app, for FS-UAE 3's dists (the flat layout
+with a proxy on Linux and Windows, see assemble.sh), which have no Python.
 """
 
 from __future__ import annotations
@@ -31,6 +31,7 @@ import plistlib
 import posixpath
 import re
 import stat
+import struct
 import sys
 import tarfile
 import tempfile
@@ -61,8 +62,8 @@ MACOS = "macOS"
 
 ARCHIVE_EXTENSIONS = {LINUX: ".tar.xz", WINDOWS: ".zip", MACOS: ".dmg"}
 
-# The OS and architecture of each triplet, as the archive names and the plugin folder have them
-# (dist_os_arch in common.sh).
+# The OS and architecture of each triplet, as the archive names have them (dist_os_arch in
+# common.sh).
 OS_ARCHES = {
     "x86_64-linux-gnu": "Linux_x86-64",
     "aarch64-linux-gnu": "Linux_ARM64",
@@ -71,10 +72,21 @@ OS_ARCHES = {
     "arm64-apple-darwin": "macOS_ARM64",
 }
 
-# The plugin folder of the Linux and Windows dists (see assemble.sh), and the text files at its top,
-# which have Windows line endings (CRLF), as all its text files.
-PLUGIN_DIR = "FS-UAE"
-PLUGIN_TEXT_FILES = ["Plugin.ini", "Version.txt", "ReadMe.txt"]
+# The top folder of the Linux and Windows dists (see assemble.sh), with the proxy, the readme (with
+# Windows line endings on Windows), Licenses/, Locale/ and Libs/<triplet>/, which has the program.
+TOP_DIR = "FS-UAE"
+README = f"{TOP_DIR}/FS-UAE.txt"
+# The program in Libs/<triplet> (the built fs-uae, renamed), which the proxy starts.
+PROGRAM_NAME = "fs-uae-3"
+
+# ELF file types (e_type) and program header types (p_type), for the Linux proxy.
+ET_EXEC = 2
+PT_DYNAMIC = 2
+PT_INTERP = 3
+
+# The PE machine (x86-64) and subsystem (Windows GUI) of the Windows proxy.
+PE_MACHINE_AMD64 = 0x8664
+PE_SUBSYSTEM_WINDOWS_GUI = 2
 
 # The ELF machine (e_machine) of a Linux dist's executable and libraries, by the CPU part of its
 # triplet, and the other way round for messages.
@@ -212,9 +224,21 @@ class Dist:
 
     @property
     def bin_dir(self) -> str:
-        """Where the plugin has the program and its libraries: FS-UAE/<OS>/<arch>."""
-        os_name, arch = self.os_arch.split("_", 1)
-        return f"{PLUGIN_DIR}/{os_name}/{arch}"
+        """Where the program and its libraries are: FS-UAE/Libs/<triplet>."""
+        return f"{TOP_DIR}/Libs/{self.triplet}"
+
+    @property
+    def proxy(self) -> str:
+        """The proxy at the top, which starts the program (Linux and Windows)."""
+        exe = ".exe" if self.os == WINDOWS else ""
+        return f"{TOP_DIR}/FS-UAE{exe}"
+
+    @property
+    def proxy_target(self) -> str:
+        """The program's path relative to the top folder, as the proxy has it."""
+        if self.os == WINDOWS:
+            return f"Libs\\{self.triplet}\\{PROGRAM_NAME}.exe"
+        return f"Libs/{self.triplet}/{PROGRAM_NAME}"
 
     @property
     def archive_version(self) -> str | None:
@@ -235,7 +259,10 @@ class Dist:
             directory = posixpath.dirname(MACOS_EXECUTABLE)
             return [MACOS_EXECUTABLE, f"{directory}/fs-uae-device-helper"]
         exe = ".exe" if self.os == WINDOWS else ""
-        return [f"{self.bin_dir}/fs-uae{exe}", f"{self.bin_dir}/fs-uae-device-helper{exe}"]
+        return [
+            f"{self.bin_dir}/{PROGRAM_NAME}{exe}",
+            f"{self.bin_dir}/fs-uae-device-helper{exe}",
+        ]
 
     @property
     def program(self) -> str:
@@ -411,8 +438,9 @@ def build_header_fields(header: str) -> dict[str, str]:
 
 def check_layout(dist: Dist) -> None:
     """The executables, fs-uae.dat, the translations and the other files are where FS-UAE (and
-    FS-UAE Launcher, which finds the plugin) look for them, and nothing is outside the plugin folder
-    (or the app)."""
+    FS-UAE Launcher, which finds fs-uae-3 next to itself) look for them, nothing is outside the top
+    folder (or the app), and there is no Plugin.ini or Version.txt (FS-UAE 3 is no longer a
+    FS-UAE Launcher plugin)."""
     if dist.os == MACOS:
         resources = "FS-UAE.app/Contents/Resources"
         required_files = dist.executables + [
@@ -424,13 +452,9 @@ def check_layout(dist: Dist) -> None:
         required_dirs = [f"{resources}/locale"]
         top = "FS-UAE.app"
     else:
-        required_files = dist.executables + [
-            f"{dist.bin_dir}/fs-uae.dat",
-            f"{dist.bin_dir}/Version.txt",
-        ]
-        required_files += [f"{PLUGIN_DIR}/{name}" for name in PLUGIN_TEXT_FILES]
-        required_dirs = [f"{PLUGIN_DIR}/Licenses", f"{PLUGIN_DIR}/Locale"]
-        top = PLUGIN_DIR
+        required_files = dist.executables + [dist.proxy, f"{dist.bin_dir}/fs-uae.dat", README]
+        required_dirs = [f"{TOP_DIR}/Licenses", f"{TOP_DIR}/Locale"]
+        top = TOP_DIR
 
     for path in required_files:
         if path not in dist.files:
@@ -438,35 +462,98 @@ def check_layout(dist: Dist) -> None:
     for path in required_dirs:
         if not dist.files_in(path):
             dist.fail(f"{path}/ is missing or empty")
-    for path in dist.executables:
+    executables = dist.executables + ([dist.proxy] if dist.os == LINUX else [])
+    for path in executables:
         mode = dist.files.get(path)
         if dist.os != WINDOWS and mode is not None and not mode & stat.S_IXUSR:
             dist.fail(f"{path} is not executable")
     outside = [path for path in dist.files if path.split("/", 1)[0] != top]
     fail_for_files(dist, f"Files outside {top}", outside)
+    plugin_files = [
+        path for path in dist.files if posixpath.basename(path) in ("Plugin.ini", "Version.txt")
+    ]
+    fail_for_files(dist, "Plugin files (FS-UAE 3 is no longer a plugin)", plugin_files)
 
 
-def check_plugin_files(dist: Dist) -> None:
-    """The plugin's text files have Windows line endings (CRLF) on every line, as assemble.sh makes
-    them with unix2dos, and Plugin.ini and the Version.txt files name the dist's version."""
-    if dist.os == MACOS:
+def check_readme(dist: Dist) -> None:
+    """The readme has Windows line endings (CRLF) on every line in a Windows dist, as assemble.sh
+    makes it with unix2dos, and Unix line endings (LF) in a Linux dist."""
+    if dist.os == MACOS or README not in dist.files:
+        return  # Missing: reported by check_layout
+    data = dist.read(README)
+    if dist.os == WINDOWS and data.count(b"\n") != data.count(b"\r\n"):
+        dist.fail(f"{README} has lines that do not end with CRLF (unix2dos)")
+    if dist.os == LINUX and b"\r" in data:
+        dist.fail(f"{README} has Windows line endings")
+
+
+def check_proxy(dist: Dist) -> None:
+    """The proxy starts the program in Libs/<triplet> (it has that path), and is for the triplet's
+    architecture: on Linux a static, non-PIE ELF executable (see dist/linux/proxy.c), on Windows an
+    x86-64 GUI program (see dist/windows/proxy.c)."""
+    if dist.os == MACOS or dist.proxy not in dist.files:
+        return  # Missing: reported by check_layout
+    data = dist.read(dist.proxy)
+    target = dist.proxy_target
+    if dist.os == WINDOWS:
+        found = target.encode("utf-16-le") in data
+    else:
+        found = target.encode() in data
+    if not found:
+        dist.fail(f"{dist.proxy} does not start {target} (it does not have that path)")
+    if dist.os == LINUX:
+        check_linux_proxy(dist, data)
+    else:
+        check_windows_proxy(dist, data)
+
+
+def check_linux_proxy(dist: Dist, data: bytes) -> None:
+    if data[:4] != b"\x7fELF" or data[4] not in (1, 2) or data[5] not in (1, 2):
+        dist.fail(f"{dist.proxy} is not an ELF file")
         return
-    version = dist.version or dist.archive_version
-    paths = [f"{PLUGIN_DIR}/{name}" for name in PLUGIN_TEXT_FILES] + [f"{dist.bin_dir}/Version.txt"]
-    for path in paths:
-        if path not in dist.files:
-            continue  # Reported by check_layout
-        data = dist.read(path)
-        if data.count(b"\n") != data.count(b"\r\n"):
-            dist.fail(f"{path} has lines that do not end with CRLF (unix2dos)")
-        if version is None:
-            continue
-        if path.endswith("/Version.txt") and data.decode(errors="replace").strip() != version:
-            dist.fail(f"{path} does not have the version {version}")
-        if path.endswith("/Plugin.ini"):
-            lines = data.decode(errors="replace").splitlines()
-            if "name = FS-UAE" not in lines or f"version = {version}" not in lines:
-                dist.fail(f"{path} does not name FS-UAE {version} (name = ..., version = ...)")
+    is64 = data[4] == 2
+    end = "<" if data[5] == 1 else ">"
+    try:
+        e_type, machine = struct.unpack_from(end + "HH", data, 16)
+        if is64:
+            phoff = struct.unpack_from(end + "Q", data, 32)[0]
+            phentsize, phnum = struct.unpack_from(end + "HH", data, 54)
+        else:
+            phoff = struct.unpack_from(end + "I", data, 28)[0]
+            phentsize, phnum = struct.unpack_from(end + "HH", data, 42)
+        types = [
+            struct.unpack_from(end + "I", data, phoff + i * phentsize)[0] for i in range(phnum)
+        ]
+    except struct.error:
+        dist.fail(f"{dist.proxy} is not a valid ELF file")
+        return
+    expected_machine = ELF_MACHINES.get(dist.cpu)
+    if expected_machine is not None and machine != expected_machine:
+        name = ELF_MACHINE_NAMES.get(machine, f"ELF machine {machine}")
+        dist.fail(f"{dist.proxy} is for {name}, not {dist.cpu}")
+    if e_type != ET_EXEC:
+        dist.fail(f"{dist.proxy} is not a non-PIE executable (ELF type {e_type})")
+    if PT_INTERP in types or PT_DYNAMIC in types:
+        dist.fail(f"{dist.proxy} is not statically linked")
+
+
+def check_windows_proxy(dist: Dist, data: bytes) -> None:
+    try:
+        if data[:2] != b"MZ":
+            raise ValueError
+        pe = struct.unpack_from("<I", data, 0x3C)[0]
+        if data[pe : pe + 4] != b"PE\0\0":
+            raise ValueError
+        machine = struct.unpack_from("<H", data, pe + 4)[0]
+        # The subsystem is at the same offset in the optional header of PE32 and PE32+ files.
+        subsystem = struct.unpack_from("<H", data, pe + 24 + 68)[0]
+    except (ValueError, struct.error):
+        dist.fail(f"{dist.proxy} is not a valid Windows executable")
+        return
+    if machine != PE_MACHINE_AMD64:
+        dist.fail(f"{dist.proxy} is not an x86-64 executable (machine 0x{machine:04x})")
+    if subsystem != PE_SUBSYSTEM_WINDOWS_GUI:
+        dist.fail(f"{dist.proxy} is not a GUI program (subsystem {subsystem}), see -mwindows")
 
 
 def is_shared_object(path: str) -> bool:
@@ -836,7 +923,8 @@ def fail_for_files(dist: Dist, message: str, files: list[str]) -> None:
 CHECKS: list[Callable[[Dist], None]] = [
     check_archive_name,
     check_layout,
-    check_plugin_files,
+    check_readme,
+    check_proxy,
     check_program_version,
     check_build_header,
     check_linux_libraries,
