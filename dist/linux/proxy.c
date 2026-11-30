@@ -1,12 +1,12 @@
-// The proxy is FS-UAE at the top of the Linux dist. It replaces itself
+// The proxy is FS-UAE-3 at the top of the Linux dist. It replaces itself
 // (execv) with the real executable, Libs/<triplet>/fs-uae-3, which so gets
 // the proxy's process, command line, standard handles and exit code. It is a
 // program and not a shell script because file managers (GNOME Files, ...)
 // open scripts in a text editor, or in a terminal, instead of running them.
 //
 // FS-UAE Launcher's proxy (build/linux/proxy.c in fs-uae-launcher) with
-// another path. FS-UAE Suite renames it to FS-UAE-3: nothing depends on its
-// name. The dist (od-fs/build/dist/assemble.sh) builds it for one triplet
+// another path and name (FS-UAE-3, not to be mistaken for FS-UAE 5's FS-UAE).
+// The dist (od-fs/build/dist/assemble.sh) builds it for one triplet
 // (-DTRIPLET=...), statically and not as PIE: a static program needs no
 // particular glibc version, and file managers see a non-PIE program as an
 // executable (some saw PIE programs as shared libraries and would not run

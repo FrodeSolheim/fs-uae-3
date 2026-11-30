@@ -5,7 +5,7 @@ Usage: smoke.py [--out DIR] [--seconds SECONDS] [--version VERSION] [--origin OR
                 [--commit COMMIT] <archive or dist directory> <triplet>
 
 Unpacks the dist (a .tar.xz, or a dist directory as it is), starts FS-UAE from it headless (SDL's
-offscreen video driver and dummy audio driver) through the proxy at the top (FS-UAE, which starts
+offscreen video driver and dummy audio driver) through the proxy at the top (FS-UAE-3, which starts
 Libs/<triplet>/fs-uae-3) with a base directory of its own and no configuration, lets
 it run for a while, and stops it. It then checks:
 
@@ -119,7 +119,7 @@ def check(args: argparse.Namespace, out_dir: Path) -> list[str]:
         match = re.fullmatch(rf"FS-UAE_({VERSION_PATTERN})_{os_arch}\.tar\.xz", args.path.name)
         version = match.group(1) if match else None
     dist_dir = unpack(args.path, out_dir)
-    executable = dist_dir / "FS-UAE"
+    executable = dist_dir / "FS-UAE-3"
     if not executable.is_file():
         raise SmokeError(f"no {executable.relative_to(dist_dir)} in the dist")
 

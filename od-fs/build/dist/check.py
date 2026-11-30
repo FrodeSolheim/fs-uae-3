@@ -75,8 +75,8 @@ OS_ARCHES = {
 # The top of the Linux and Windows dists (see assemble.sh; the archives have no top folder): the
 # proxy, the readme (with Windows line endings on Windows), Licenses/, Locale/ and Libs/<triplet>/,
 # which has the program. Nothing else is at the top.
-README = "FS-UAE.txt"
-TOP_NAMES = ("FS-UAE", "FS-UAE.exe", README, "Libs", "Licenses", "Locale")
+README = "FS-UAE-3.txt"
+TOP_NAMES = ("FS-UAE-3", "FS-UAE-3.exe", README, "Libs", "Licenses", "Locale")
 # The program in Libs/<triplet> (the built fs-uae, renamed), which the proxy starts.
 PROGRAM_NAME = "fs-uae-3"
 
@@ -232,7 +232,7 @@ class Dist:
     def proxy(self) -> str:
         """The proxy at the top, which starts the program (Linux and Windows)."""
         exe = ".exe" if self.os == WINDOWS else ""
-        return f"FS-UAE{exe}"
+        return f"FS-UAE-3{exe}"
 
     @property
     def proxy_target(self) -> str:

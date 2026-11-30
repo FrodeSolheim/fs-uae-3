@@ -1,4 +1,4 @@
-// The proxy is FS-UAE.exe at the top of the Windows dist. It starts the real
+// The proxy is FS-UAE-3.exe at the top of the Windows dist. It starts the real
 // executable, Libs\x86_64-w64-mingw32\fs-uae-3.exe, and stands in for it:
 // the real executable gets the proxy's command line and standard handles
 // (stdin, stdout, stderr), the proxy waits for it to exit and returns its
@@ -7,9 +7,9 @@
 // starting it from Explorer does not open a console window.
 //
 // FS-UAE Launcher's proxy (build/windows/proxy.c in fs-uae-launcher) with
-// another path and name. FS-UAE Suite renames it to FS-UAE-3.exe: nothing
-// depends on its name. The dist (od-fs/build/dist/assemble.sh) builds it
-// with the cross-build's compiler and windres.
+// another path and name (FS-UAE-3.exe, not to be mistaken for FS-UAE 5's
+// FS-UAE.exe). The dist (od-fs/build/dist/assemble.sh) builds it with the
+// cross-build's compiler and windres.
 
 #include <windows.h>
 #include <shlwapi.h>

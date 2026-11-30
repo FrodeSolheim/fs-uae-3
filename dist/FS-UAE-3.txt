@@ -7,8 +7,8 @@ https://fs-uae.net/.
 
 ## Starting FS-UAE 3
 
-Run the program at the top of this folder. The program itself and its
-libraries are in Libs; start it through the one at the top.
+Run FS-UAE-3 (Linux) or FS-UAE-3.exe (Windows) in this folder. The program
+itself and its libraries are in Libs; start it through FS-UAE-3.
 
 ## FS-UAE Launcher
 
