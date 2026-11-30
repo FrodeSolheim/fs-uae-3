@@ -1247,6 +1247,12 @@ int main(int argc, char *argv[])
     //fs_uae_save_states_dir();
     //fs_uae_floppy_overlays_dir();
     fs_uae_state_dir();
+    /* The cache directory is otherwise first created in the emulation
+     * thread (the module ripper and kickstart caches), where exiting
+     * because it cannot be created runs the exit handlers while the main
+     * thread is still rendering, and can crash. Created here, the error
+     * exits before any thread starts. */
+    fs_uae_cache_dir();
 
     const char *controllers_dir = fs_uae_controllers_dir();
     if (controllers_dir) {
