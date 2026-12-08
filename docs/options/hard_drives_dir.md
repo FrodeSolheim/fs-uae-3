@@ -1,4 +1,4 @@
-Default: hard_drives_dir in Paths.ini
+Default: [base_dir]/Hard Drives
 
 Search for (relative) hard drives paths relative to this dir (in addition
 to current directory).

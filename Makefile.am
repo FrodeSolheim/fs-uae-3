@@ -186,9 +186,7 @@ fs_uae_SOURCES = \
 	src/fs-uae/screenshotdir.c \
 	src/fs-uae/screenshotdir.h \
 	src/fs-uae/uae_config.c \
-	src/fs-uae/video.c \
-	od-fs/fsuae/fsuae-directories.c \
-	od-fs/fsuae/fsuae-directories.h
+	src/fs-uae/video.c
 
 
 if WINDOWS
@@ -201,9 +199,7 @@ fs_uae_LDADD =
 
 fs_uae_device_helper_SOURCES = \
 	src/fs-uae/device-helper.c \
-	src/fs-uae/paths.c \
-	od-fs/fsuae/fsuae-directories.c \
-	od-fs/fsuae/fsuae-directories.h
+	src/fs-uae/paths.c
 
 fs_uae_device_helper_LDADD =
 
@@ -217,8 +213,6 @@ AM_CPPFLAGS += -I$(s)/src/od-fs
 AM_CPPFLAGS += -I$(s)/src/od-fs/include
 AM_CPPFLAGS += -I$(s)/src/od-win32
 AM_CPPFLAGS += -I$(s)/src/od-win32/caps
-# The data directory and Paths.ini (fsuae-directories.h), shared with FS-UAE 5.
-AM_CPPFLAGS += -I$(s)/od-fs/fsuae
 fs_uae_LDADD += libuae.a
 # libuae_a_CXXFLAGS = $(CM_CFLAGS) -fpermissive
 libuae_a_SOURCES = \
@@ -1230,7 +1224,6 @@ tests_screenshotdir_test_SOURCES = \
 tests_screenshotdir_test_CPPFLAGS = $(AM_CPPFLAGS) -I$(s)/src/fs-uae
 
 TESTS = \
-	tests/directories-cases \
 	tests/directories-lookup \
 	tests/screenshotdir-test \
 	tests/dummy-test
@@ -1250,7 +1243,6 @@ EXTRA_TESTS = \
 	tests/cppcheck-uae
 
 EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
-	od-fs/tests/directories \
 	tests/directories/test_lookup.py \
 	tests/directories/test_screenshots_dir.py \
 	debian/changelog \

@@ -11,9 +11,9 @@ it run for a while, and stops it. It then checks:
 
 - that it started at all: a proxy that does not find the program, or a missing or broken bundled
   library, stops it before main();
-- the build header at the top of Logs/FS-UAE-3.log.txt in the base directory: the version (the
-  one given, or the archive name's), the origin and the commit (when given), the triplet, and that
-  it runs with the SDL version it was built with (the bundled SDL2, not the system's).
+- the build header at the top of Cache/Logs/FS-UAE-3.log.txt in the base directory: the version
+  (the one given, or the archive name's), the origin and the commit (when given), the triplet, and
+  that it runs with the SDL version it was built with (the bundled SDL2, not the system's).
 
 Exits with 1 and a list of what is wrong if a check fails. The output (the unpacked dist, the base
 directory, the log and FS-UAE's stdout) goes in --out (default: a temporary directory, removed
@@ -41,7 +41,7 @@ from pathlib import Path
 
 from check import OS_ARCHES, VERSION_PATTERN
 
-LOG_FILE = Path("Logs") / "FS-UAE-3.log.txt"
+LOG_FILE = Path("Cache") / "Logs" / "FS-UAE-3.log.txt"
 
 
 class SmokeError(Exception):

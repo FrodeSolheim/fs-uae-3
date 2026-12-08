@@ -14,7 +14,6 @@
 #include "config-common.h"
 #include "paths.h"
 #include "options.h"
-#include "fsuae-directories.h"
 
 struct multipath g_paths[5] = {};
 static char *g_fs_uae_state_base_name;
@@ -98,279 +97,169 @@ static const char* fs_uae_documents_dir()
     return path;
 }
 
-/* Large (fsuae-directories.h), so not on the stack. */
-static fsuae_directories_result_t g_directories;
-static bool g_directories_read_only;
-
-void fs_uae_set_directories_read_only(void)
+static char* read_custom_path(const char *key)
 {
-    g_directories_read_only = true;
-}
-
-static char *absolute_path(const char *path)
-{
-    if (g_path_is_absolute(path)) {
-        return g_strdup(path);
-    }
-    char *current_dir = g_get_current_dir();
-    char *result = g_build_filename(current_dir, path, NULL);
-    g_free(current_dir);
-    return result;
-}
-
-static void exit_with_directories_error(const char *problem,
-        const fsuae_directories_error_t *error, const char *hint)
-{
-    char *where;
-    if (error->path[0] && error->line > 0) {
-        where = g_strdup_printf("%s, line %d: ", error->path, error->line);
-    } else if (error->path[0]) {
-        where = g_strdup_printf("%s: ", error->path);
-    } else {
-        where = g_strdup("");
-    }
-    char *message = g_strdup_printf("FS-UAE cannot start: %s\n\n%s%s\n\n%s",
-            problem, where, error->message, hint);
-    fs_log("%s\n", message);
-    fprintf(stderr, "%s\n", message);
-    exit(1);
-}
-
-/* For a read-only lookup, which goes on without the directories. */
-static void warn_directories_error(const fsuae_directories_error_t *error)
-{
-    char *message;
-    if (error->path[0] && error->line > 0) {
-        message = g_strdup_printf("%s, line %d: %s", error->path, error->line,
-                error->message);
-    } else if (error->path[0]) {
-        message = g_strdup_printf("%s: %s", error->path, error->message);
-    } else {
-        message = g_strdup(error->message);
-    }
-    fs_log("WARNING: Directories: %s\n", message);
-    fprintf(stderr, "Warning: the directories could not be found: %s\n",
-            message);
-    g_free(message);
-}
-
-/* Where the directories come from, for an error about one of them. */
-static char *paths_ini_hint(void)
-{
-    if (g_directories.paths_ini_status ==
-            FSUAE_DIRECTORIES_PATHS_INI_DETECTED) {
-        return g_strdup_printf("It was found by directory detection, with no "
-                "Paths.ini (%s).", g_directories.paths_ini);
-    }
-    return g_strdup_printf("The directories are set in %s.",
-            g_directories.paths_ini);
-}
-
-static void log_directories(const fsuae_directories_result_t *result)
-{
-    fs_log("Directories: lookup %s, Paths.ini %s: %s\n",
-            fsuae_directories_get_lookup_name(result->lookup),
-            fsuae_directories_get_paths_ini_status_name(
-                    result->paths_ini_status),
-            result->paths_ini);
-    fs_log("Directories: base_dir = %s\n", result->base_dir);
-    for (int i = 0; i < FSUAE_DIRECTORIES_KNOWN_DIR_COUNT; i++) {
-        fs_log("Directories: %s = %s\n",
-                fsuae_directories_get_key((fsuae_directories_known_dir_t) i),
-                result->known_dirs[i]);
-    }
-    fs_log("Directories: settings_file = %s\n", result->settings_file);
-}
-
-/* Finds Paths.ini by the lookup order (the base_dir option, FS_UAE_BASE_DIR,
- * the portable directory, the per-user data directory), reads it or runs
- * directory detection, and creates the startup directories. Exits with the
- * error when Paths.ini is invalid or a directory cannot be created. */
-static const fsuae_directories_result_t *fs_uae_directories(void)
-{
-    static bool resolved;
-    static bool resolving;
-    if (resolved) {
-        return &g_directories;
-    }
-    if (resolving) {
-        /* $BASE in the base_dir option itself. */
-        fs_log("WARNING: base_dir refers to the base directory\n");
-        g_strlcpy(g_directories.base_dir, "", sizeof(g_directories.base_dir));
-        return &g_directories;
-    }
-    resolving = true;
-
-    fsuae_directories_input_t input;
-    fsuae_directories_input_init(&input);
-
-    char exe_dir[FS_PATH_MAX];
-    if (fs_get_application_exe_dir(exe_dir, FS_PATH_MAX)) {
-        input.exe_dir = exe_dir;
-    }
-    char *env_base_dir = NULL;
-    const char *env_value = getenv("FS_UAE_BASE_DIR");
-    if (env_value && env_value[0]) {
-        env_base_dir = absolute_path(env_value);
-        input.env_base_dir = env_base_dir;
-    }
-    char *base_dir_option = NULL;
-    const char *option_value = fs_config_get_const_string("base_dir");
-    if (option_value && option_value[0]) {
-        char *expanded = fs_uae_expand_path(option_value);
-        base_dir_option = absolute_path(expanded);
-        g_free(expanded);
-        input.base_dir_option = base_dir_option;
-    }
-    GDateTime *now = g_date_time_new_now_local();
-    char *timestamp = g_date_time_format(now, "%Y-%m-%d %H:%M:%S");
-    g_date_time_unref(now);
-    input.timestamp = timestamp;
-    input.allow_write = !g_directories_read_only;
-
-    fs_log("Directories: executable's directory: %s\n",
-            input.exe_dir ? input.exe_dir : "(unknown)");
-    if (base_dir_option) {
-        fs_log("Directories: base_dir option: %s\n", base_dir_option);
-    }
-    if (env_base_dir) {
-        fs_log("Directories: FS_UAE_BASE_DIR: %s\n", env_base_dir);
-    }
-
-    bool found = fsuae_directories_resolve(&input, &g_directories);
-    if (!found && g_directories_read_only) {
-        /* Goes on with every directory empty. */
-        warn_directories_error(&g_directories.error);
-        memset(&g_directories, 0, sizeof(g_directories));
-    } else if (!found) {
-        const fsuae_directories_error_t *error = &g_directories.error;
-        if (error->code == FSUAE_DIRECTORIES_ERROR_INVALID_PATHS_INI ||
-                error->code == FSUAE_DIRECTORIES_ERROR_READ_PATHS_INI) {
-            exit_with_directories_error("Paths.ini is not valid.", error,
-                    "Correct it, or delete it to detect the directories "
-                    "again.");
+    char *key_path = g_build_filename(fse_user_config_dir(),
+            "fs-uae", key, NULL);
+    fs_log("- checking %s\n", key_path);
+    if (fs_path_is_file(key_path)) {
+        FILE * f = fopen(key_path, "rb");
+        free(key_path);
+        if (f == NULL) {
+            fs_log("- file exists but could not open\n");
+            return NULL;
         }
-        exit_with_directories_error("its directories could not be found.",
-                error, "");
-    } else {
-        log_directories(&g_directories);
-        if (g_directories.lookup == FSUAE_DIRECTORIES_LOOKUP_CHOSEN &&
-                base_dir_option == NULL) {
-            fs_emu_deprecated("FS_UAE_BASE_DIR is deprecated");
-        }
-    }
-    g_free(timestamp);
-    g_free(base_dir_option);
-    g_free(env_base_dir);
 
-    fsuae_directories_error_t error;
-    if (found && !g_directories_read_only &&
-            !fsuae_directories_create_startup_dirs(&g_directories, &error)) {
-        exit_with_directories_error("a directory could not be created.",
-                &error, paths_ini_hint());
+        char *buffer = (char *) malloc(PATH_MAX + 1);
+        int read_bytes = fread(buffer, 1, PATH_MAX, f);
+        int eof = feof(f);
+        fclose(f);
+        if (!eof) {
+            fs_log("- did not get EOF\n");
+            free(buffer);
+            return NULL;
+        }
+        buffer[read_bytes] = '\0';
+        g_strchomp(buffer);
+        fs_log("- read from file: %s\n", buffer);
+        char *result = fs_uae_expand_path(buffer);
+        free(buffer);
+        fs_log("- expanded path: %s\n", result);
+        return result;
     }
-    resolving = false;
-    resolved = true;
-    return &g_directories;
+    return NULL;
 }
 
 const char* fs_uae_base_dir(void)
 {
-    return fs_uae_directories()->base_dir;
+    static const char* path;
+    if (path) {
+        return path;
+    }
+
+    path = fs_config_get_const_string("base_dir");
+    if (path) {
+        fs_log("base specified via base_dir option\n");
+        path = fs_uae_expand_path(path);
+    }
+    if (path == NULL) {
+        // FIXME: deprecated
+        const char *env_path = getenv("FS_UAE_BASE_DIR");
+        if (env_path && env_path[0]) {
+            path = env_path;
+            fs_log("base specified via FS_UAE_BASE_DIR\n");
+            fs_emu_deprecated("FS_UAE_BASE_DIR is deprecated");
+        }
+    }
+    if (path == NULL) {
+        // check for portable dir
+        char buffer[MAX_PATH];
+        fs_get_application_exe_dir(buffer, MAX_PATH);
+        char *next = g_strdup(buffer);
+        char *orig = g_strdup(":INVALID;");
+        while (strcmp(orig, next) != 0) {
+            char *test = g_build_filename(next, "Portable.ini", NULL);
+            fs_log("checking %s\n", test);
+            if (fs_path_exists(test)) {
+                path = next;
+                fs_log("using portable base dir %s\n", path);
+                g_free(orig);
+                break;
+            }
+            g_free(test);
+            g_free(orig);
+            orig = next;
+            next = g_path_get_dirname(next);
+        }
+    }
+    if (path == NULL) {
+        path = read_custom_path("base-dir");
+    }
+    if (path == NULL) {
+        gchar *path2 = g_build_filename(fs_uae_home_dir(), "FS-UAE", NULL);
+        if (fs_path_exists(path2)) {
+            fs_log("- using base dir $HOME/FS-UAE\n");
+            path = path2;
+        } else {
+            g_free(path2);
+        }
+    }
+    if (path == NULL) {
+        fs_log("- using base dir $DOCUMENTS/FS-UAE\n");
+        path = g_build_filename(fs_uae_documents_dir(), "FS-UAE", NULL);
+    }
+
+    int result = g_mkdir_with_parents(path, 0755);
+    if (result == -1) {
+        fs_emu_warning("Could not create base directory "
+                       "at %s", path);
+        path = fs_uae_documents_dir();
+    }
+    fs_log("- using base ($BASE / $FSUAE) directory \"%s\"\n", path);
+    return path;
 }
 
-const char *fs_uae_settings_file(void)
-{
-    return fs_uae_directories()->settings_file;
-}
-
-/* The directory the *_dir options set (key1, then key2), expanded and
- * resolved, or NULL when neither is set. */
-static char *get_dir_option(const char *key1, const char *key2)
+static char *get_or_create_default_dir(const char *name, const char *key1,
+        const char *key2, const char *dashed_key, int create, int cache)
 {
     char *path = NULL;
-    if (key1 != NULL) {
+
+    if (path == NULL && key1 != NULL) {
         path = fs_config_get_string(key1);
     }
     if (path == NULL && key2 != NULL) {
         path = fs_config_get_string(key2);
     }
+    if (path == NULL && dashed_key != NULL) {
+        path = read_custom_path(dashed_key);
+    }
     if (path == NULL) {
-        return NULL;
+        if (cache) {
+            path = g_build_filename(fs_uae_cache_dir(), name, NULL);
+        } else {
+            path = g_build_filename(fs_uae_base_dir(), name, NULL);
+        }
     }
     char *expanded_path = fs_uae_expand_path_and_free(path);
     path = fs_uae_resolve_path(expanded_path, FS_UAE_DIR_PATHS);
     free(expanded_path);
-    return path;
-}
 
-/* Creates a directory that is not a known directory (or one an option set);
- * when it cannot be, warns and uses the base directory, as before. */
-static char *create_dir_or_use_base_dir(const char *name, char *path)
-{
-    if (g_mkdir_with_parents(path, 0755) == -1) {
-        fs_emu_warning("Could not create %s directory", name);
-        free(path);
-        path = g_strdup(fs_uae_base_dir());
-    }
-    return path;
-}
-
-/* A known directory from its options (key1, then key2), else where Paths.ini
- * puts it. With create, it is created; FS-UAE exits naming it and Paths.ini
- * when it cannot be, never using another place. */
-static char *find_known_dir(const char *name, const char *key1,
-        const char *key2, fsuae_directories_known_dir_t dir, bool create)
-{
-    char *path = get_dir_option(key1, key2);
-    if (path != NULL) {
-        if (create) {
-            path = create_dir_or_use_base_dir(name, path);
-        }
-    } else {
-        const fsuae_directories_result_t *directories = fs_uae_directories();
-        path = g_strdup(directories->known_dirs[dir]);
-        fsuae_directories_error_t error;
-        if (create && !fsuae_directories_create_dir(directories, dir,
-                &error)) {
-            exit_with_directories_error("a directory could not be created.",
-                    &error, paths_ini_hint());
+    if (create) {
+        int result = g_mkdir_with_parents(path, 0755);
+        if (result == -1) {
+            fs_emu_warning("Could not create %s directory", name);
+            free(path);
+            path = g_strdup(fs_uae_base_dir());
         }
     }
     fs_log("- using \"%s\" directory \"%s\"\n", name, path);
     return path;
 }
 
-static char *get_known_dir(const char *name, const char *key1,
-        const char *key2, fsuae_directories_known_dir_t dir)
+static char *create_default_cache_dir(const char *name, const char *key1,
+        const char *key2, const char *dashed_key)
 {
-    return find_known_dir(name, key1, key2, dir, false);
+    return get_or_create_default_dir(name, key1, key2, dashed_key, 1, 1);
 }
 
-static char *create_known_dir(const char *name, const char *key1,
-        const char *key2, fsuae_directories_known_dir_t dir)
+static char *create_default_dir(const char *name, const char *key1,
+        const char *key2, const char *dashed_key)
 {
-    return find_known_dir(name, key1, key2, dir, true);
+    return get_or_create_default_dir(name, key1, key2, dashed_key, 1, 0);
 }
 
-/* A folder in the cache directory, or where its option puts it; created. */
-static char *create_cache_folder(const char *name, const char *key)
+static char *get_default_dir(const char *name, const char *key1,
+        const char *key2, const char *dashed_key)
 {
-    char *path = get_dir_option(key, NULL);
-    if (path == NULL) {
-        path = g_build_filename(fs_uae_cache_dir(), name, NULL);
-    }
-    path = create_dir_or_use_base_dir(name, path);
-    fs_log("- using \"%s\" directory \"%s\"\n", name, path);
-    return path;
+    return get_or_create_default_dir(name, key1, key2, dashed_key, 0, 0);
 }
 
 const char *fs_uae_kickstarts_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Kickstarts", "kickstarts_dir", "roms_dir",
-                FSUAE_DIRECTORIES_ROMS_DIR);
+        path = create_default_dir("Kickstarts", "kickstarts_dir", "roms_dir",
+                "kickstarts-dir");
     }
     return path;
 }
@@ -379,8 +268,8 @@ const char *fs_uae_configurations_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Configurations", "configurations_dir",
-                                  NULL, FSUAE_DIRECTORIES_CONFIGURATIONS_DIR);
+        path = create_default_dir("Configurations", "configurations_dir",
+                                  NULL, "configurations-dir");
     }
     return path;
 }
@@ -389,8 +278,8 @@ static const char *fs_uae_save_states_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Save States", "save_states_dir",
-                NULL, FSUAE_DIRECTORIES_SAVE_STATES_DIR);
+        path = create_default_dir("Save States", "save_states_dir",
+                NULL, "save-states-dir");
     }
     return path;
 }
@@ -463,8 +352,8 @@ const char *fs_uae_cdroms_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("CD-ROMs", "cdroms_dir", NULL,
-                FSUAE_DIRECTORIES_CDROMS_DIR);
+        path = create_default_dir("CD-ROMs", "cdroms_dir", NULL,
+                "cdroms-dir");
     }
     return path;
 }
@@ -473,8 +362,8 @@ const char *fs_uae_hard_drives_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Hard Drives", "hard_drives_dir", NULL,
-                FSUAE_DIRECTORIES_HARD_DRIVES_DIR);
+        path = create_default_dir("Hard Drives", "hard_drives_dir", NULL,
+                "hard-drives-dir");
     }
     return path;
 }
@@ -483,8 +372,8 @@ const char *fs_uae_floppies_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Floppies", "floppies_dir", NULL,
-                FSUAE_DIRECTORIES_FLOPPIES_DIR);
+        path = create_default_dir("Floppies", "floppies_dir", NULL,
+                "floppies-dir");
     }
     return path;
 }
@@ -493,8 +382,8 @@ const char *fs_uae_controllers_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Controllers", "controllers_dir", NULL,
-                FSUAE_DIRECTORIES_CONTROLLERS_DIR);
+        path = create_default_dir("Controllers", "controllers_dir", NULL,
+                "controllers-dir");
     }
     return path;
 }
@@ -503,8 +392,7 @@ const char *fs_uae_logs_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Logs", "logs_dir", NULL,
-                FSUAE_DIRECTORIES_LOGS_DIR);
+        path = create_default_cache_dir("Logs", "logs_dir", NULL, "logs-dir");
     }
     return path;
 }
@@ -513,7 +401,8 @@ const char *fs_uae_module_ripper_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_cache_folder("Modules", "module_ripper_dir");
+        path = create_default_cache_dir("Modules", "module_ripper_dir", NULL,
+                                        "module-ripper-dir");
     }
     return path;
 }
@@ -522,38 +411,16 @@ const char *fs_uae_cache_dir(void)
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Cache", "cache_dir", NULL,
-                FSUAE_DIRECTORIES_CACHE_DIR);
+        path = create_default_dir("Cache", "cache_dir", NULL, "cache-dir");
     }
     return path;
 }
 
-const char *fs_uae_keyboards_dir(void)
+const char *fs_uae_data_dir(void)
 {
     static const char *path;
     if (!path) {
-        path = get_known_dir("Keyboards", "keyboards_dir", NULL,
-                FSUAE_DIRECTORIES_KEYBOARDS_DIR);
-    }
-    return path;
-}
-
-const char *fs_uae_shaders_dir(void)
-{
-    static const char *path;
-    if (!path) {
-        path = get_known_dir("Shaders", "shaders_dir", NULL,
-                FSUAE_DIRECTORIES_SHADERS_DIR);
-    }
-    return path;
-}
-
-const char *fs_uae_floppy_sounds_dir(void)
-{
-    static const char *path;
-    if (!path) {
-        path = get_known_dir("Floppy Sounds", "floppy_sounds_dir", NULL,
-                FSUAE_DIRECTORIES_FLOPPY_SOUNDS_DIR);
+        path = create_default_dir("Data", "data_dir", NULL, "data-dir");
     }
     return path;
 }
@@ -576,8 +443,8 @@ const char *fs_uae_themes_dir()
 {
     static const char *path;
     if (!path) {
-        path = create_known_dir("Themes", "themes_dir", NULL,
-                                  FSUAE_DIRECTORIES_THEMES_DIR);
+        path = create_default_dir("Themes", "themes_dir", NULL,
+                                  "themes-dir");
     }
     return path;
 }
@@ -586,8 +453,8 @@ const char *fs_uae_plugins_dir(void)
 {
     static const char *path;
     if (!path) {
-        path = get_known_dir("Plugins", "plugins_dir", NULL,
-                FSUAE_DIRECTORIES_PLUGINS_DIR);
+        path = get_default_dir("Plugins", "plugins_dir", NULL,
+                "plugins-dir");
     }
     return path;
 }
@@ -596,10 +463,8 @@ const char *fs_uae_system_dir(void)
 {
     static const char *path;
     if (!path) {
-        char *option = get_dir_option("system_dir", NULL);
-        path = option ? option
-                : g_build_filename(fs_uae_base_dir(), "System", NULL);
-        fs_log("- using \"System\" directory \"%s\"\n", path);
+        path = get_default_dir("System", "system_dir", NULL,
+                "system-dir");
     }
     return path;
 }

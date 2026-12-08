@@ -1,4 +1,4 @@
-Default: floppies_dir in Paths.ini
+Default: [base_dir]/Floppies
 
 Search for (relative) floppy image paths relative to this dir (in addition
 to current directory).

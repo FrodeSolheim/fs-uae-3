@@ -116,13 +116,15 @@ void fs_uae_set_uae_paths(void)
     }
 
     // find path for custom drive sounds
-    amiga_set_floppy_sounds_dir(fs_uae_floppy_sounds_dir());
+    path = g_build_filename(fs_uae_base_dir(), "Floppy Sounds", NULL);
+    amiga_set_floppy_sounds_dir(path);
+    free(path);
 }
 
 /* screenshots_output_dir from the configuration or the command line, else
- * from [settings] in the settings file (the only key FS-UAE reads there),
- * else the default screenshots directory. The directory is created when a
- * screenshot is taken. */
+ * from [settings] in FS-UAE Launcher's settings file (the only key FS-UAE
+ * reads there), else the default screenshots directory. The directory is
+ * created when a screenshot is taken. */
 void fs_uae_configure_screenshots_dir(void)
 {
     const char *value = fs_config_get_const_string(
@@ -132,7 +134,8 @@ void fs_uae_configure_screenshots_dir(void)
                 "%s\n", value);
         return;
     }
-    const char *settings_file = fs_uae_settings_file();
+    char *settings_file = g_build_filename(
+            fs_uae_base_dir(), "Data", "Settings.ini", NULL);
     fs_ini_file *ini_file = fs_ini_file_open(settings_file);
     if (ini_file) {
         char *setting = fs_ini_file_get_value(ini_file, "settings",
@@ -143,10 +146,12 @@ void fs_uae_configure_screenshots_dir(void)
                     settings_file, setting);
             fs_config_set_string(OPTION_SCREENSHOTS_OUTPUT_DIR, setting);
             g_free(setting);
+            g_free(settings_file);
             return;
         }
         g_free(setting);
     }
+    g_free(settings_file);
     char *default_dir = fs_uae_screenshotdir_get_default();
     if (default_dir == NULL) {
         fs_log("Screenshots: WARNING: no default directory (no home "

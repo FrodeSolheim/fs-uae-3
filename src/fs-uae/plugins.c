@@ -325,19 +325,16 @@ void fs_uae_plugins_init()
     provides = g_hash_table_new(g_str_hash, g_str_equal);
     amiga_set_plugin_lookup_function(lookup_plugin);
 
-    // plugins_dir, then System and Plugins under the base directory, then
+    // System and Plugins (or plugins_dir) under the base directory, then
     // Plugins in the install folder (next to Libs), each folder once (in a
-    // legacy layout plugins_dir can be either, and in a portable install the
-    // base directory can be the install folder). A plugin is looked up in the
-    // folders in this order, so the base directory's plugins come first.
-    // FS-UAE 3 is no longer a FS-UAE Launcher plugin, so the folder next to
-    // an FS-UAE plugin folder (with a Plugin.ini) is not a plugin folder.
-    char *base_plugins_dir = g_build_filename(
-            fs_uae_base_dir(), "Plugins", NULL);
+    // portable install the base directory can be the install folder). A
+    // plugin is looked up in the folders in this order, so the base
+    // directory's plugins come first. FS-UAE 3 is no longer a FS-UAE
+    // Launcher plugin, so the folder next to an FS-UAE plugin folder (with a
+    // Plugin.ini) is not a plugin folder.
     char *install_dir = install_plugins_dir();
     const char *dirs[] = {
-        fs_uae_plugins_dir(), fs_uae_system_dir(), base_plugins_dir,
-        install_dir
+        fs_uae_system_dir(), fs_uae_plugins_dir(), install_dir
     };
     for (size_t i = 0; i < sizeof(dirs) / sizeof(dirs[0]); i++) {
         if (dirs[i] == NULL) {
@@ -361,6 +358,5 @@ void fs_uae_plugins_init()
         load_plugins_from_dir(dirs[i]);
     }
     g_free(install_dir);
-    g_free(base_plugins_dir);
     fs_log("[PLUGINS] Initialized\n");
 }

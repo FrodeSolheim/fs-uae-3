@@ -50,7 +50,7 @@ The flat layout is FS-UAE 5's and FS-UAE Launcher's, and as theirs, the archives
 
 - **The proxy** (`dist/linux/proxy.c`, `dist/windows/proxy.c`, FS-UAE Launcher's with another path) starts `Libs/<triplet>/fs-uae-3`: on Linux it replaces itself with it (`execv`, with the real path as `argv[0]`, from which FS-UAE 3 finds its directory), built statically and not as PIE; on Windows it starts it and passes on the command line, the standard handles and the exit code. `assemble.sh` builds it with the dist's compiler (`CC`, or `<triplet>-gcc`; on Windows also `WINDRES`).
 - **Side by side with FS-UAE Launcher:** unpacking it and FS-UAE Launcher's dist (of the same version) into one folder puts `FS-UAE-3` and `Launcher` next to each other, and `fs-uae-3` and `fs-uae-launcher` in the same `Libs/<triplet>/` (the Launcher's libraries stay in its `_internal/`), where FS-UAE Launcher finds FS-UAE 3. FS-UAE Suite does this, and installs FS-UAE 5 in the same folder: the proxy and the readme are named `FS-UAE-3` so that they are not mistaken for FS-UAE 5's `FS-UAE` and `README.txt`.
-- **Plugins** (CAPSImg, QEMU-UAE) can go in `Plugins/`, next to `Libs/`: FS-UAE 3 loads them after those in `plugins_dir` and in the base directory's `System` and `Plugins` (`src/fs-uae/plugins.c`), so the base directory's come first.
+- **Plugins** (CAPSImg, QEMU-UAE) can go in `Plugins/`, next to `Libs/`: FS-UAE 3 loads them after those in the base directory's `System` and `Plugins` (or `plugins_dir`) (`src/fs-uae/plugins.c`), so the base directory's come first.
 
 - **Linux**: built on Ubuntu 24.04, so it runs on Linux distributions with glibc 2.39 or newer. It bundles every library it needs next to the executables (rpath `$ORIGIN`), except those that must come from the user's system: glibc, `libstdc++`, `libgcc_s`, OpenGL/EGL/GLX, X11/xcb/Wayland, ALSA/PulseAudio/PipeWire/JACK, D-Bus, udev and DRM/GBM (`EXCLUDED` in `linux_libs.py`). SDL2 and OpenAL Soft are built with the env system (the same versions as for macOS); the other libraries (GLib, libpng, libmpeg2, zlib) come from Ubuntu 24.04.
 - **Windows**: cross-compiled on Linux with Clang against the pinned MSYS2 MINGW64 packages (`od-fs/build/windows/msys2`), and bundles the DLLs FS-UAE needs, as they are (not stripped). FS-UAE 5 bundles some of the same DLLs in the same `Libs/x86_64-w64-mingw32/`, and FS-UAE Suite installs both in one folder, which needs the DLLs both have to be identical: the same MSYS2 package versions, no stripping (which writes the time into them), and libmpeg2 linked without a timestamp (`../windows/extra-libs.sh`).
@@ -75,7 +75,7 @@ The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.2.
 
 ## The build header
 
-FS-UAE logs the build header first, so that it is at the top of stdout and of its log file (`FS-UAE-3.log.txt` in the logs directory, `Logs` in a new base directory, see [Paths and directories](../../../docs/paths-and-directories.md)):
+FS-UAE logs the build header first, so that it is at the top of stdout and of its log file (`FS-UAE-3.log.txt` in `Cache/Logs` in the base directory, see [Paths and directories](../../../docs/paths-and-directories.md)):
 
 ```text
 FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c

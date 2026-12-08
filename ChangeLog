@@ -27,6 +27,11 @@ Version 3.2.36:
   plugin folder are no longer loaded.
 * Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install
   folder (next to Libs), after those in the base directory.
+* The log file is FS-UAE-3.log.txt (still in Cache/Logs), named so as not to
+  be mistaken for FS-UAE 5's.
+* Screenshots go to FS-UAE in the Pictures folder by default, or to
+  screenshots_output_dir from FS-UAE Launcher's settings, and the folder is
+  created when the first screenshot is taken.
 
 Version 3.2.35:
 

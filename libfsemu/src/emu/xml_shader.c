@@ -622,7 +622,7 @@ static char *find_shader(const char *name)
         return g_strdup(name);
     }
     char *name2 = g_strconcat(name, ".shader", NULL);
-    char *path = g_build_filename(fs_shaders_dir(), name2, NULL);
+    char *path = g_build_filename(fs_data_dir(), "Shaders", name2, NULL);
     g_free(name2);
     fs_log("[SHADERS] Checking shader %s\n", path);
     if (g_file_test(path, G_FILE_TEST_EXISTS)) {

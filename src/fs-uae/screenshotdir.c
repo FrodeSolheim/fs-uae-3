@@ -8,9 +8,8 @@
 #include <string.h>
 #include <glib.h>
 
-/* Not the resolver's (fsuae-directories.c), which keeps them private to stay
- * self-contained, and takes any leading separator as absolute on Windows,
- * where the screenshots rule takes only a drive or a UNC path. */
+/* On Windows, the screenshots rule takes only a drive or a UNC path as
+ * absolute. */
 static bool is_separator(char c)
 {
 #ifdef G_OS_WIN32

@@ -459,13 +459,6 @@ AC_CHECK_LIB([winmm], [main])
 
 AC_CHECK_LIB([ws2_32], [main])
 
-# The known folders (SHGetKnownFolderPath, FOLDERID_*) in od-fs/fsuae/fsuae-directories.c.
-AS_CASE([$host_os], [mingw*], [
-    AC_CHECK_LIB([shell32], [main])
-    AC_CHECK_LIB([ole32], [main])
-    AC_CHECK_LIB([uuid], [main])
-])
-
 # illumos and Solaris have the socket functions in libsocket and libnsl
 AC_SEARCH_LIBS([socket], [socket])
 AC_SEARCH_LIBS([gethostbyname], [nsl])

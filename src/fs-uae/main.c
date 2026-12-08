@@ -972,6 +972,34 @@ static void configure_logging(const char *logstr)
     }
 }
 
+static void cleanup_old_file(const char *path)
+{
+    char *p = fs_uae_expand_path(path);
+    if (fs_path_exists(p)) {
+        if (fs_path_is_dir(p)) {
+            fs_log("trying to remove old directory %s\n", p);
+            g_rmdir(p);
+        }
+        else {
+            fs_log("trying to remove old file %s\n", p);
+            g_unlink(p);
+        }
+    }
+    free(p);
+}
+
+static void cleanup_old_files()
+{
+    // Logs are now stored in $BASE/Cache/Logs by default
+    cleanup_old_file("$BASE/Logs/FS-UAE.log");
+    cleanup_old_file("$BASE/Logs/FS-UAE.log.txt");
+    cleanup_old_file("$BASE/Logs/DebugConfig.uae");
+    cleanup_old_file("$BASE/Logs/Launcher.log.txt");
+    cleanup_old_file("$BASE/Logs/Synchronization.log");
+    // try to remove the dir - if it now is empty
+    cleanup_old_file("$BASE/Logs");
+}
+
 static bool check_extension(const char *path, const char *ext)
 {
     if (path == NULL) {
@@ -1177,9 +1205,9 @@ int main(int argc, char *argv[])
     fs_emu_init_overlays(overlay_names);
     fse_init_early();
 
+    /* Then load the config file and set data dir */
     load_config_file();
-    fs_set_keyboards_dir(fs_uae_keyboards_dir());
-    fs_set_shaders_dir(fs_uae_shaders_dir());
+    fs_set_data_dir(fs_uae_data_dir());
 
     init_i18n();
 
@@ -1248,10 +1276,8 @@ int main(int argc, char *argv[])
     //fs_uae_floppy_overlays_dir();
     fs_uae_state_dir();
     /* The cache directory is otherwise first created in the emulation
-     * thread (the module ripper and kickstart caches), where exiting
-     * because it cannot be created runs the exit handlers while the main
-     * thread is still rendering, and can crash. Created here, the error
-     * exits before any thread starts. */
+     * thread (the module ripper and kickstart caches): created here, before
+     * any thread starts. */
     fs_uae_cache_dir();
 
     const char *controllers_dir = fs_uae_controllers_dir();
@@ -1417,6 +1443,7 @@ int main(int argc, char *argv[])
                 fs_uae_state_dir());
     }
     fs_log("end of main function\n");
+    cleanup_old_files();
 
 #ifdef WITH_CEF
     cef_destroy();

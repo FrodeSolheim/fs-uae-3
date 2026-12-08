@@ -1,7 +1,7 @@
 """Where FS-UAE's taken screenshots go: screenshots_output_dir from the configuration or the
-command line, else from the settings file Paths.ini names, else the default screenshots directory
-(FS-UAE in the Pictures folder, or ~/Pictures/FS-UAE when there is none or it is the home
-directory). Runs the built fs-uae headless as test_lookup.py does and checks the directory it logs;
+command line, else from FS-UAE Launcher's settings file (Data/Settings.ini in the base directory),
+else the default screenshots directory (FS-UAE in the Pictures folder, or ~/Pictures/FS-UAE when
+there is none or it is the home directory). Runs the built fs-uae headless as test_lookup.py does and checks the directory it logs;
 nothing is created before a screenshot is taken.
 
 Linux only. Skipped without FS_UAE, the path to the built fs-uae (make check sets it). Run with:
@@ -35,7 +35,6 @@ class ScreenshotsDirTestCase(test_lookup.LookupTestCase):
 
     def assertNothingCreatedInHome(self) -> None:
         self.assertFalse((self.home / "Pictures").exists())
-        self.assertFalse((self.home / "FS-UAE").exists())
 
 
 class DefaultDirTest(ScreenshotsDirTestCase):
@@ -86,7 +85,8 @@ class SettingOrderTest(ScreenshotsDirTestCase):
     def setUp(self) -> None:
         super().setUp()
         self.user_dirs(USER_DIRS_WITHOUT_PICTURES)
-        self.settings_file = self.data_dir / "Settings.ini"
+        self.settings_file = self.home_base_dir / "Data" / "Settings.ini"
+        self.home_base_dir.mkdir()
 
     def write_settings(self, text: str) -> None:
         self.write(self.settings_file, text)
@@ -98,26 +98,24 @@ class SettingOrderTest(ScreenshotsDirTestCase):
 
         run = self.run_fs_uae()
 
-        self.assertEqual(run.dirs["settings_file"], str(self.settings_file))
         self.assertEqual(
             self.screenshots_dir(run),
             f"screenshots_output_dir from {self.settings_file}: /shots/from/settings",
         )
         self.assertNothingCreatedInHome()
 
-    def test_settings_file_named_in_paths_ini(self) -> None:
-        other = self.root / "Other" / "Settings.ini"
+    def test_settings_ini_in_the_base_dir_is_not_read(self) -> None:
+        self.write_settings("[settings]\nscreenshots_output_dir = /shots/from/settings\n")
         self.write(
-            self.data_dir / "Paths.ini", "[paths]\nbase_dir = .\nsettings_file = %s\n" % other
+            self.home_base_dir / "Settings.ini",
+            "[settings]\nscreenshots_output_dir = /shots/not/read\n",
         )
-        self.write_settings("[settings]\nscreenshots_output_dir = /shots/not/read\n")
-        self.write(other, "[settings]\nscreenshots_output_dir = /shots/from/other\n")
 
         run = self.run_fs_uae()
 
-        self.assertEqual(run.dirs["settings_file"], str(other))
         self.assertEqual(
-            self.screenshots_dir(run), f"screenshots_output_dir from {other}: /shots/from/other"
+            self.screenshots_dir(run),
+            f"screenshots_output_dir from {self.settings_file}: /shots/from/settings",
         )
 
     def test_only_the_settings_section(self) -> None:
