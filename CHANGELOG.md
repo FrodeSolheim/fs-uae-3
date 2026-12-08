@@ -1,25 +1,36 @@
 # Changelog
 
-The changes in each version of FS-UAE 3, newest first.
+The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 3.2.36
+## 3.2.36 (unreleased)
+
+### Added
 
 - Allow autoswitching between mouse and cd32 mode for joystick port 1 also.
-- Better handling of (weird) joystick devices with newlines in name.
 - The build header at the top of the log file: the version, who made the build (its origin), the commit, the build date and environment, and the library versions.
 - Development builds are versioned `<version>-dev.<date>T<time>+g<commit>`.
+- Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the base directory.
+- Kickstarts are also looked for in ROMs in the base directory, if it exists, where FS-UAE 5 puts the ROMs it imports.
+
+### Changed
+
 - New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the dists are made by GitHub Actions for every push and tag, with draft releases for tags and the rolling dev pre-release (now in the repository FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.
 - The Linux downloads are built on Ubuntu 24.04, and need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 or newer).
 - Updated SDL2 to 2.32.10 and OpenAL Soft to 1.25.2 in the downloads.
 - Updated GLib to 2.90.2, libffi to 3.8.2, libiconv to 1.19.1, libpng to 1.6.59 and zlib to 1.4 in the macOS downloads.
 - The Linux and Windows downloads have the same flat layout as FS-UAE 5 and FS-UAE Launcher: FS-UAE-3 (FS-UAE-3.exe) at the top starts `Libs/<triplet>/fs-uae-3`, next to Locale, Licenses and the readme FS-UAE-3.txt (named so as not to be mistaken for FS-UAE 5's). As FS-UAE 5's, the archives have no top folder. Unpacked into the same folder as the FS-UAE Launcher download of the same version, FS-UAE Launcher finds FS-UAE there.
-- FS-UAE is no longer a FS-UAE Launcher plugin (no Plugin.ini): FS-UAE Launcher 3.2.35 and older do not find it, and plugins next to an FS-UAE plugin folder are no longer loaded.
-- Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the base directory.
-- Kickstarts are also looked for in ROMs in the base directory, if it exists, where FS-UAE 5 puts the ROMs it imports.
 - The log file is FS-UAE-3.log.txt (still in Cache/Logs), named so as not to be mistaken for FS-UAE 5's.
 - Screenshots go to FS-UAE in the Pictures folder by default, or to screenshots_output_dir from FS-UAE Launcher's settings, and the folder is created when the first screenshot is taken.
 
-## 3.2.35
+### Removed
+
+- FS-UAE is no longer a FS-UAE Launcher plugin (no Plugin.ini): FS-UAE Launcher 3.2.35 and older do not find it, and plugins next to an FS-UAE plugin folder are no longer loaded.
+
+### Fixed
+
+- Better handling of (weird) joystick devices with newlines in name.
+
+## 3.2.35 - 2025-09-07
 
 - Fix crash caused when opening the "More..." input menu.
 
