@@ -11,3 +11,7 @@
 
 %:
 	dh $@ 
+
+# The upstream changelog is CHANGELOG.md; ChangeLog only points to it (for Automake).
+override_dh_installchangelogs:
+	dh_installchangelogs CHANGELOG.md
