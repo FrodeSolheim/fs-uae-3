@@ -1245,6 +1245,7 @@ EXTRA_TESTS = \
 EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	tests/directories/test_lookup.py \
 	tests/directories/test_screenshots_dir.py \
+	CHANGELOG.md \
 	debian/changelog \
 	debian/compat \
 	debian/control \

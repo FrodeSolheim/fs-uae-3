@@ -141,7 +141,7 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 
 ## Making a release
 
-1. Check that `AC_INIT` in `configure.ac` has the version to release, that the `Version <version>:` section of `ChangeLog` is complete, and that the workflows passed for the commit.
+1. Check that `AC_INIT` in `configure.ac` has the version to release, that the `Version <version>:` section of `CHANGELOG.md` is complete, and that the workflows passed for the commit.
 2. Tag the commit on `main` and push the tag:
 
    ```sh
@@ -153,7 +153,7 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.2.36`, `Origin: Official build ...`).
 5. The Windows installer is made by FS-UAE Suite, from this release and FS-UAE Launcher's.
 6. Edit the title and notes, and publish the release.
-7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `Version <next>:` section at the top of `ChangeLog`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
+7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `Version <next>:` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
 
 To fix a failed tag build before the release is published, delete the draft (if any) and the tag, fix the problem on `main`, and tag again. After the release is published, its tag is never moved.
 
@@ -163,7 +163,7 @@ The scripts are kept as close to FS-UAE 5's as FS-UAE 3 allows, so that changes 
 
 - **The same as FS-UAE 5's:** `version.py`, `macos/signing-keychain`; the env system (`od-fs/build/env`: `shell`, `clean`, `scripts/` and the recipes for GLib, gettext, libffi, libiconv, libmpeg2, libpng and zlib); `od-fs/build/triplet.sh`, `build-dir.sh` and `scripts/standalone.py`; `od-fs/build/linux/apt-packages`, `config.site` and the CMake toolchain files; the Windows cross-build's `common.sh` and `quasi-msys2.sh`, `../extra-libs.sh`, the MSYS2 keyring, and quasi-msys2 itself.
 - **FS-UAE 5's with small, generic changes** (which could go back into FS-UAE 5 to make them the same): `linux_libs.py`, `macho.py` and `dev_release.py` (`from __future__ import annotations`, for Python 3.9), `common.sh` (`dist_os_arch`), `env/setup` (no build Python in cross mode when there is no Python recipe), `../copy-windows-dlls.py` (`--no-python`), and the Docker wrappers (their own image names).
-- **FS-UAE 5's, adapted** (as below): `dist`, `build.sh`, `dmg.py`, `release_files.py`, `draft-release` (the `ChangeLog` path), `macos/settings.py`, the Dockerfiles, package lists and READMEs, the cross-build's `dist`, and `../update-msys2.sh` (comments).
+- **FS-UAE 5's, adapted** (as below): `dist`, `build.sh`, `dmg.py`, `release_files.py`, `draft-release` (the `CHANGELOG.md` path), `macos/settings.py`, the Dockerfiles, package lists and READMEs, the cross-build's `dist`, and `../update-msys2.sh` (comments).
 - **FS-UAE 3's own:** `assemble.sh`, `check.py` and `smoke.py` (FS-UAE 5's structure and checks, for FS-UAE 3's dists), the `sdl2` and `openal-soft` recipes, and the MSYS2 snapshot.
 
 What is different, and why:
