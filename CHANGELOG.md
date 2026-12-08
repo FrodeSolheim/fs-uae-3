@@ -44,6 +44,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 - Fixed a crash on exit while a bsdsocket call was still waiting.
 - Fixed a crash when a file that is open on a mounted host folder was renamed.
 - Fixed building with GCC 16 (C++20).
+- Fixed bsdsocket.library's WaitSelect() ignoring its timeout when given no sockets: it waited only for signals, so a call with a timeout never returned without one (on Windows, it returned at once when given no signals).
 
 ## 3.2.35 - 2025-09-07
 

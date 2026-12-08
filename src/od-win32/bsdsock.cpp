@@ -1997,8 +1997,10 @@ void host_WaitSelect(TrapContext *context, SB, uae_u32 nfds, uae_u32 readfds, ua
 			return;
 		}
 	}
-	if (nfds == 0) {
-		// No sockets to check, only wait for signals
+	// With no sockets but a timeout, the select thread waits (on sockAbort
+	// only), so that the timeout is honoured.
+	if (nfds == 0 && !timeout) {
+		// No sockets to check and no timeout, only wait for signals
 		if (wssigs != 0) {
 			m68k_dreg (regs, 0) = wssigs;
 			sigs = CallLib (context, sb->sysbase, -0x13e); // Wait()

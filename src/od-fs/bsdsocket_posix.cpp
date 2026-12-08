@@ -1135,13 +1135,18 @@ void host_WaitSelect (TrapContext *context, SB, uae_u32 nfds, uae_u32 readfds, u
         }
     }
 
-    if (nfds == 0) {
-        /* No sockets - Just wait on signals */
-        m68k_dreg (regs, 0) = wssigs;
-        sigs = CallLib (context, get_long (4), -0x13e); // Wait()
+    /* With no sockets but a timeout, the socket thread's select() waits
+     * (on the abort pipe only), so that the timeout is honoured. */
+    if (nfds == 0 && timeout == 0) {
+        /* No sockets and no timeout - just wait on signals, if any (Wait(0)
+         * would never return) */
+        if (wssigs) {
+            m68k_dreg (regs, 0) = wssigs;
+            sigs = CallLib (context, get_long (4), -0x13e); // Wait()
 
-        if (sigmp)
-            put_long (sigmp, sigs & wssigs);
+            if (sigmp)
+                put_long (sigmp, sigs & wssigs);
+        }
 
         if (readfds)   fd_zero (readfds, nfds);
         if (writefds)  fd_zero (writefds, nfds);
