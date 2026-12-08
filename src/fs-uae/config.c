@@ -131,6 +131,9 @@ void fs_uae_configure_amiga_hardware()
     }
     if (scan_kickstarts) {
         fs_uae_load_rom_files(fs_uae_kickstarts_dir());
+        if (fs_uae_roms_dir()) {
+            fs_uae_load_rom_files(fs_uae_roms_dir());
+        }
         gchar *scan_path = g_build_filename(
             fs_uae_base_dir(), "AmigaForever", "Amiga Files", "Shared",
             "rom", NULL);

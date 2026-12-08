@@ -11,3 +11,6 @@ the preferred ROM files the automatic configuration will fail. You should use
 [kickstart_file]/[kickstart_ext_file] instead in this case.
 
 The default is (My) Documents/FS-UAE/Kickstarts
+
+After this directory, kickstart ROMs are also looked for in ROMs in the base
+directory, if it exists (where FS-UAE 5 puts the ROMs it imports).

@@ -5,8 +5,8 @@ Each run is in a temporary tree of its own, with HOME, XDG_CONFIG_HOME and XDG_D
 it, and is stopped as soon as the directories it checks are logged. The base directory is the
 first of: the base_dir option, FS_UAE_BASE_DIR, the portable directory, the folder named in the
 base-dir file, ~/FS-UAE when it exists, and Documents/FS-UAE. Also checked: the *_dir options and
-their files next to base-dir, $BASE, the log file, the plugin folders, and fs-uae-device-helper
-(found next to fs-uae).
+their files next to base-dir, $BASE, the log file, the plugin folders, Kickstarts in Kickstarts and
+ROMs, and fs-uae-device-helper (found next to fs-uae).
 
 Linux only. Skipped without FS_UAE, the path to the built fs-uae (make check sets it). Run with:
 
@@ -31,7 +31,7 @@ TIMEOUT = 30
 LAST_LINE = "[PLUGINS] Initializing"
 # Logged at the end of the plugins' initialisation.
 PLUGINS_LINE = "[PLUGINS] Initialized"
-# Logged as the emulation starts, after the log file is opened.
+# Logged as the emulation starts, after the log file is opened and the Kickstarts are scanned.
 EMULATION_LINE = "fs_uae_set_uae_paths"
 BASE_DIR_LINE = '- using base ($BASE / $FSUAE) directory "'
 # Created at start in a new base directory.
@@ -321,6 +321,70 @@ class LogsTest(LookupTestCase):
 
         self.assertTrue((logs / "FS-UAE-3.log.txt").is_file())
         self.assertFalse((self.home_base_dir / "Cache" / "Logs").exists())
+
+
+class RomsTest(LookupTestCase):
+    """Kickstarts in the Kickstarts directory, then in ROMs in the base directory."""
+
+    def scanned(self, run: Run) -> List[str]:
+        """The folders scanned for ROMs and the files found, in order."""
+        result = []
+        for line in run.stdout.splitlines():
+            if line.startswith("fs_uae_load_rom_files "):
+                result.append(line[len("fs_uae_load_rom_files ") :])
+            elif line.startswith('found file "'):
+                result.append(line[len('found file "') :].rstrip('"'))
+        return result
+
+    def kickstart_file(self, run: Run) -> str:
+        prefix = 'set option "kickstart_rom_file" to "'
+        for line in run.stdout.splitlines():
+            if line.startswith(prefix):
+                return line[len(prefix) :].partition('"')[0]
+        self.fail(f"no kickstart_rom_file:\n{run.stdout[-3000:]}")
+
+    def test_a_rom_in_kickstarts_and_one_in_roms(self) -> None:
+        kickstarts = self.home_base_dir / "Kickstarts"
+        roms = self.home_base_dir / "ROMs"
+        self.write(kickstarts / "a.rom", "a")
+        self.write(roms / "b.rom", "b")
+
+        run = self.run_fs_uae("--kickstart_file=b.rom", until=EMULATION_LINE)
+
+        self.assertEqual(run.used["ROMs"], str(roms))
+        self.assertEqual(self.scanned(run)[:4], [str(kickstarts), "a.rom", str(roms), "b.rom"])
+        self.assertEqual(self.kickstart_file(run), str(roms / "b.rom"))
+
+    def test_kickstarts_before_roms(self) -> None:
+        kickstarts = self.home_base_dir / "Kickstarts"
+        self.write(kickstarts / "a.rom", "a")
+        self.write(self.home_base_dir / "ROMs" / "a.rom", "a")
+
+        run = self.run_fs_uae("--kickstart_file=a.rom", until=EMULATION_LINE)
+
+        self.assertEqual(self.kickstart_file(run), str(kickstarts / "a.rom"))
+
+    def test_roms_after_the_kickstarts_dir_option(self) -> None:
+        elsewhere = self.root / "Elsewhere"
+        roms = self.home_base_dir / "ROMs"
+        self.write(elsewhere / "a.rom", "a")
+        self.write(roms / "b.rom", "b")
+
+        run = self.run_fs_uae(f"--kickstarts_dir={elsewhere}", until=EMULATION_LINE)
+
+        self.assertEqual(self.scanned(run)[:4], [str(elsewhere), "a.rom", str(roms), "b.rom"])
+
+    def test_roms_is_not_created(self) -> None:
+        kickstarts = self.home_base_dir / "Kickstarts"
+        self.write(kickstarts / "a.rom", "a")
+
+        run = self.run_fs_uae(until=EMULATION_LINE)
+
+        self.assertIn(EMULATION_LINE, run.stdout)
+        self.assertNotIn("ROMs", run.used)
+        self.assertEqual(self.scanned(run)[:2], [str(kickstarts), "a.rom"])
+        self.assertNotIn(str(self.home_base_dir / "ROMs"), self.scanned(run))
+        self.assertFalse((self.home_base_dir / "ROMs").exists())
 
 
 class PluginsTest(LookupTestCase):

@@ -70,9 +70,19 @@ void fs_uae_configure_accelerator(void)
             card = "CyberstormPPC";
             gchar *csppc_rom_path = g_build_filename(
                         fs_uae_kickstarts_dir(), "cyberstormppc.rom", NULL);
+            /* The emulation core finds a ROM by name in the Kickstarts
+             * directory only, so the one in ROMs is given by its path. */
+            gchar *csppc_roms_path = NULL;
+            if (fs_uae_roms_dir()) {
+                csppc_roms_path = g_build_filename(
+                        fs_uae_roms_dir(), "cyberstormppc.rom", NULL);
+            }
             if (fs_path_exists(csppc_rom_path)) {
                 rom = "cyberstormppc.rom";
                 fs_log("[ROM] Found cyberstormppc.rom\n");
+            } else if (csppc_roms_path && fs_path_exists(csppc_roms_path)) {
+                rom = csppc_roms_path;
+                fs_log("[ROM] Found %s\n", csppc_roms_path);
             } else {
                 fs_log("[ROM] Did not find cyberstormppc.rom\n");
                 fs_log("[ROM] Trying ralphschmidt-cyberstorm-ppc-4471.rom\n");

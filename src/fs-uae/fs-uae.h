@@ -51,6 +51,9 @@ const char *fs_uae_cdroms_dir();
 const char *fs_uae_floppies_dir();
 const char *fs_uae_hard_drives_dir();
 const char *fs_uae_kickstarts_dir();
+/* ROMs in the base directory when it exists (never created), else NULL.
+ * Searched for Kickstarts after the Kickstarts directory. */
+const char *fs_uae_roms_dir(void);
 //const char *fs_uae_flash_memory_dir();
 //const char *fs_uae_save_states_dir();
 const char *fs_uae_state_dir();

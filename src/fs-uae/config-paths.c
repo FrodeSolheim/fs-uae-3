@@ -94,7 +94,17 @@ void fs_uae_configure_directories(void)
 void fs_uae_set_uae_paths(void)
 {
     fs_log("fs_uae_set_uae_paths\n");
-    amiga_set_paths(g_paths[FS_UAE_ROM_PATHS].path,
+    /* Without ROMs: the emulation core looks for a ROM given by name alone
+     * in the last ROM path, which stays the Kickstarts directory. */
+    const char *rom_paths[MAX_PATHS + 1] = {};
+    for (int i = 0, k = 0; i < MAX_PATHS; i++) {
+        const char *path = g_paths[FS_UAE_ROM_PATHS].path[i];
+        if (path && !(fs_uae_roms_dir() &&
+                strcmp(path, fs_uae_roms_dir()) == 0)) {
+            rom_paths[k++] = path;
+        }
+    }
+    amiga_set_paths(rom_paths,
             g_paths[FS_UAE_FLOPPY_PATHS].path,
             g_paths[FS_UAE_CD_PATHS].path,
             g_paths[FS_UAE_HD_PATHS].path);

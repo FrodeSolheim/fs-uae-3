@@ -60,6 +60,10 @@ The log file is `FS-UAE-3.log.txt` in the logs directory.
 
 Custom keyboard mappings are in `Data/Devs/Keyboards`, shaders in `Data/Shaders`, and custom floppy drive sounds in `Floppy Sounds` in the base directory.
 
+### Kickstarts
+
+FS-UAE looks for Kickstart ROMs in the Kickstarts directory, then in `ROMs` in the base directory, if it exists, and then in Amiga Forever's ROM folder (`AmigaForever/Amiga Files/Shared/rom` in the base directory). `ROMs` is where FS-UAE 5 puts the ROMs it imports, so that they are found when FS-UAE 5 uses the same base directory. FS-UAE does not create `ROMs`.
+
 ### Plugins
 
 Plugins are looked for in `System` and `Plugins` in the base directory, and then in `Plugins` in the folder FS-UAE is installed in (the Linux and Windows downloads: next to `Libs`). A plugin in the base directory is used before the same plugin in the installation. FS-UAE is no longer a FS-UAE Launcher plugin: plugins next to an `FS-UAE` plugin folder are not loaded.

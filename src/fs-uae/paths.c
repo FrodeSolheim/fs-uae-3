@@ -264,6 +264,25 @@ const char *fs_uae_kickstarts_dir()
     return path;
 }
 
+const char *fs_uae_roms_dir(void)
+{
+    static bool initialized;
+    static char *path;
+    if (!initialized) {
+        initialized = true;
+        path = g_build_filename(fs_uae_base_dir(), "ROMs", NULL);
+        if (!g_file_test(path, G_FILE_TEST_IS_DIR) ||
+                strcmp(path, fs_uae_kickstarts_dir()) == 0) {
+            g_free(path);
+            path = NULL;
+        }
+        if (path) {
+            fs_log("- using \"ROMs\" directory \"%s\"\n", path);
+        }
+    }
+    return path;
+}
+
 const char *fs_uae_configurations_dir()
 {
     static const char *path;
@@ -668,5 +687,8 @@ void fs_uae_init_path_resolver(void)
     if (fs_uae_kickstarts_dir()) {
         g_paths[FS_UAE_ROM_PATHS].path[k++] = g_strdup(
                 fs_uae_kickstarts_dir());
+    }
+    if (fs_uae_roms_dir()) {
+        g_paths[FS_UAE_ROM_PATHS].path[k++] = g_strdup(fs_uae_roms_dir());
     }
 }
