@@ -141,7 +141,7 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 
 ## Making a release
 
-1. Check that `AC_INIT` in `configure.ac` has the version to release, that the `Version <version>:` section of `CHANGELOG.md` is complete, and that the workflows passed for the commit.
+1. Check that `AC_INIT` in `configure.ac` has the version to release, that the `## <version>` section of `CHANGELOG.md` is complete, and that the workflows passed for the commit.
 2. Tag the commit on `main` and push the tag:
 
    ```sh
@@ -153,7 +153,7 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.2.36`, `Origin: Official build ...`).
 5. The Windows installer is made by FS-UAE Suite, from this release and FS-UAE Launcher's.
 6. Edit the title and notes, and publish the release.
-7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `Version <next>:` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
+7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `## <next>` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`.
 
 To fix a failed tag build before the release is published, delete the draft (if any) and the tag, fix the problem on `main`, and tag again. After the release is published, its tag is never moved.
 
