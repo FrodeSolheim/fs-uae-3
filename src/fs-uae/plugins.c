@@ -55,6 +55,53 @@ static const char *os_arch_name()
 }
 #endif
 
+/* The module directly in dir: on macOS first as a framework,
+ * <name>.framework/<name>, then <dir>/<module_name>. */
+static gchar *lookup_plugin_at(const char *name, const char *module_name,
+                               const char *dir)
+{
+    gchar *path;
+#ifdef MACOSX
+    gchar *framework_name = g_strconcat(name, ".framework", NULL);
+    path = g_build_filename(dir, framework_name, name, NULL);
+    g_free(framework_name);
+    fs_log("[PLUGINS] Checking \"%s\"\n", path);
+    if (g_file_test(path, G_FILE_TEST_EXISTS)) {
+        return path;
+    }
+    g_free(path);
+#endif
+    path = g_build_filename(dir, module_name, NULL);
+    fs_log("[PLUGINS] Checking \"%s\"\n", path);
+    if (g_file_test(path, G_FILE_TEST_EXISTS)) {
+        return path;
+    }
+    g_free(path);
+    return NULL;
+}
+
+/* The module in a plugin folder: in Libs/<triplet>/, the layout of FS-UAE 5's
+ * plugins (CAPSImg/Libs/x86_64-linux-gnu/capsimg.so), then in <OS>/<arch>/
+ * (CAPSImg/Linux/x86-64/capsimg.so), then in the folder itself. */
+static gchar *lookup_plugin_in_folder(const char *name,
+                                      const char *module_name,
+                                      const char *folder)
+{
+    gchar *dir = g_build_filename(folder, "Libs", HOST_TRIPLET, NULL);
+    gchar *path = lookup_plugin_at(name, module_name, dir);
+    g_free(dir);
+    if (path) {
+        return path;
+    }
+    dir = g_build_filename(folder, OS_NAME_3, ARCH_NAME, NULL);
+    path = lookup_plugin_at(name, module_name, dir);
+    g_free(dir);
+    if (path) {
+        return path;
+    }
+    return lookup_plugin_at(name, module_name, folder);
+}
+
 static const char *lookup_plugin(const char *name)
 {
     fs_log("[PLUGINS] Looking up \"%s\"\n", name);
@@ -85,52 +132,13 @@ static const char *lookup_plugin(const char *name)
     }
 #endif
 
-#ifdef MACOSX
-    // First check for framework
-    gchar *framework_name = g_strconcat(name, ".framework", NULL);
     for (int i = 0; i < g_plugin_count; i++) {
-        path = g_build_filename(g_plugin_ver_dirs[i], OS_NAME_3, ARCH_NAME,
-                                framework_name, name, NULL);
-        fs_log("[PLUGINS] Checking \"%s\"\n", path);
-        if (g_file_test(path, G_FILE_TEST_EXISTS)) {
-            g_free(module_name);
-            g_free(framework_name);
-            // FIXME: resource leak, should cache the path
-            return (const char*) path;
-        }
-        g_free(path);
-    }
-    g_free(framework_name);
-#endif
-
-    // First check within plugin os/arch directories
-    for (int i = 0; i < g_plugin_count; i++) {
-#ifdef NEW_PLUGINS
-        path = g_build_filename(g_plugin_ver_dirs[i], OS_NAME_3, ARCH_NAME,
-                                module_name, NULL);
-#else
-        path = g_build_filename(g_plugin_ver_dirs[i], os_arch_name(),
-                                module_name, NULL);
-#endif
-        fs_log("[PLUGINS] Checking \"%s\"\n", path);
-        if (g_file_test(path, G_FILE_TEST_EXISTS)) {
+        path = lookup_plugin_in_folder(name, module_name, g_plugin_ver_dirs[i]);
+        if (path) {
             g_free(module_name);
             // FIXME: resource leak, should cache the path
             return (const char*) path;
         }
-        g_free(path);
-    }
-
-    // Check outside arch directories
-    for (int i = 0; i < g_plugin_count; i++) {
-        path = g_build_filename(g_plugin_ver_dirs[i], module_name, NULL);
-        fs_log("[PLUGINS] Checking \"%s\"\n", path);
-        if (g_file_test(path, G_FILE_TEST_EXISTS)) {
-            g_free(module_name);
-            // FIXME: resource leak, should cache the path
-            return (const char*) path;
-        }
-        g_free(path);
     }
 
     // Directly in old plugins dir

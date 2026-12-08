@@ -10,6 +10,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 - The build header at the top of the log file: the version, who made the build (its origin), the commit, the build date and environment, and the library versions.
 - Development builds are versioned `<version>-dev.<date>T<time>+g<commit>`.
 - Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the base directory.
+- Plugins in FS-UAE 5's layout are found: the library in `Libs/<triplet>` in the plugin folder (such as `CAPSImg/Libs/x86_64-linux-gnu/capsimg.so`), before `<OS>/<arch>`.
 - Kickstarts are also looked for in ROMs in the base directory, if it exists, where FS-UAE 5 puts the ROMs it imports.
 - Mappings for the Xbox 360 controller on Linux, Windows and macOS.
 - uaelib function 120 removes or inserts the configured PCMCIA card from the Amiga side, as if it were pulled from the slot or pushed back in, for testing drivers.

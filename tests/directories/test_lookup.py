@@ -16,6 +16,7 @@ Linux only. Skipped without FS_UAE, the path to the built fs-uae (make check set
 from __future__ import annotations
 
 import os
+import platform
 import queue
 import subprocess
 import sys
@@ -43,6 +44,11 @@ STARTUP_DIRS = [
     "CD-ROMs",
     "Data",
 ]
+# The plugin folders' Libs/<triplet> and <OS>/<arch> for this host.
+TRIPLET = {"x86_64": "x86_64-linux-gnu", "aarch64": "aarch64-linux-gnu"}.get(platform.machine(), "")
+OS_ARCH = ("Linux", {"x86_64": "x86-64", "aarch64": "ARM64"}.get(platform.machine(), ""))
+# Logged when the plugin that was looked up is not a library (the tests' plugins are not).
+DLOPEN_LINE = "DLOPEN: Failed to open "
 USER_DIRS_WITH_DOCUMENTS = 'XDG_DOCUMENTS_DIR="$HOME/Documents"\n'
 
 
@@ -480,6 +486,59 @@ class PluginsTest(LookupTestCase):
             [str(self.home_base_dir / "System"), str(self.home_base_dir / "Plugins")],
         )
         self.assertNotIn(str(old / "CAPSImg"), run.stdout)
+
+
+class PluginLookupTest(LookupTestCase):
+    """Where CAPSImg's library is found in a plugin folder, looked up as an IPF image is inserted:
+    in Libs/<triplet>, FS-UAE 5's layout, then in <OS>/<arch>, then in the folder itself."""
+
+    def setUp(self) -> None:
+        super().setUp()
+        if not TRIPLET:
+            self.skipTest(f"no triplet for {platform.machine()}")
+        self.plugin = self.home_base_dir / "Plugins" / "CAPSImg"
+        self.write(self.plugin / "Plugin.ini", "[plugin]\nname = CAPSImg\nversion = 5.1\n")
+        self.ipf = self.write(self.root / "Disk.ipf", "CAPS" + "\0" * 60)
+
+    def found(self, run: Run) -> str:
+        for line in run.stdout.splitlines():
+            if line.startswith(DLOPEN_LINE):
+                return line[len(DLOPEN_LINE) :]
+        self.fail(f"capsimg was not looked up:\n{run.stdout[-3000:]}")
+
+    def run_with_ipf(self) -> Run:
+        return self.run_fs_uae(f"--floppy_drive_0={self.ipf}", until=DLOPEN_LINE)
+
+    def test_libs_triplet(self) -> None:
+        library = self.write(self.plugin / "Libs" / TRIPLET / "capsimg.so", "")
+
+        self.assertEqual(self.found(self.run_with_ipf()), str(library))
+
+    def test_libs_triplet_before_os_arch(self) -> None:
+        library = self.write(self.plugin / "Libs" / TRIPLET / "capsimg.so", "")
+        self.write(self.plugin.joinpath(*OS_ARCH) / "capsimg.so", "")
+
+        self.assertEqual(self.found(self.run_with_ipf()), str(library))
+
+    def test_os_arch(self) -> None:
+        library = self.write(self.plugin.joinpath(*OS_ARCH) / "capsimg.so", "")
+
+        self.assertEqual(self.found(self.run_with_ipf()), str(library))
+
+    def test_the_plugin_folder_itself(self) -> None:
+        library = self.write(self.plugin / "capsimg.so", "")
+
+        self.assertEqual(self.found(self.run_with_ipf()), str(library))
+
+    def test_a_plugin_folder_before_the_next(self) -> None:
+        """A plugin in the base directory's System is found before one in Plugins, whatever their
+        layouts."""
+        system_plugin = self.home_base_dir / "System" / "CAPSImg"
+        self.write(system_plugin / "Plugin.ini", "[plugin]\nname = CAPSImg\nversion = 5.0\n")
+        library = self.write(system_plugin.joinpath(*OS_ARCH) / "capsimg.so", "")
+        self.write(self.plugin / "Libs" / TRIPLET / "capsimg.so", "")
+
+        self.assertEqual(self.found(self.run_with_ipf()), str(library))
 
 
 class DeviceHelperTest(LookupTestCase):

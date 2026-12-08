@@ -68,6 +68,8 @@ FS-UAE looks for Kickstart ROMs in the Kickstarts directory, then in `ROMs` in t
 
 Plugins are looked for in `System` and `Plugins` in the base directory, and then in `Plugins` in the folder FS-UAE is installed in (the Linux and Windows downloads: next to `Libs`). A plugin in the base directory is used before the same plugin in the installation. FS-UAE is no longer a FS-UAE Launcher plugin: plugins next to an `FS-UAE` plugin folder are not loaded.
 
+In a plugin folder (such as `Plugins/CAPSImg`), the library is looked for in `Libs/<triplet>`, the layout of FS-UAE 5's plugins (`Libs/x86_64-linux-gnu/capsimg.so`, `Libs/x86_64-w64-mingw32/capsimg.dll`, `Libs/arm64-apple-darwin/capsimg.so`), then in `<OS>/<arch>`, the layout of older plugins (`Linux/x86-64/capsimg.so`), then in the plugin folder itself.
+
 ## Media directories
 
 The following directories are created as default locations to hold your Amiga media:
