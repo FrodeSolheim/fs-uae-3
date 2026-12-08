@@ -11,6 +11,9 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 - Development builds are versioned `<version>-dev.<date>T<time>+g<commit>`.
 - Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the base directory.
 - Kickstarts are also looked for in ROMs in the base directory, if it exists, where FS-UAE 5 puts the ROMs it imports.
+- Mappings for the Xbox 360 controller on Linux, Windows and macOS.
+- uaelib function 120 removes or inserts the configured PCMCIA card from the Amiga side, as if it were pulled from the slot or pushed back in, for testing drivers.
+- FS-UAE builds on illumos and Solaris (OpenIndiana, OmniOS).
 
 ### Changed
 
@@ -21,6 +24,9 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 - The Linux and Windows downloads have the same flat layout as FS-UAE 5 and FS-UAE Launcher: FS-UAE-3 (FS-UAE-3.exe) at the top starts `Libs/<triplet>/fs-uae-3`, next to Locale, Licenses and the readme FS-UAE-3.txt (named so as not to be mistaken for FS-UAE 5's). As FS-UAE 5's, the archives have no top folder. Unpacked into the same folder as the FS-UAE Launcher download of the same version, FS-UAE Launcher finds FS-UAE there.
 - The log file is FS-UAE-3.log.txt (still in Cache/Logs), named so as not to be mistaken for FS-UAE 5's.
 - Screenshots go to FS-UAE in the Pictures folder by default, or to screenshots_output_dir from FS-UAE Launcher's settings, and the folder is created when the first screenshot is taken.
+- Akiko identifies itself with $C0CA at $B80000 too, not only $CAFE at $B80002.
+- Better NCR53c710 emulation: the ReA4091 open source ROM runs.
+- Polling the serial and parallel ports costs less (select() is given only the port's descriptor), most of all on illumos and Solaris.
 
 ### Removed
 
@@ -29,6 +35,14 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 ### Fixed
 
 - Better handling of (weird) joystick devices with newlines in name.
+- Fixed infinities and NaNs in the FPU when it is emulated with host doubles: an infinity was stored as a large number and loaded as 0, and an infinity compared with itself was not equal.
+- Fixed wrong colours in 15, 16 and 32-bit Picasso96 modes on big-endian hosts (FillRect, BlitPattern, BlitTemplate and BlitPlanar2Direct).
+- Fixed "out of event2's!" when a program keeps writing to the serial port in cycle-exact mode.
+- Fixed the network device (sana2) dropping packets when several were queued, which made downloads with slirp crawl.
+- Fixed the module ripper's Promizer 2.0 depacker trusting sizes read from Amiga memory; they are validated now.
+- Fixed a crash on exit while a bsdsocket call was still waiting.
+- Fixed a crash when a file that is open on a mounted host folder was renamed.
+- Fixed building with GCC 16 (C++20).
 
 ## 3.2.35 - 2025-09-07
 
