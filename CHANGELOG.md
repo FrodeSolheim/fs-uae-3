@@ -15,6 +15,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the forma
 - Mappings for the Xbox 360 controller on Linux, Windows and macOS.
 - uaelib function 120 removes or inserts the configured PCMCIA card from the Amiga side, as if it were pulled from the slot or pushed back in, for testing drivers.
 - FS-UAE builds on illumos and Solaris (OpenIndiana, OmniOS).
+- PPC emulation with the QEMU 11 based QEMU-UAE plugin (made with Stefan Reinauer's uae-ppc-plugin builder, as for FS-UAE 5), with the plugin's interface on the UAE side updated from WinUAE: the AmigaOS 4.1 Final Edition install CD boots on a CyberStorm PPC. Before, the emulation hung as soon as the Amiga gave the PPC an interrupt.
 
 ### Changed
 

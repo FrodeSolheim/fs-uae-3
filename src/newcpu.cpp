@@ -1244,6 +1244,9 @@ void flush_cpu_caches_040(uae_u16 opcode)
 	int cache = (opcode >> 6) & 3;
 	if (!(cache & 2))
 			return;
+#ifdef WITH_PPC
+	uae_ppc_mark_code_cache_dirty();
+#endif
 	flush_cpu_caches(true);
 }
 
