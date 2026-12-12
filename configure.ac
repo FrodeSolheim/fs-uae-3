@@ -6,7 +6,7 @@ AC_PREREQ([2.67])
 # The version being worked towards: the next release, set right after a release. The version of
 # a build is made from it (see FSUAE_VERSION below and od-fs/build/dist/version.py, which reads it
 # from here, so keep the form AC_INIT([FS-UAE], [<major>.<minor>.<revision>], ...)).
-AC_INIT([FS-UAE], [3.2.36], [frode@fs-uae.net], [fs-uae], [https://fs-uae.net])
+AC_INIT([FS-UAE], [3.3.0], [frode@fs-uae.net], [fs-uae], [https://fs-uae.net])
 AC_CONFIG_AUX_DIR([.])
 AC_CANONICAL_HOST
 AC_CONFIG_SRCDIR([src/main.cpp])

@@ -1,8 +1,8 @@
 # Changelog
 
-The changes in each version of FS-UAE 3, newest first. From 3.2.36 on, the format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## 3.2.36 (unreleased)
+## 3.3.0 (unreleased)
 
 ### Added
 

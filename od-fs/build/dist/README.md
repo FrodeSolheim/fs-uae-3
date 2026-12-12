@@ -64,11 +64,11 @@ The version in `AC_INIT` in `configure.ac` is the version being worked towards: 
 
 | Version | What it is |
 | --- | --- |
-| `3.2.36` | A release: the commit tagged `v3.2.36`. A commit with another `v*` tag (and none for the version) fails, so that a release cannot be made with the wrong version. |
-| `3.2.36-dev.20261126T1656+g0123456789` | A development version on the way to 3.2.36, made from the commit alone: its committer date and time in UTC (to the minute) and its hash (10 or more hex digits). Every build of a commit that is not a release gets it, whoever makes it and wherever, also from a shallow clone. |
-| `3.2.36-<anything>` or `3.2.36+<anything>` | A version set by whoever made the build (`./configure FSUAE_VERSION=...`). |
+| `3.3.0` | A release: the commit tagged `v3.3.0`. A commit with another `v*` tag (and none for the version) fails, so that a release cannot be made with the wrong version. |
+| `3.3.0-dev.20261126T1656+g0123456789` | A development version on the way to 3.3.0, made from the commit alone: its committer date and time in UTC (to the minute) and its hash (10 or more hex digits). Every build of a commit that is not a release gets it, whoever makes it and wherever, also from a shallow clone. |
+| `3.3.0-<anything>` or `3.3.0+<anything>` | A version set by whoever made the build (`./configure FSUAE_VERSION=...`). |
 
-The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.2.36-dev.20261126T1656` < `3.2.36-dev.20261127T0905` < `3.2.36`. Debian and RPM packages use `~` for `-` (`make dist` writes it into the tarball's `debian/changelog` and `fs-uae.spec`). `python3 od-fs/build/dist/version.py` prints the version of the checkout (`--commit` the commit).
+The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.3.0-dev.20261126T1656` < `3.3.0-dev.20261127T0905` < `3.3.0`. Debian and RPM packages use `~` for `-` (`make dist` writes it into the tarball's `debian/changelog` and `fs-uae.spec`). `python3 od-fs/build/dist/version.py` prints the version of the checkout (`--commit` the commit).
 
 - **The dist scripts** get the version from `version.py` and pass it to configure (`FSUAE_VERSION`).
 - **Configure** (every other build) takes it from `.tarball-version` in a source tarball, which `make dist` writes; in a git checkout, it runs `version.py` (with Python 3.9 or newer), and uses the `AC_INIT` version, with a warning, when that fails (no Python or git, a wrong tag). The version is that of the last time configure ran: run configure again after a commit to update it. `make dist` refuses to make a tarball whose version is no longer the checkout's, and names it for the version (`fs-uae-<version>.tar.xz`).
@@ -78,7 +78,7 @@ The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.2.
 FS-UAE logs the build header first, so that it is at the top of stdout and of its log file (`FS-UAE-3.log.txt` in `Cache/Logs` in the base directory, see [Paths and directories](../../../docs/paths-and-directories.md)):
 
 ```text
-FS-UAE version 3.2.36-dev.20261120T1926+gadcb9e8f1c
+FS-UAE version 3.3.0-dev.20261120T1926+gadcb9e8f1c
   Origin: Official build (FrodeSolheim/fs-uae-3, GitHub Actions run 1234567890)
   Commit: adcb9e8f1c50418e088dc61ecc60fe00e918224f
   Build date: 2026-11-26 20:20:46 UTC
@@ -141,16 +141,16 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 
 ## Making a release
 
-1. Check that `AC_INIT` in `configure.ac` has the version to release, that its section of `CHANGELOG.md` is complete, with the release date in its heading instead of "(unreleased)" (`## 3.2.36 - 2026-12-10`), and that the workflows passed for the commit.
+1. Check that `AC_INIT` in `configure.ac` has the version to release, that its section of `CHANGELOG.md` is complete, with the release date in its heading instead of "(unreleased)" (`## 3.3.0 - 2026-12-10`), and that the workflows passed for the commit.
 2. Tag the commit on `main` and push the tag:
 
    ```sh
-   git tag -a v3.2.36 -m "FS-UAE 3.2.36"
-   git push origin v3.2.36
+   git tag -a v3.3.0 -m "FS-UAE 3.3.0"
+   git push origin v3.3.0
    ```
 
-3. The dist workflow builds the tag. A tag that is not `v<version>` for `AC_INIT` fails the dists. When every dist and the source tarball are done, the `release` job makes a **draft** GitHub Release of the tag with the archives, the source tarball and `SHA256SUMS` (`release_files.py`, `draft-release`). Its notes link to the version's section of `CHANGELOG.md` (to the whole file if it has no `## 3.2.36` heading). Nothing is published automatically; running the workflow again for the tag replaces the draft's files.
-4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.2.36`, `Origin: Official build ...`).
+3. The dist workflow builds the tag. A tag that is not `v<version>` for `AC_INIT` fails the dists. When every dist and the source tarball are done, the `release` job makes a **draft** GitHub Release of the tag with the archives, the source tarball and `SHA256SUMS` (`release_files.py`, `draft-release`). Its notes link to the version's section of `CHANGELOG.md` (to the whole file if it has no `## 3.3.0` heading). Nothing is published automatically; running the workflow again for the tag replaces the draft's files.
+4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.3.0`, `Origin: Official build ...`).
 5. The Windows installer is made by FS-UAE Suite, from this release and FS-UAE Launcher's.
 6. Edit the title and notes, and publish the release.
 7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `## <next> (unreleased)` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`. The changes are added to that section during the cycle, under the headings of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) that the version needs: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`, in that order.

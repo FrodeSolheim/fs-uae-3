@@ -103,7 +103,7 @@ b = $(builddir)
 
 # make dist names the tarball (and the directory in it) for the version FS-UAE shows (FSUAE_VERSION
 # in configure.ac): fs-uae-<version>.tar.xz for a release (make dist-xz), or for example
-# fs-uae-3.2.36-dev.<date>T<time>+g<hash>.tar.xz from another commit. The tarball has the version
+# fs-uae-3.3.0-dev.<date>T<time>+g<hash>.tar.xz from another commit. The tarball has the version
 # in .tarball-version, which configure reads, so that builds from it show the same version. A
 # version from git must still be the checkout's (configure is not run again by a commit).
 distdir = $(PACKAGE)-$(FSUAE_VERSION)

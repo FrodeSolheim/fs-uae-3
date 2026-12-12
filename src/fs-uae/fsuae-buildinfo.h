@@ -10,7 +10,7 @@
 extern "C" {
 #endif
 
-// The version FS-UAE shows, such as 3.2.36 or 3.2.36-dev.20261126T1656+g0123456789.
+// The version FS-UAE shows, such as 3.3.0 or 3.3.0-dev.20261126T1656+g0123456789.
 const char *fsuae_buildinfo_get_version(void);
 
 // "FS-UAE version <version>", the first line of the build header.
