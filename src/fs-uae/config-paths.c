@@ -131,6 +131,19 @@ void fs_uae_set_uae_paths(void)
     free(path);
 }
 
+/* FS-UAE Launcher's settings file, found as the launcher and FS-UAE 5 find
+ * it: Settings.ini at the top of the base directory if it exists, else
+ * Data/Settings.ini (where the launcher kept it before 3.3.0). */
+static char *settings_file_path(void)
+{
+    char *path = g_build_filename(fs_uae_base_dir(), "Settings.ini", NULL);
+    if (fs_path_exists(path)) {
+        return path;
+    }
+    g_free(path);
+    return g_build_filename(fs_uae_base_dir(), "Data", "Settings.ini", NULL);
+}
+
 /* screenshots_output_dir from the configuration or the command line, else
  * from [settings] in FS-UAE Launcher's settings file (the only key FS-UAE
  * reads there), else the default screenshots directory. The directory is
@@ -144,8 +157,7 @@ void fs_uae_configure_screenshots_dir(void)
                 "%s\n", value);
         return;
     }
-    char *settings_file = g_build_filename(
-            fs_uae_base_dir(), "Data", "Settings.ini", NULL);
+    char *settings_file = settings_file_path();
     fs_ini_file *ini_file = fs_ini_file_open(settings_file);
     if (ini_file) {
         char *setting = fs_ini_file_get_value(ini_file, "settings",

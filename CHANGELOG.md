@@ -29,6 +29,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - The log file is FS-UAE-3.log.txt (still in Cache/Logs), named so as not to be mistaken for FS-UAE 5's.
 - The macOS app is FS-UAE 3.app (was FS-UAE.app), so that it does not clash with FS-UAE 5's FS-UAE.app in Applications. FS-UAE Launcher 3.3.0 finds it next to its own app (and FS-UAE.app too).
 - Screenshots go to FS-UAE in the Pictures folder by default, or to screenshots_output_dir from FS-UAE Launcher's settings, and the folder is created when the first screenshot is taken.
+- FS-UAE Launcher's settings file is Settings.ini at the top of the base directory if it exists, otherwise Data/Settings.ini, as FS-UAE Launcher 3.3.0 and FS-UAE 5 find it.
 - Akiko identifies itself with $C0CA at $B80000 too, not only $CAFE at $B80002.
 - Better NCR53c710 emulation: the ReA4091 open source ROM runs.
 - Polling the serial and parallel ports costs less (select() is given only the port's descriptor), most of all on illumos and Solaris.

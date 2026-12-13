@@ -118,7 +118,7 @@ Take note that if you are specifying these prefixes as command line arguments, y
 Screenshots you take go to the first of:
 
 1. the [screenshots_output_dir] option, from the configuration or the command line (FS-UAE Launcher passes it when you have set it);
-2. `screenshots_output_dir` in the `[settings]` section of FS-UAE Launcher's settings file (`Data/Settings.ini` in the base directory), so that FS-UAE started on its own uses the directory you chose in FS-UAE Launcher. This is the only setting FS-UAE reads from that file;
+2. `screenshots_output_dir` in the `[settings]` section of FS-UAE Launcher's settings file (`Settings.ini` in the base directory if it exists, otherwise `Data/Settings.ini` there), so that FS-UAE started on its own uses the directory you chose in FS-UAE Launcher. This is the only setting FS-UAE reads from that file;
 3. the default screenshots directory: `FS-UAE` in your Pictures folder.
 
 FS-UAE creates the directory when it takes the first screenshot.
