@@ -10,7 +10,7 @@ BEGIN
       VALUE "FileDescription", "Cross-platform Amiga emulator"
       VALUE "FileVersion", "@FSUAE_VERSION@"
       VALUE "InternalName", "fs-uae"
-      VALUE "LegalCopyright", "Copyright 2011-2017 Frode Solheim and others"
+      VALUE "LegalCopyright", "Copyright 2011-2026 Frode Solheim and others"
       VALUE "OriginalFilename", "fs-uae.exe"
       VALUE "ProductName", "FS-UAE"
       VALUE "ProductVersion", "@FSUAE_VERSION@"
