@@ -54,6 +54,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - Fixed a crash when a file that is open on a mounted host folder was renamed.
 - Fixed building with GCC 16 (C++20).
 - Fixed bsdsocket.library's WaitSelect() ignoring its timeout when given no sockets: it waited only for signals, so a call with a timeout never returned without one (on Windows, it returned at once when given no signals).
+- Fixed a grey border around the screen in fullscreen on macOS Tahoe (26): the window's shadow is now turned off in fullscreen, with a patch to SDL2 in the macOS downloads (from SDL3's fix).
 
 ## 3.2.35 - 2025-09-07
 

@@ -1,0 +1,18 @@
+SDL2: disable the window shadow in fullscreen, which macOS Tahoe draws as a 1px grey border around
+the screen when fullscreen does not use a Space of its own (SDL_HINT_VIDEO_MAC_FULLSCREEN_SPACES=0,
+which FS-UAE 3 sets on macOS, or SDL_WINDOW_FULLSCREEN). Earlier macOS versions disabled the shadow
+in fullscreen themselves. A backport of SDL3's fix (libsdl-org/SDL#15005, in SDL 3.4.2), which is
+not in SDL2, without the part for transparent windows, which SDL2 does not have.
+
+--- a/src/video/cocoa/SDL_cocoawindow.m
++++ b/src/video/cocoa/SDL_cocoawindow.m
+@@ -2210,6 +2210,9 @@
+     [nswindow setFrameOrigin:rect.origin];
+     s_moveHack = SDL_GetTicks();
+ 
++    /* Disable the window shadow in fullscreen to avoid a visible 1px border on Tahoe */
++    [nswindow setHasShadow:!fullscreen];
++
+     /* When the window style changes the title is cleared */
+     if (!fullscreen) {
+         Cocoa_SetWindowTitle(_this, window);

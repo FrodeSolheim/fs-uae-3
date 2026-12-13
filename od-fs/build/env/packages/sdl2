@@ -7,7 +7,7 @@ set -e
 # Dependency: wayland?
 
 PACKAGE=SDL2-2.32.10
-PACKAGE_REVISION=0
+PACKAGE_REVISION=1
 CHECKSUM=5f5993c530f084535c65a6879e9b26ad441169b3e25d789d83287040a9ca5165
 
 # --------------------------------------------------------------------------------------------------
@@ -22,6 +22,9 @@ tar xf "$PACKAGE_SOURCES/$PACKAGE.tar.gz"
 cd $PACKAGE
 
 if [ "$SYSTEM_OS" = "macOS" ]; then
+# Without the window shadow in fullscreen, which macOS Tahoe draws as a grey border around the
+# screen (see the patch).
+patch -p1 < "$BUILD_ENV_DIR/packages/patches/sdl2-fullscreen-shadow.patch"
 # As FS-UAE 3 has always built it on macOS: without the MFi game controller driver (SDL's CMake
 # build has no option for that, so configure it is).
 # REVIEW: Not run on a Mac with this recipe (the configure options are the old recipe's).
