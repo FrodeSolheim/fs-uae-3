@@ -19,6 +19,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - PPC emulation with the QEMU 11 based QEMU-UAE plugin (made with Stefan Reinauer's uae-ppc-plugin builder, as for FS-UAE 5), with the plugin's interface on the UAE side updated from WinUAE: the AmigaOS 4.1 Final Edition install CD boots on a CyberStorm PPC. Before, the emulation hung as soon as the Amiga gave the PPC an interrupt.
 
 ### Changed
+- The OBS packages say "Official build (openSUSE Build Service, <distribution>)" in the build header when built in the maintainer's OBS project (home:FrodeSolheim and its subprojects), as FS-UAE 5's do, and "Unofficial build" elsewhere.
 - The Linux packages on OBS are now `fs-uae-3`, with FS-UAE 3 installed as `fs-uae-3` beside FS-UAE 5, and `fs-uae`, which only links `fs-uae` to `fs-uae-3`; both come from the OBS package (and Debian source package) `fs-uae-3`. The RPM spec is `fs-uae-3.spec`. `od-fs/build/dist/obs` makes the source package for OBS.
 - The base directory is called the data folder, as in FS-UAE 5 and FS-UAE Launcher 3.3.0, in the documentation and the readme. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 

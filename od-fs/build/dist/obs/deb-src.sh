@@ -43,7 +43,10 @@ mv "fs-uae-$VERSION" "fs-uae-3-$PACKAGE_VERSION"
 tar cfJ "fs-uae-3_$PACKAGE_VERSION.orig.tar.xz" "fs-uae-3-$PACKAGE_VERSION"
 
 cd "fs-uae-3-$PACKAGE_VERSION"
+# The origin of the package builds (debian/rules), in the Debian source package only.
+cp "$PROJECT_DIR/od-fs/build/dist/obs/obs-origin.sh" debian/
 dpkg-buildpackage -S -us -uc
 cd ..
 cp "fs-uae-3-$PACKAGE_VERSION/fs-uae-3.spec" fs-uae-3.spec
+cp "$PROJECT_DIR/od-fs/build/dist/obs/obs-origin.sh" obs-origin.sh
 rm -Rf "fs-uae-3-$PACKAGE_VERSION"

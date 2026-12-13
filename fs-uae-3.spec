@@ -28,6 +28,8 @@ Version: %{version}
 Release: %{release}
 URL: http://fs-uae.net/
 Source0: %{name}_%{unmangled_version}.orig.tar.xz
+# The origin and build environment for configure (see obs-origin.sh), copied here by obs.sh.
+Source1: obs-origin.sh
 License: GPL-2.0+
 Group: System/Emulators/Other
 %if 0%{?suse_version}
@@ -91,7 +93,10 @@ FS-UAE, currently FS-UAE 3 (a link to fs-uae-3).
 %build
 # Installed as fs-uae-3 (with its share folder, desktop file, icon, MIME file and translations
 # named so too), beside FS-UAE 5; the fs-uae package links fs-uae to it.
-%configure --with-libmpeg2=builtin --program-suffix=-3
+# The origin is official only in the maintainer's OBS project, which OBS names in the DISTURL.
+%configure --with-libmpeg2=builtin --program-suffix=-3 \
+    FSUAE_BUILD_ORIGIN="$(sh %{SOURCE1} '%{?disturl}')" \
+    FSUAE_BUILD_ENVIRONMENT="$(sh %{SOURCE1} --build-environment '%{?disturl}')"
 make %{?_smp_mflags}
 
 %install

@@ -109,7 +109,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 | `release_files.py` | Gathers the files of a GitHub release from a workflow run's artifacts and writes `SHA256SUMS`; with `--dev`, those of the `dev` pre-release. |
 | `draft-release` | Makes the draft GitHub Release for a tag with `gh`, or replaces the files of an existing draft. |
 | `dev_release.py` | Replaces the files of the rolling `dev` pre-release with `gh`. |
-| `obs/` | The OBS packages (below): `deb-src.sh` makes the Debian source package, `obs.sh` copies it and the RPM spec into the OBS package's checkout. |
+| `obs/` | The OBS packages (below): `deb-src.sh` makes the Debian source package, `obs.sh` copies it and the RPM spec into the OBS package's checkout, and `obs-origin.sh` (FS-UAE 5's, the same file) gives the package builds their origin. |
 | `macos/` | The `.dmg` settings (`settings.py`, for dmgbuild) and `signing-keychain`, which puts the signing certificate from the workflow's secrets into a temporary keychain. The app's `Info.plist.in`, icons and entitlements are in `dist/macos`. |
 
 ## Environment variables
@@ -173,7 +173,9 @@ cd ~/obs/home:FrodeSolheim/fs-uae-3
 osc addremove . && osc commit -m "FS-UAE 3.3.0"
 ```
 
-`obs.sh` runs `deb-src.sh`, which makes the source tarball (`make dist`) and the Debian source package in `<FSUAE_DIST_BUILD>/deb` (`.build/deb` by default; it needs `dpkg-dev` and `debhelper`), and then copies the `.dsc`, `.orig.tar.xz`, `.debian.tar.xz` and `fs-uae-3.spec` into the checkout of the OBS package at `~/obs/home:FrodeSolheim/fs-uae-3`.
+`obs.sh` runs `deb-src.sh`, which makes the source tarball (`make dist`) and the Debian source package in `<FSUAE_DIST_BUILD>/deb` (`.build/deb` by default; it needs `dpkg-dev` and `debhelper`), and then copies the `.dsc`, `.orig.tar.xz`, `.debian.tar.xz`, `fs-uae-3.spec` and `obs-origin.sh` into the checkout of the OBS package at `~/obs/home:FrodeSolheim/fs-uae-3`.
+
+The package builds run `obs-origin.sh` (in `debian/` in the Debian source package, and `Source1` of the spec), which reads the OBS project from the DISTURL that OBS gives every build: the build header says "Official build (openSUSE Build Service, <distribution>)" only in `home:FrodeSolheim` and its subprojects (`home:FrodeSolheim:dev`), and "Unofficial build (...)" elsewhere, also when the packaging is reused in another project. Its build environment is the distribution and the DISTURL. Its tests are `od-fs/tests/dist/test_obs_origin.py` (FS-UAE 5's).
 
 Until 3.3.0 the OBS package was `fs-uae`, which built the `fs-uae` package with FS-UAE 3 as `/usr/bin/fs-uae`. To change over, once: create the package `fs-uae-3` in the project (`osc meta pkg -e home:FrodeSolheim fs-uae-3`), check it out (`cd ~/obs && osc checkout home:FrodeSolheim/fs-uae-3`), commit 3.3.0 to it as above, and when it has built for every repository, delete the old OBS package (`osc rdelete home:FrodeSolheim fs-uae`). Users who had `fs-uae` installed get `fs-uae-3` when they upgrade, since the new `fs-uae` package depends on it (`apt upgrade`, `zypper dup` and `dnf upgrade` install it; `apt-get upgrade` holds `fs-uae` back until `apt-get dist-upgrade`).
 

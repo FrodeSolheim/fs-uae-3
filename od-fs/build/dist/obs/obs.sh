@@ -26,7 +26,7 @@ rm -f "$OBS_PACKAGE_DIR"/*
 cp "fs-uae-3_$PACKAGE_VERSION-0.debian.tar.xz" "$OBS_PACKAGE_DIR"/
 cp "fs-uae-3_$PACKAGE_VERSION-0.dsc" "$OBS_PACKAGE_DIR"/
 cp "fs-uae-3_$PACKAGE_VERSION.orig.tar.xz" "$OBS_PACKAGE_DIR"/
-cp fs-uae-3.spec "$OBS_PACKAGE_DIR"/
+cp fs-uae-3.spec obs-origin.sh "$OBS_PACKAGE_DIR"/
 
 echo "Now you can:"
 echo ""
