@@ -19,9 +19,8 @@ override_dh_installchangelogs:
 # FS-UAE 3 is installed as fs-uae-3 (with its share folder, desktop file, icon, MIME file and
 # translations named so too), beside FS-UAE 5; the fs-uae package links fs-uae to it
 # (debian/fs-uae.links).
-# The origin is official only in the maintainer's OBS project (see obs-origin.sh, which
-# od-fs/build/dist/obs/deb-src.sh copies here).
+# The origin is official only in the maintainer's OBS project (see obs-origin.sh).
 override_dh_auto_configure:
 	dh_auto_configure -- --program-suffix=-3 \
-		FSUAE_BUILD_ORIGIN="$$(sh debian/obs-origin.sh)" \
-		FSUAE_BUILD_ENVIRONMENT="$$(sh debian/obs-origin.sh --build-environment)"
+		FSUAE_BUILD_ORIGIN="$$(sh od-fs/build/dist/obs/obs-origin.sh)" \
+		FSUAE_BUILD_ENVIRONMENT="$$(sh od-fs/build/dist/obs/obs-origin.sh --build-environment)"

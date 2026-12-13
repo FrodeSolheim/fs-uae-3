@@ -1,17 +1,16 @@
 # The FS-UAE 3 source tarball (make distcheck, fs-uae-<version>.tar.xz): bootstrap, configure and
 # make distcheck on Ubuntu 24.04, with the libraries from Ubuntu's packages, as a Linux distribution
-# builds it. The tarball is kept as an artifact. For v* tags, the dist workflow (dist.yml) runs this
-# workflow as a job of its own and puts the tarball in the draft release.
+# builds it. The tarball is kept as an artifact. For v* tags and pushes to main, the dist workflow
+# (dist.yml) runs this workflow as a job of its own and puts the tarball in the draft release or the
+# dev pre-release.
 
 name: Source
 
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
-  # For v* tags, the dist workflow (dist.yml) runs this one, and releases the tarball.
+  # For v* tags and pushes to main, the dist workflow (dist.yml) runs this one.
   workflow_call:
 
 permissions:

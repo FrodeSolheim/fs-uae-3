@@ -20,7 +20,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 
 ### Changed
 - The OBS packages say "Official build (openSUSE Build Service, <distribution>)" in the build header when built in the maintainer's OBS project (home:FrodeSolheim and its subprojects), as FS-UAE 5's do, and "Unofficial build" elsewhere.
-- The Linux packages on OBS are now `fs-uae-3`, with FS-UAE 3 installed as `fs-uae-3` beside FS-UAE 5, and `fs-uae`, which only links `fs-uae` to `fs-uae-3`; both come from the OBS package (and Debian source package) `fs-uae-3`. The RPM spec is `fs-uae-3.spec`. `od-fs/build/dist/obs` makes the source package for OBS.
+- The Linux packages on OBS are now `fs-uae-3`, with FS-UAE 3 installed as `fs-uae-3` beside FS-UAE 5, and `fs-uae`, which only links `fs-uae` to `fs-uae-3`; both come from the OBS package (and Debian source package) `fs-uae-3`. The RPM spec is `fs-uae-3.spec`. OBS fetches the source tarball and the packaging (the spec, a `.dsc` and `debian.tar.xz`, made by `od-fs/build/dist/obs/obs-files.sh`) from the GitHub release itself; every push to `main` updates `home:FrodeSolheim:dev`.
 - The base directory is called the data folder, as in FS-UAE 5 and FS-UAE Launcher 3.3.0, in the documentation and the readme. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
 - New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the dists are made by GitHub Actions for every push and tag, with draft releases for tags and the rolling dev pre-release (now in the repository FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.

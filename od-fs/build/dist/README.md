@@ -109,7 +109,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 | `release_files.py` | Gathers the files of a GitHub release from a workflow run's artifacts and writes `SHA256SUMS`; with `--dev`, those of the `dev` pre-release. |
 | `draft-release` | Makes the draft GitHub Release for a tag with `gh`, or replaces the files of an existing draft. |
 | `dev_release.py` | Replaces the files of the rolling `dev` pre-release with `gh`. |
-| `obs/` | The OBS packages (below): `deb-src.sh` makes the Debian source package, `obs.sh` copies it and the RPM spec into the OBS package's checkout, and `obs-origin.sh` (FS-UAE 5's, the same file) gives the package builds their origin. |
+| `obs/` | The OBS packages (below): `obs-files.sh` makes the files the OBS package is built from besides the source tarball, and `obs-origin.sh` (FS-UAE 5's, the same file) gives the package builds their origin. |
 | `macos/` | The `.dmg` settings (`settings.py`, for dmgbuild) and `signing-keychain`, which puts the signing certificate from the workflow's secrets into a temporary keychain. The app's `Info.plist.in`, icons and entitlements are in `dist/macos`. |
 
 ## Environment variables
@@ -129,9 +129,10 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 Two workflows in `.github/workflows` build FS-UAE 3 on GitHub, with the same scripts as locally:
 
 - **`dist.yml`** makes all the dists on every pull request to `main`, push to `main` and `v*` tag, and on manual runs: Linux x86_64 and aarch64 on Ubuntu 24.04 runners of their architecture, Windows on an Ubuntu 24.04 runner with the cross-build, and macOS arm64 and x86_64 on macOS 15 runners. Each dist passes the dist check, and the Linux x86_64 dist is also smoke-tested. The archives are kept as workflow artifacts.
-  - For a `v*` tag, the release job makes a draft GitHub Release with the dists, the source tarball and `SHA256SUMS` ([Making a release](#making-a-release)).
-  - For a push to `main` of `FrodeSolheim/fs-uae-3`, the `dev-release` job puts the dists into the rolling [`dev` pre-release](https://github.com/FrodeSolheim/fs-uae-3/releases/tag/dev), at `https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/FS-UAE_dev_<OS>_<arch>.<extension>`, with `SHA256SUMS` whose first line names the version. It is never marked as the latest release, and an earlier push whose dists finish later does not replace a newer build.
-- **`source.yml`** makes the source tarball (`make distcheck`) on every pull request to `main`, push to `main` and manual run, and keeps it as the `source` artifact. For tags, `dist.yml` runs it, and the tarball goes into the draft release.
+  - For a `v*` tag and a push to `main`, the `obs` job makes the OBS files from the source tarball ([OBS packages](#obs-packages)).
+  - For a `v*` tag, the release job makes a draft GitHub Release with the dists, the source tarball, the OBS files and `SHA256SUMS` ([Making a release](#making-a-release)).
+  - For a push to `main` of `FrodeSolheim/fs-uae-3`, the `dev-release` job puts the dists into the rolling [`dev` pre-release](https://github.com/FrodeSolheim/fs-uae-3/releases/tag/dev), at `https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/FS-UAE_dev_<OS>_<arch>.<extension>`, with the source tarball, the OBS files and `SHA256SUMS` whose first line names the version, and then has the OBS package `home:FrodeSolheim:dev/fs-uae-3` fetch them. It is never marked as the latest release, and an earlier push whose dists finish later does not replace a newer build.
+- **`source.yml`** makes the source tarball (`make distcheck`) on every pull request to `main` and manual run, and keeps it as the `source` artifact. For tags and pushes to `main`, `dist.yml` runs it, and the tarball goes into the draft release or the `dev` pre-release.
 
 FS-UAE 5 has the same workflows in `FrodeSolheim/fs-uae`. (Until 3.2.35, FS-UAE 3 was the `fs-uae-3` branch there, and its releases up to 3.2.35 are still there.)
 
@@ -165,19 +166,46 @@ The Linux packages on the Open Build Service (project `home:FrodeSolheim`) are m
 - `fs-uae-3`: FS-UAE 3, configured with `--program-suffix=-3`, so that it is installed beside FS-UAE 5 (`fs-uae-5`): `/usr/bin/fs-uae-3`, `fs-uae-device-helper-3`, `/usr/share/fs-uae-3/`, `fs-uae-3.desktop`, the `fs-uae-3` icon and MIME file, and the translations as `fs-uae-3.mo`.
 - `fs-uae` (architecture-independent): only the link `/usr/bin/fs-uae` to `fs-uae-3`, the `fs-uae` command for the recommended version of FS-UAE. It depends on the same version of `fs-uae-3`; when FS-UAE 5 is the recommended version, it will link to `fs-uae-5` instead. FS-UAE Launcher depends on `fs-uae-3`, not on `fs-uae`.
 
-To update them, from a checkout of the release tag (or of `main`, for a development version):
+OBS builds them from files in the GitHub release, which it fetches itself with source services: the OBS package holds only a `_service` file, and nothing is committed to it for a new version. The dist workflow's `obs` job makes, with `od-fs/build/dist/obs/obs-files.sh`, three small files from the source tarball (`make dist`), and they go into the draft release and the `dev` pre-release next to it:
 
-```sh
-od-fs/build/dist/obs/obs.sh
-cd ~/obs/home:FrodeSolheim/fs-uae-3
-osc addremove . && osc commit -m "FS-UAE 3.3.0"
+- `fs-uae-3.spec`, the tarball's: `make dist` writes the package version (the version with `~` for `-`, so that a development version sorts before its release), the version and the release's tag (`dev` for a development version) into it; its `Source0` is the tarball's URL in that release.
+- `fs-uae-3.dsc`, for OBS's debtransform, without a list of files: `DEBTRANSFORM-TAR` names the tarball and `DEBTRANSFORM-FILES-TAR` the `debian` folder, and debtransform makes the Debian source package from them when OBS builds.
+- `debian.tar.xz`, the tarball's `debian` folder. The name matters: OBS runs debtransform only when a source file's name starts with `debian.`.
+
+The `_service` of `home:FrodeSolheim:dev/fs-uae-3`, which builds every push to `main`:
+
+```xml
+<services>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/fs-uae-3.spec</param>
+  </service>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/fs-uae-3.dsc</param>
+  </service>
+  <service name="download_url">
+    <param name="url">https://github.com/FrodeSolheim/fs-uae-3/releases/download/dev/debian.tar.xz</param>
+  </service>
+  <service name="download_files"/>
+</services>
 ```
 
-`obs.sh` runs `deb-src.sh`, which makes the source tarball (`make dist`) and the Debian source package in `<FSUAE_DIST_BUILD>/deb` (`.build/deb` by default; it needs `dpkg-dev` and `debhelper`), and then copies the `.dsc`, `.orig.tar.xz`, `.debian.tar.xz`, `fs-uae-3.spec` and `obs-origin.sh` into the checkout of the OBS package at `~/obs/home:FrodeSolheim/fs-uae-3`.
+`download_url` fetches the three files, and `download_files` the tarball the spec names. OBS keeps what they fetch (as `_service:<service>:<file>`) and builds from it, also when a build is triggered again, until the services run again. The `dev-release` job runs them after replacing the files of the pre-release, with a token that can only do that, in the secret `OBS_SERVICE_TOKEN_DEV` (without it, the job warns and leaves the OBS package as it is). To set it up, once, in a checkout of the OBS package (`osc checkout home:FrodeSolheim:dev/fs-uae-3`):
 
-The package builds run `obs-origin.sh` (in `debian/` in the Debian source package, and `Source1` of the spec), which reads the OBS project from the DISTURL that OBS gives every build: the build header says "Official build (openSUSE Build Service, <distribution>)" only in `home:FrodeSolheim` and its subprojects (`home:FrodeSolheim:dev`), and "Unofficial build (...)" elsewhere, also when the packaging is reused in another project. Its build environment is the distribution and the DISTURL. Its tests are `od-fs/tests/dist/test_obs_origin.py` (FS-UAE 5's).
+```sh
+# The _service above, in place of the package's other files.
+osc rm $(ls | grep -v '^_service$')
+osc add _service
+osc commit -m "Sources from the dev pre-release on GitHub"
+osc token --create --operation runservice home:FrodeSolheim:dev fs-uae-3
+```
 
-Until 3.3.0 the OBS package was `fs-uae`, which built the `fs-uae` package with FS-UAE 3 as `/usr/bin/fs-uae`. To change over, once: create the package `fs-uae-3` in the project (`osc meta pkg -e home:FrodeSolheim fs-uae-3`), check it out (`cd ~/obs && osc checkout home:FrodeSolheim/fs-uae-3`), commit 3.3.0 to it as above, and when it has built for every repository, delete the old OBS package (`osc rdelete home:FrodeSolheim fs-uae`). Users who had `fs-uae` installed get `fs-uae-3` when they upgrade, since the new `fs-uae` package depends on it (`apt upgrade`, `zypper dup` and `dnf upgrade` install it; `apt-get upgrade` holds `fs-uae` back until `apt-get dist-upgrade`).
+and put the token's string in the repository's secret `OBS_SERVICE_TOKEN_DEV` (Settings, Secrets and variables, Actions). `osc token --trigger <string>` runs the services by hand.
+
+Releases (`home:FrodeSolheim/fs-uae-3`) are to be set up the same way, with `releases/latest/download/` URLs and a trigger when a release is published; that is not done yet.
+
+The package builds run `obs-origin.sh` (in the source tarball, from `debian/rules` and the spec), which reads the OBS project from the DISTURL that OBS gives every build: the build header says "Official build (openSUSE Build Service, <distribution>)" only in `home:FrodeSolheim` and its subprojects (`home:FrodeSolheim:dev`), and "Unofficial build (...)" elsewhere, also when the packaging is reused in another project. Its build environment is the distribution and the DISTURL. Its tests are `od-fs/tests/dist/test_obs_origin.py` (FS-UAE 5's).
+
+Until 3.3.0 the OBS package was `fs-uae`, which built the `fs-uae` package with FS-UAE 3 as `/usr/bin/fs-uae`. To change over, once: create the package `fs-uae-3` in the project (`osc meta pkg -e home:FrodeSolheim fs-uae-3`), give it the `_service` for releases, and when it has built for every repository, delete the old OBS package (`osc rdelete home:FrodeSolheim fs-uae`). Users who had `fs-uae` installed get `fs-uae-3` when they upgrade, since the new `fs-uae` package depends on it (`apt upgrade`, `zypper dup` and `dnf upgrade` install it; `apt-get upgrade` holds `fs-uae` back until `apt-get dist-upgrade`).
 
 ## Differences from FS-UAE 5
 

@@ -119,14 +119,19 @@ dist-hook:
 	fi
 	echo '$(FSUAE_VERSION)' > $(distdir)/.tarball-version
 	@# The Debian and RPM package version of the tarball: its version with "~" for "-", so that dpkg
-	@# and RPM sort a development version before its release.
+	@# and RPM sort a development version before its release. The spec also gets the version itself
+	@# and the tag of the GitHub release with the tarball, for its Source0 (see
+	@# od-fs/build/dist/obs/obs-files.sh).
 	@# (Removed first: the copies are read-only when make dist runs in an unpacked tarball, as in
 	@# make distcheck.)
 	rm -f $(distdir)/debian/changelog $(distdir)/fs-uae-3.spec
 	package_version=`echo '$(FSUAE_VERSION)' | sed 's/-/~/g'` && \
 	sed -e "1s/([^)]*)/($$package_version-0)/" $(srcdir)/debian/changelog \
 	  > $(distdir)/debian/changelog && \
+	case '$(FSUAE_VERSION)' in *-*) release_tag=dev ;; *) release_tag='v$(FSUAE_VERSION)' ;; esac && \
 	sed -e "s/^%define fsbuild_version .*/%define fsbuild_version $$package_version/" \
+	  -e "s/^%define fsbuild_unmangled_version .*/%define fsbuild_unmangled_version $(FSUAE_VERSION)/" \
+	  -e "s/^%define fsbuild_release_tag .*/%define fsbuild_release_tag $$release_tag/" \
 	  $(srcdir)/fs-uae-3.spec > $(distdir)/fs-uae-3.spec
 
 bin_PROGRAMS = \
@@ -1258,6 +1263,7 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	debian/rules \
 	debian/source \
 	debian/source/format \
+	od-fs/build/dist/obs/obs-origin.sh \
 	dist/macos/Entitlements.plist \
 	dist/macos/fs-uae-config.icns \
 	dist/macos/fs-uae.icns \

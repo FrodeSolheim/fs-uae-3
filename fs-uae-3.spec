@@ -14,10 +14,14 @@
 # along with this program. If not, see <http://www.gnu.org/licenses/>.
 
 %define fsbuild_version 3.3.0
+# The version with "-" (fsbuild_version has "~" for it), and the tag of the GitHub release that has
+# the source tarball ("dev" for a development version); make dist writes all three.
+%define fsbuild_unmangled_version 3.3.0
+%define fsbuild_release_tag v3.3.0
 
 %define name fs-uae-3
 %define version %{fsbuild_version}
-%define unmangled_version %{fsbuild_version}
+%define unmangled_version %{fsbuild_unmangled_version}
 %define release 1%{?dist}
 
 %undefine _hardened_build
@@ -27,9 +31,9 @@ Name: %{name}
 Version: %{version}
 Release: %{release}
 URL: http://fs-uae.net/
-Source0: %{name}_%{unmangled_version}.orig.tar.xz
-# The origin and build environment for configure (see obs-origin.sh), copied here by obs.sh.
-Source1: obs-origin.sh
+# The source tarball in the GitHub release, which OBS's download_files service fetches (see
+# od-fs/build/dist/obs/obs-files.sh).
+Source0: https://github.com/FrodeSolheim/fs-uae-3/releases/download/%{fsbuild_release_tag}/fs-uae-%{unmangled_version}.tar.xz
 License: GPL-2.0+
 Group: System/Emulators/Other
 %if 0%{?suse_version}
@@ -88,15 +92,15 @@ This package provides the fs-uae command for the recommended version of
 FS-UAE, currently FS-UAE 3 (a link to fs-uae-3).
 
 %prep
-%setup -n %{name}-%{unmangled_version}
+%setup -n fs-uae-%{unmangled_version}
 
 %build
 # Installed as fs-uae-3 (with its share folder, desktop file, icon, MIME file and translations
 # named so too), beside FS-UAE 5; the fs-uae package links fs-uae to it.
 # The origin is official only in the maintainer's OBS project, which OBS names in the DISTURL.
 %configure --with-libmpeg2=builtin --program-suffix=-3 \
-    FSUAE_BUILD_ORIGIN="$(sh %{SOURCE1} '%{?disturl}')" \
-    FSUAE_BUILD_ENVIRONMENT="$(sh %{SOURCE1} --build-environment '%{?disturl}')"
+    FSUAE_BUILD_ORIGIN="$(sh od-fs/build/dist/obs/obs-origin.sh '%{?disturl}')" \
+    FSUAE_BUILD_ENVIRONMENT="$(sh od-fs/build/dist/obs/obs-origin.sh --build-environment '%{?disturl}')"
 make %{?_smp_mflags}
 
 %install

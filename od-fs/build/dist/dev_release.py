@@ -143,8 +143,9 @@ def title_and_notes(version: str, commit: str, repo: str) -> tuple[str, str]:
         "Every push to `main` replaces the files with those of its build, under the same names, "
         "so links to them always give the latest build. The files can be checked with "
         "`sha256sum -c SHA256SUMS`; its first line names the version.\n\n"
-        'There is no source tarball (`make dist`); the "Source code" archives of this '
-        "pre-release are of the commit."
+        "The source tarball (`make dist`) and fs-uae-3.spec, fs-uae-3.dsc and debian.tar.xz "
+        "are for the OBS package `home:FrodeSolheim:dev/fs-uae-3`, which fetches them; the "
+        '"Source code" archives of this pre-release are of the commit.'
     )
     return version, notes
 
