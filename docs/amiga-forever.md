@@ -58,7 +58,7 @@ Amiga Forever 2016 Plus edition has been tested to install just fine using Wine 
 
     wine msiexec /i ~/Downloads/AmigaForever2016Plus.msi
 
-After installation, you need to copy the Amiga Forever into place. These instructions assume that the FS-UAE base dir is Documents/FS-UAE, and that you have performed the Amiga Forever installation using the default Wine prefix:
+After installation, you need to copy the Amiga Forever into place. These instructions assume that the FS-UAE data folder is Documents/FS-UAE, and that you have performed the Amiga Forever installation using the default Wine prefix:
 
     cd ~/Documents/FS-UAE
     mkdir AmigaForever

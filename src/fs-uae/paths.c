@@ -232,7 +232,7 @@ const char* fs_uae_base_dir(void)
 
     int result = g_mkdir_with_parents(path, 0755);
     if (result == -1) {
-        fs_emu_warning("Could not create base directory "
+        fs_emu_warning("Could not create the data folder "
                        "at %s", path);
         path = fs_uae_documents_dir();
     }

@@ -9,9 +9,9 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - Allow autoswitching between mouse and cd32 mode for joystick port 1 also.
 - The build header at the top of the log file: the version, who made the build (its origin), the commit, the build date and environment, and the library versions.
 - Development builds are versioned `<version>-dev.<date>T<time>+g<commit>`.
-- Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the base directory.
+- Plugins (CAPSImg, QEMU-UAE) are also loaded from Plugins in the install folder (next to Libs), after those in the data folder.
 - Plugins in FS-UAE 5's layout are found: the library in `Libs/<triplet>` in the plugin folder (such as `CAPSImg/Libs/x86_64-linux-gnu/capsimg.so`), before `<OS>/<arch>`.
-- Kickstarts are also looked for in ROMs in the base directory, if it exists, where FS-UAE 5 puts the ROMs it imports.
+- Kickstarts are also looked for in ROMs in the data folder, if it exists, where FS-UAE 5 puts the ROMs it imports.
 - Mappings for the Xbox 360 controller on Linux, Windows and macOS.
 - uaelib function 120 removes or inserts the configured PCMCIA card from the Amiga side, as if it were pulled from the slot or pushed back in, for testing drivers.
 - FS-UAE builds on illumos and Solaris (OpenIndiana, OmniOS).
@@ -19,6 +19,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - PPC emulation with the QEMU 11 based QEMU-UAE plugin (made with Stefan Reinauer's uae-ppc-plugin builder, as for FS-UAE 5), with the plugin's interface on the UAE side updated from WinUAE: the AmigaOS 4.1 Final Edition install CD boots on a CyberStorm PPC. Before, the emulation hung as soon as the Amiga gave the PPC an interrupt.
 
 ### Changed
+- The base directory is called the data folder, as in FS-UAE 5 and FS-UAE Launcher 3.3.0, in the documentation and the readme. The names in options and files stay: base_dir, --base-dir, FS_UAE_BASE_DIR and the base-dir file. The Data folder in it is not the data folder.
 
 - New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the dists are made by GitHub Actions for every push and tag, with draft releases for tags and the rolling dev pre-release (now in the repository FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.
 - The generated sources (gen/: the CPU emulation and JIT compiler, the blitter and the line-to-screen functions) are committed, so the build runs no programs it builds and cross-compiles without extra steps. `configure --enable-codegen` regenerates them.
@@ -30,7 +31,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - The macOS app is FS-UAE 3.app (was FS-UAE.app), so that it does not clash with FS-UAE 5's FS-UAE.app in Applications. FS-UAE Launcher 3.3.0 finds it next to its own app (and FS-UAE.app too).
 - Screenshots go to FS-UAE in the Pictures folder by default, or to screenshots_output_dir from FS-UAE Launcher's settings, and the folder is created when the first screenshot is taken.
 - On Windows, the base-dir file (and the other files that move folders, such as kickstarts-dir) is looked for in %APPDATA%\FS-UAE first, where FS-UAE Launcher 3.3.0 saves the data folder chosen in its settings, then in %LOCALAPPDATA%\fs-uae as before.
-- FS-UAE Launcher's settings file is Settings.ini at the top of the base directory if it exists, otherwise Data/Settings.ini, as FS-UAE Launcher 3.3.0 and FS-UAE 5 find it.
+- FS-UAE Launcher's settings file is Settings.ini at the top of the data folder if it exists, otherwise Data/Settings.ini, as FS-UAE Launcher 3.3.0 and FS-UAE 5 find it.
 - Akiko identifies itself with $C0CA at $B80000 too, not only $CAFE at $B80002.
 - Better NCR53c710 emulation: the ReA4091 open source ROM runs.
 - Polling the serial and parallel ports costs less (select() is given only the port's descriptor), most of all on illumos and Solaris.

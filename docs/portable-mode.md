@@ -9,9 +9,9 @@ title: Portable mode
 
 FS-UAE includes a portable mode where it can be completely self-contained within a single directory structure.
 
-FS-UAE runs in portable mode when there is a file named `Portable.ini` in the folder of the FS-UAE executable or in any folder above it; the closest one counts, and its contents do not matter. The folder `Portable.ini` is in is the base directory, with the usual folders in it (see [Paths and directories](paths-and-directories.md)), unless the [base_dir] option or the `FS_UAE_BASE_DIR` environment variable chooses another one. FS-UAE Launcher in the same portable directory uses it too.
+FS-UAE runs in portable mode when there is a file named `Portable.ini` in the folder of the FS-UAE executable or in any folder above it; the closest one counts, and its contents do not matter. The folder `Portable.ini` is in is the data folder, with the usual folders in it (see [Paths and directories](paths-and-directories.md)), unless the [base_dir] option or the `FS_UAE_BASE_DIR` environment variable chooses another one. FS-UAE Launcher in the same portable directory uses it too.
 
-Since any `Portable.ini` counts, also one in a folder above FS-UAE, a `Portable.ini` that another program put there (at the top of a USB drive, say) turns portable mode on, with that folder as the base directory. Remove it, or move FS-UAE out from under it, if that is not what you want.
+Since any `Portable.ini` counts, also one in a folder above FS-UAE, a `Portable.ini` that another program put there (at the top of a USB drive, say) turns portable mode on, with that folder as the data folder. Remove it, or move FS-UAE out from under it, if that is not what you want.
 
 ## Upgrading
 
