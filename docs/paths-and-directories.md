@@ -24,13 +24,13 @@ FS-UAE uses the first of these as its base directory:
 
 The `base-dir` file is read by both FS-UAE and FS-UAE Launcher if it exists:
 
-    Windows: <LOCALAPPDATA>/fs-uae/base-dir
+    Windows: <APPDATA>/FS-UAE/base-dir, then <LOCALAPPDATA>/fs-uae/base-dir
     macOS: ~/Library/Preferences/fs-uae/base-dir
     Linux/other: ~/.config/fs-uae/base-dir
 
-This file must be a simple text file with (only) the full path to the desired base directory.
+This file must be a simple text file with (only) the full path to the desired base directory. FS-UAE Launcher 3.3.0 writes it when you choose another folder on the Folders page of its settings (on Windows, the first one; FS-UAE Launcher does not read the `<LOCALAPPDATA>` one). On Windows, `<APPDATA>/FS-UAE` is the same folder as FS-UAE 5's default data folder, which does not mind the file.
 
-> **Note:** For Windows users, the most common location of this file is `C:\Users\[username]\AppData\Local\fs-uae\base-dir`. Also make sure that when you create this file, that it isn't created as base-dir.txt (which won't work) - a common problem if you use Notepad or similar. It is a good idea to, temporarily or permanently, change Explorer settings to show file extension for all files.
+> **Note:** For Windows users, the location of this file is `C:\Users\[username]\AppData\Roaming\FS-UAE\base-dir` (FS-UAE before 3.3.0 read only `C:\Users\[username]\AppData\Local\fs-uae\base-dir`, which it still reads after the other). Also make sure that when you create this file, that it isn't created as base-dir.txt (which won't work) - a common problem if you use Notepad or similar. It is a good idea to, temporarily or permanently, change Explorer settings to show file extension for all files.
 
 A final option to avoid all this is to simply use the [portable version](portable-mode.md) of FS-UAE. With a portable setup, both the application and data files are placed together in the same directory, and you can move this directory around at will, even between computers.
 

@@ -15,6 +15,11 @@
 #include "paths.h"
 #include "options.h"
 
+#ifdef WINDOWS
+#include <windows.h>
+#include <shlobj.h>
+#endif
+
 struct multipath g_paths[5] = {};
 static char *g_fs_uae_state_base_name;
 
@@ -97,10 +102,9 @@ static const char* fs_uae_documents_dir()
     return path;
 }
 
-static char* read_custom_path(const char *key)
+/* The path in the file key_path (freed here), expanded, or NULL. */
+static char *read_custom_path_file(char *key_path)
 {
-    char *key_path = g_build_filename(fse_user_config_dir(),
-            "fs-uae", key, NULL);
     fs_log("- checking %s\n", key_path);
     if (fs_path_is_file(key_path)) {
         FILE * f = fopen(key_path, "rb");
@@ -127,7 +131,44 @@ static char* read_custom_path(const char *key)
         fs_log("- expanded path: %s\n", result);
         return result;
     }
+    free(key_path);
     return NULL;
+}
+
+#ifdef WINDOWS
+/* The roaming application data folder (%APPDATA%), or NULL. */
+static char *roaming_app_data_dir(void)
+{
+    wchar_t path[MAX_PATH];
+    if (SHGetFolderPathW(NULL, CSIDL_APPDATA, NULL, 0, path) != S_OK) {
+        return NULL;
+    }
+    return g_utf16_to_utf8(path, -1, NULL, NULL, NULL);
+}
+#endif
+
+/* The path in the file key (such as base-dir) in FS-UAE's config folder:
+ * ~/.config/fs-uae on Linux, ~/Library/Preferences/fs-uae on macOS. On
+ * Windows, first in %APPDATA%\FS-UAE, where FS-UAE Launcher 3.3.0 saves
+ * the data folder chosen in its settings (the same folder as FS-UAE 5's
+ * default data folder), then in GLib's user config folder
+ * (%LOCALAPPDATA%\fs-uae), as before. */
+static char *read_custom_path(const char *key)
+{
+#ifdef WINDOWS
+    char *roaming = roaming_app_data_dir();
+    if (roaming) {
+        char *roaming_path = g_build_filename(roaming, "FS-UAE", key, NULL);
+        g_free(roaming);
+        char *result = read_custom_path_file(roaming_path);
+        if (result) {
+            return result;
+        }
+    }
+#endif
+    char *key_path = g_build_filename(fse_user_config_dir(),
+            "fs-uae", key, NULL);
+    return read_custom_path_file(key_path);
 }
 
 const char* fs_uae_base_dir(void)
