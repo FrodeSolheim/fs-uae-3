@@ -1,5 +1,6 @@
 """Where FS-UAE's taken screenshots go: screenshots_output_dir from the configuration or the
-command line, else from FS-UAE Launcher's settings file (Data/Settings.ini in the base directory),
+command line, else from FS-UAE Launcher's settings file (Settings.ini in the base directory, else
+Data/Settings.ini there),
 else the default screenshots directory (FS-UAE in the Pictures folder, or ~/Pictures/FS-UAE when
 there is none or it is the home directory). Runs the built fs-uae headless as test_lookup.py does and checks the directory it logs;
 nothing is created before a screenshot is taken.
@@ -104,18 +105,25 @@ class SettingOrderTest(ScreenshotsDirTestCase):
         )
         self.assertNothingCreatedInHome()
 
-    def test_settings_ini_in_the_base_dir_is_not_read(self) -> None:
-        self.write_settings("[settings]\nscreenshots_output_dir = /shots/from/settings\n")
-        self.write(
-            self.home_base_dir / "Settings.ini",
-            "[settings]\nscreenshots_output_dir = /shots/not/read\n",
-        )
+    def test_settings_ini_at_the_top_before_data(self) -> None:
+        self.write_settings("[settings]\nscreenshots_output_dir = /shots/from/data\n")
+        top = self.home_base_dir / "Settings.ini"
+        self.write(top, "[settings]\nscreenshots_output_dir = /shots/from/top\n")
 
         run = self.run_fs_uae()
 
         self.assertEqual(
-            self.screenshots_dir(run),
-            f"screenshots_output_dir from {self.settings_file}: /shots/from/settings",
+            self.screenshots_dir(run), f"screenshots_output_dir from {top}: /shots/from/top"
+        )
+
+    def test_settings_ini_at_the_top_alone(self) -> None:
+        top = self.home_base_dir / "Settings.ini"
+        self.write(top, "[settings]\nscreenshots_output_dir = /shots/from/top\n")
+
+        run = self.run_fs_uae()
+
+        self.assertEqual(
+            self.screenshots_dir(run), f"screenshots_output_dir from {top}: /shots/from/top"
         )
 
     def test_only_the_settings_section(self) -> None:
