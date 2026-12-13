@@ -27,6 +27,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 - Updated GLib to 2.90.2, libffi to 3.8.2, libiconv to 1.19.1, libpng to 1.6.59 and zlib to 1.4 in the macOS downloads.
 - The Linux and Windows downloads have the same flat layout as FS-UAE 5 and FS-UAE Launcher: FS-UAE-3 (FS-UAE-3.exe) at the top starts `Libs/<triplet>/fs-uae-3`, next to Locale, Licenses and the readme FS-UAE-3.txt (named so as not to be mistaken for FS-UAE 5's). As FS-UAE 5's, the archives have no top folder. Unpacked into the same folder as the FS-UAE Launcher download of the same version, FS-UAE Launcher finds FS-UAE there.
 - The log file is FS-UAE-3.log.txt (still in Cache/Logs), named so as not to be mistaken for FS-UAE 5's.
+- The macOS app is FS-UAE 3.app (was FS-UAE.app), so that it does not clash with FS-UAE 5's FS-UAE.app in Applications. FS-UAE Launcher 3.3.0 finds it next to its own app (and FS-UAE.app too).
 - Screenshots go to FS-UAE in the Pictures folder by default, or to screenshots_output_dir from FS-UAE Launcher's settings, and the folder is created when the first screenshot is taken.
 - Akiko identifies itself with $C0CA at $B80000 too, not only $CAFE at $B80002.
 - Better NCR53c710 emulation: the ReA4091 open source ROM runs.

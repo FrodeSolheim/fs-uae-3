@@ -103,7 +103,7 @@ Absolute paths are paths beginning with a drive letter (Windows), or a slash (Li
 To avoid having to use absolute paths, and to make configuration files more portable, you can prefix paths with some special variables (Note: these are not environment variables, though $HOME looks like one):
 
 - `$CONFIG` – The directory containing the loaded configuration file.
-- `$APP` – On Mac OS X, the directory containing the currently running FS-UAE.app, on other platforms, it is he same as $EXE. This means that $APP should normally be preferred over EXE for portability.
+- `$APP` – On Mac OS X, the directory containing the currently running FS-UAE 3.app (FS-UAE.app before 3.3.0), on other platforms, it is he same as $EXE. This means that $APP should normally be preferred over EXE for portability.
 - `$EXE` – The directory containing the currently running FS-UAE executable.
 - `$HOME` – The user's home directory.
 - `$DOCUMENTS` – The user’s documents directory.

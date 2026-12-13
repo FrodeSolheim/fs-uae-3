@@ -100,12 +100,14 @@ ELF_MACHINE_NAMES = {number: cpu for cpu, number in ELF_MACHINES.items()}
 MACOS_MINIMUM_VERSION = (10, 13)
 MACOS_FIRST_VERSION = {"arm64": (11, 0)}
 
-# The executable in a macOS dist (@executable_path is its directory).
+# The app in a macOS dist (FS-UAE 3.app, so as not to clash with FS-UAE 5's FS-UAE.app), and its
+# executable (@executable_path is its directory).
 # REVIEW: From what assemble.sh makes on macOS; not checked against a macOS dist yet.
-MACOS_EXECUTABLE = "FS-UAE.app/Contents/MacOS/fs-uae"
+MACOS_APP = "FS-UAE 3.app"
+MACOS_EXECUTABLE = f"{MACOS_APP}/Contents/MacOS/fs-uae"
 # Where standalone.py puts the libraries the app loads, and the app's Info.plist.
-MACOS_FRAMEWORKS = "FS-UAE.app/Contents/Frameworks"
-MACOS_INFO_PLIST = "FS-UAE.app/Contents/Info.plist"
+MACOS_FRAMEWORKS = f"{MACOS_APP}/Contents/Frameworks"
+MACOS_INFO_PLIST = f"{MACOS_APP}/Contents/Info.plist"
 # The app category in Info.plist: a game, so that macOS 14 and later turn on Game Mode when the
 # app is fullscreen.
 MACOS_APP_CATEGORY = "public.app-category.games"
@@ -202,7 +204,7 @@ class Dist:
             return self._macos_binaries
         binaries: dict[str, MachO] = {}
         self._macos_binaries = binaries
-        for path in self.files_in("FS-UAE.app"):
+        for path in self.files_in(MACOS_APP):
             data = self.read(path)
             if not is_macho(data):
                 continue
@@ -443,7 +445,7 @@ def check_layout(dist: Dist) -> None:
     (or outside the app), and there is no Plugin.ini or Version.txt (FS-UAE 3 is no longer a
     FS-UAE Launcher plugin)."""
     if dist.os == MACOS:
-        resources = "FS-UAE.app/Contents/Resources"
+        resources = f"{MACOS_APP}/Contents/Resources"
         required_files = dist.executables + [
             MACOS_INFO_PLIST,
             f"{resources}/fs-uae.dat",
@@ -451,7 +453,7 @@ def check_layout(dist: Dist) -> None:
             f"{resources}/fs-uae.icns",
         ]
         required_dirs = [f"{resources}/locale"]
-        top_names: tuple[str, ...] = ("FS-UAE.app",)
+        top_names: tuple[str, ...] = (MACOS_APP,)
     else:
         required_files = dist.executables + [dist.proxy, f"{dist.bin_dir}/fs-uae.dat", README]
         required_dirs = ["Licenses", "Locale"]
@@ -862,7 +864,7 @@ def check_macos_bundle_seal(
 ) -> None:
     """The app's Info.plist and the resources and nested code listed in CodeResources have the
     hashes the executable's signature has for them."""
-    app = "FS-UAE.app/Contents"
+    app = f"{MACOS_APP}/Contents"
     cd = executable.code_directory
     info_plist = f"{app}/Info.plist"
     expected = cd.special_hashes.get(SLOT_INFO_PLIST)

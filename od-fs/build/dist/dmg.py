@@ -16,7 +16,7 @@ from pathlib import Path
 # The files at the top of the .dmg's volume: the app; Applications is a link to /Applications, for
 # dragging the app there. Hidden files (Finder's .background.tiff, .DS_Store and the like) are not
 # listed.
-VOLUME_ITEMS = ["FS-UAE.app"]
+VOLUME_ITEMS = ["FS-UAE 3.app"]
 APPLICATIONS_LINK = "Applications"
 APPLICATIONS_TARGET = "/Applications"
 # The volume's icon, which dmgbuild makes from the app's icon (badge_icon in macos/settings.py).

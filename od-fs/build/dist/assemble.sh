@@ -20,8 +20,9 @@
 # FS-UAE Launcher's dist into one folder puts the two programs side by side, as FS-UAE Suite does,
 # and FS-UAE Launcher finds fs-uae-3 there. Both real executables are two folders
 # down, so FS-UAE 3 still finds ../../Locale. Its archive is FS-UAE_<version>_<OS>_<arch>.tar.xz
-# (Linux) or .zip (Windows). The macOS dist is FS-UAE.app (with its libraries in
-# Contents/Frameworks) on a .dmg, FS-UAE_<version>_macOS_<arch>.dmg.
+# (Linux) or .zip (Windows). The macOS dist is FS-UAE 3.app (with its libraries in
+# Contents/Frameworks; named so as not to clash with FS-UAE 5's FS-UAE.app in Applications) on a
+# .dmg, FS-UAE_<version>_macOS_<arch>.dmg.
 
 set -e
 
@@ -85,7 +86,8 @@ mkdir -p "$DIST_DIR"
 if [ "$OS" = "MACOS" ]; then
 
 APP_PARENT_DIR="$DIST_DIR"
-APP_DIR="$APP_PARENT_DIR/FS-UAE.app"
+APP_NAME="FS-UAE 3.app"
+APP_DIR="$APP_PARENT_DIR/$APP_NAME"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 FRAMEWORKS_DIR="$CONTENTS_DIR/Frameworks"
@@ -129,8 +131,8 @@ fi
 
 # (macos_codesign: codesign with the identity from FSUAE_MACOS_KEYCHAIN when it is set, see
 # common.sh.)
-macos_codesign --deep "$@" --force --verify --verbose --sign "$IDENTITY" FS-UAE.app
-codesign --verify --deep --strict --verbose=2 FS-UAE.app
+macos_codesign --deep "$@" --force --verify --verbose --sign "$IDENTITY" "$APP_NAME"
+codesign --verify --deep --strict --verbose=2 "$APP_NAME"
 
 echo
 echo "If the following step fails, you might have to go into macOS System Settings and enable"
@@ -138,7 +140,7 @@ echo "the App Management permission for your terminal."
 echo
 rm -f FS-UAE.dmg
 # The .dmg has the app and a link to Applications (see macos/settings.py).
-dmgbuild -s "$PROJECT_DIR/od-fs/build/dist/macos/settings.py" -D app=FS-UAE.app "FS-UAE" FS-UAE.dmg
+dmgbuild -s "$PROJECT_DIR/od-fs/build/dist/macos/settings.py" -D app="$APP_NAME" "FS-UAE 3" FS-UAE.dmg
 
 if [ "$MACOS_SIGNING" = 1 ]; then
 

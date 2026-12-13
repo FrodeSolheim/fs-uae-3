@@ -42,8 +42,8 @@ The version is made from `AC_INIT` in `configure.ac` and git (see [Versions](#ve
 | Linux x86-64 | `x86_64-linux-gnu` | `FS-UAE_<version>_Linux_x86-64.tar.xz` | The flat layout (below) |
 | Linux ARM64 | `aarch64-linux-gnu` | `FS-UAE_<version>_Linux_ARM64.tar.xz` | The flat layout |
 | Windows x86-64 | `x86_64-w64-mingw32` | `FS-UAE_<version>_Windows_x86-64.zip` | The flat layout |
-| macOS x86-64 | `x86_64-apple-darwin` | `FS-UAE_<version>_macOS_x86-64.dmg` | `FS-UAE.app`, and a link to Applications |
-| macOS ARM64 | `arm64-apple-darwin` | `FS-UAE_<version>_macOS_ARM64.dmg` | `FS-UAE.app`, and a link to Applications |
+| macOS x86-64 | `x86_64-apple-darwin` | `FS-UAE_<version>_macOS_x86-64.dmg` | `FS-UAE 3.app`, and a link to Applications |
+| macOS ARM64 | `arm64-apple-darwin` | `FS-UAE_<version>_macOS_ARM64.dmg` | `FS-UAE 3.app`, and a link to Applications |
 
 The flat layout is FS-UAE 5's and FS-UAE Launcher's, and as theirs, the archives have no top folder: at the top are the proxy `FS-UAE-3` (`FS-UAE-3.exe`), the readme `FS-UAE-3.txt` (`dist/FS-UAE-3.txt`), `Licenses/`, `Locale/` (the translations), and `Libs/<triplet>/` with `fs-uae-3` (the built `fs-uae`, renamed), `fs-uae-device-helper`, `fs-uae.dat` and the libraries. FS-UAE 3 is no longer a FS-UAE Launcher plugin: there is no `Plugin.ini` or `Version.txt`.
 
