@@ -1474,26 +1474,38 @@ fs-uae.dat: $(catalogs)
 
 all-local: mo fs-uae.dat
 
+# Installed under the share directory name (SHARE_DIR_NAME, see configure.ac): with
+# --program-suffix=-3, /usr/share/fs-uae-3/fs-uae.dat, fs-uae-3.desktop (starting fs-uae-3), the
+# fs-uae-3 icon, mime/packages/fs-uae-3.xml and fs-uae-3.mo.
 install-data-hook: mo fs-uae.dat
 	chmod -R u+w $(s)/share/
 	mkdir -p $(DESTDIR)$(datadir)/applications
-	cp -R $(s)/share/applications/* $(DESTDIR)$(datadir)/applications
-	mkdir -p $(DESTDIR)$(datadir)/fs-uae
-	touch $(DESTDIR)$(datadir)/fs-uae/share-dir
-	cp fs-uae.dat $(DESTDIR)$(datadir)/fs-uae
-	mkdir -p $(DESTDIR)$(datadir)/icons
-	cp -R $(s)/share/icons/* $(DESTDIR)$(datadir)/icons
-	mkdir -p $(DESTDIR)$(datadir)/locale
-	cp -R $(b)/share/locale/* $(DESTDIR)$(datadir)/locale
-	mkdir -p $(DESTDIR)$(datadir)/mime
-	cp -R $(s)/share/mime/* $(DESTDIR)$(datadir)/mime
+	sed -e 's/^TryExec=fs-uae$$/TryExec=$(SHARE_DIR_NAME)/' \
+	  -e 's/^Exec=fs-uae /Exec=$(SHARE_DIR_NAME) /' \
+	  -e 's/^Icon=fs-uae$$/Icon=$(SHARE_DIR_NAME)/' \
+	  $(s)/share/applications/fs-uae.desktop \
+	  > $(DESTDIR)$(datadir)/applications/$(SHARE_DIR_NAME).desktop
+	mkdir -p $(DESTDIR)$(datadir)/$(SHARE_DIR_NAME)
+	touch $(DESTDIR)$(datadir)/$(SHARE_DIR_NAME)/share-dir
+	cp fs-uae.dat $(DESTDIR)$(datadir)/$(SHARE_DIR_NAME)
+	for f in $$(cd $(s)/share && find icons -name fs-uae.png) ; do \
+	  mkdir -p $(DESTDIR)$(datadir)/$$(dirname $$f) && \
+	  cp $(s)/share/$$f $(DESTDIR)$(datadir)/$$(dirname $$f)/$(SHARE_DIR_NAME).png ; \
+	done
+	for f in $$(cd $(b)/share && find locale -name fs-uae.mo) ; do \
+	  mkdir -p $(DESTDIR)$(datadir)/$$(dirname $$f) && \
+	  cp $(b)/share/$$f $(DESTDIR)$(datadir)/$$(dirname $$f)/$(SHARE_DIR_NAME).mo ; \
+	done
+	mkdir -p $(DESTDIR)$(datadir)/mime/packages
+	cp $(s)/share/mime/packages/fs-uae.xml \
+	  $(DESTDIR)$(datadir)/mime/packages/$(SHARE_DIR_NAME).xml
 
 uninstall-local:
-	rm -f $(DESTDIR)$(datadir)/applications/fs-uae.desktop
-	rm -Rf $(DESTDIR)$(datadir)/fs-uae
-	find $(DESTDIR)$(datadir)/icons/hicolor -name fs-uae.png -delete
-	find $(DESTDIR)$(datadir)/locale -name fs-uae.mo -delete
-	rm -f $(DESTDIR)$(datadir)/mime/packages/fs-uae.xml
+	rm -f $(DESTDIR)$(datadir)/applications/$(SHARE_DIR_NAME).desktop
+	rm -Rf $(DESTDIR)$(datadir)/$(SHARE_DIR_NAME)
+	find $(DESTDIR)$(datadir)/icons/hicolor -name $(SHARE_DIR_NAME).png -delete
+	find $(DESTDIR)$(datadir)/locale -name $(SHARE_DIR_NAME).mo -delete
+	rm -f $(DESTDIR)$(datadir)/mime/packages/$(SHARE_DIR_NAME).xml
 
 clean-local:
 	rm -f fs-uae.dat

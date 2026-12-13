@@ -79,7 +79,7 @@ static void set_window_icon(void)
     int sizes[] = {128, 64, 48, 32, 16, 0};
     for(int *size = sizes; *size; size++) {
         char *rel = g_strdup_printf(
-                    "icons/hicolor/%dx%d/apps/fs-uae.png", *size, *size);
+                    "icons/hicolor/%dx%d/apps/" SHARE_DIR_NAME ".png", *size, *size);
         char *path = fs_get_data_file(rel);
         g_free(rel);
         if (!path) {

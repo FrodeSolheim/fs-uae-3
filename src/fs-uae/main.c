@@ -786,7 +786,7 @@ static void init_i18n(void)
     }
 
 #ifndef ANDROID
-    textdomain("fs-uae");
+    textdomain(SHARE_DIR_NAME);
 
     char executable_dir[FS_PATH_MAX];
     fs_get_application_exe_dir(executable_dir, FS_PATH_MAX);
@@ -795,25 +795,27 @@ static void init_i18n(void)
     fs_log("[I18N] Checking locale dir \"%s\"\n", locale_base);
     if (g_file_test(locale_base, G_FILE_TEST_IS_DIR)) {
         fs_log("[I18N] Using locale dir \"%s\"\n", locale_base);
-        bindtextdomain("fs-uae", locale_base);
+        bindtextdomain(SHARE_DIR_NAME, locale_base);
         free(locale_base);
     } else {
-        char *path = fs_get_data_file("fs-uae/share-dir");
+        const char *marker = SHARE_DIR_NAME "/share-dir";
+        char *path = fs_get_data_file(marker);
         if (path) {
             fs_log("[I18N] Using data dir \"%s\"\n", path);
-            /* Remove trailing "fs-uae/share-dir" from the returned path. */
-            int len = strlen(path);
-            if (len > 16) {
-                path[len - 16] = '\0';
+            /* Remove the trailing "<share dir name>/share-dir" from the returned path. */
+            size_t len = strlen(path);
+            size_t marker_len = strlen(marker);
+            if (len > marker_len) {
+                path[len - marker_len] = '\0';
             }
             char *locale_base = g_build_filename(path, "locale", NULL);
             fs_log("[I18N] Using locale dir \"%s\"\n", locale_base);
-            bindtextdomain("fs-uae", locale_base);
+            bindtextdomain(SHARE_DIR_NAME, locale_base);
             free(locale_base);
             free(path);
         }
     }
-    bind_textdomain_codeset("fs-uae", "UTF-8");
+    bind_textdomain_codeset(SHARE_DIR_NAME, "UTF-8");
 #endif
 }
 
@@ -1127,7 +1129,7 @@ int main(int argc, char *argv[])
      * top of the log file: what is logged before the log file is opened is copied to its top
      * (fs_config_set_log_file). */
     fsuae_buildinfo_log_header();
-    int error = fs_data_init("fs-uae", "fs-uae.dat");
+    int error = fs_data_init(SHARE_DIR_NAME, "fs-uae.dat");
     if (error) {
         printf("WARNING: error (%d) loading fs-uae.dat\n", error);
     }

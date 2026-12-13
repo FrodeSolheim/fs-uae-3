@@ -10,6 +10,7 @@ Supported options:
 
 - --with-libmpeg=builtin For systems lacking libmpeg2.
 - --disable-jit For platforms without UAE JIT support.
+- --program-suffix=-3 Installs FS-UAE 3 as fs-uae-3 (and fs-uae-device-helper-3), so that it can be installed beside FS-UAE 5. The share directory (/usr/share/fs-uae-3), the desktop file, the icon, the MIME file and the translations get the same name; --with-share-dir-name=NAME chooses another one. Without the option, `make install` installs fs-uae as before.
 
 ## Building on Ubuntu or Debian
 

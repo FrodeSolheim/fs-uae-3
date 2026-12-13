@@ -171,6 +171,27 @@ AC_MSG_RESULT([$fsuae_host_triplet])
 AC_DEFINE_UNQUOTED([HOST_TRIPLET], ["$fsuae_host_triplet"], [Host triplet, as the dists name it])
 AC_SUBST([HOST_TRIPLET], [$fsuae_host_triplet])
 
+# The install name: fs-uae, or what --program-prefix, --program-suffix or
+# --program-transform-name make of it (--program-suffix=-3 installs fs-uae-3, so that FS-UAE 3
+# can be installed beside FS-UAE 5). It is the default share directory name, and names the
+# installed desktop file, icon, MIME file and translations. Autoconf writes program_transform_name
+# for make, with $ doubled; sed needs it single.
+fsuae_transform=$(echo "$program_transform_name" | sed 's/\$\$/$/g')
+fsuae_install_name=$(echo fs-uae | sed "$fsuae_transform")
+AC_ARG_WITH([share-dir-name], AS_HELP_STRING([--with-share-dir-name=NAME],
+    [set the share directory name, and the name of the installed desktop file, icon, MIME file
+     and translations (default: the install name, fs-uae unless transformed)]))
+AS_IF([test "x$with_share_dir_name" = "x" || test "x$with_share_dir_name" = xyes],
+    [with_share_dir_name="$fsuae_install_name"])
+AC_MSG_CHECKING([the share directory name])
+AC_MSG_RESULT([$with_share_dir_name])
+AC_SUBST([SHARE_DIR_NAME], ["$with_share_dir_name"])
+AC_DEFINE_UNQUOTED([SHARE_DIR_NAME], ["$with_share_dir_name"],
+    [The share directory name, also the text domain and the icon name])
+# The documentation goes in a folder of the same name, unless --docdir chose one.
+AS_IF([test "x$docdir" = 'x${datarootdir}/doc/${PACKAGE_TARNAME}'],
+    [docdir='${datarootdir}/doc/'"$with_share_dir_name"])
+
 
 # Checks for programs
 
