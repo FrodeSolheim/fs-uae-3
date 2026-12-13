@@ -1,4 +1,4 @@
-Source: fs-uae
+Source: fs-uae-3
 Section: otherosfs
 Priority: extra
 Maintainer: Frode Solheim <fs-uae@fengestad.no>
@@ -7,11 +7,25 @@ Build-Conflicts: libroar-dev
 Standards-Version: 3.9.4
 Homepage: http://fs-uae.net/
 
-Package: fs-uae
+Package: fs-uae-3
 Architecture: any
 Multi-Arch: foreign
 Depends: ${shlibs:Depends}, ${misc:Depends}
-Description: Cross-platform Amiga emulator based on UAE/WinUAE
+Description: Cross-platform Amiga emulator based on UAE/WinUAE (FS-UAE 3)
  FS-UAE is a cross-platform Amiga emulator based on updated emulation code
  from WinUAE. FS-UAE uses SDL for input, OpenAL for audio and OpenGL
  for graphics.
+ .
+ This is FS-UAE 3, installed as fs-uae-3, so that it can be installed
+ beside FS-UAE 5.
+
+Package: fs-uae
+Architecture: all
+Multi-Arch: foreign
+Depends: fs-uae-3 (= ${source:Version}), ${misc:Depends}
+Description: Cross-platform Amiga emulator based on UAE/WinUAE (fs-uae command)
+ FS-UAE is a cross-platform Amiga emulator based on updated emulation code
+ from WinUAE.
+ .
+ This package provides the fs-uae command for the recommended version of
+ FS-UAE, currently FS-UAE 3 (a link to fs-uae-3).

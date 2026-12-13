@@ -1,3 +1,9 @@
 tmp
 files
-fs-uae*
+/fs-uae/
+/fs-uae-3/
+*.debhelper
+*.debhelper.log
+*.substvars
+debhelper-build-stamp
+!/fs-uae-3.install

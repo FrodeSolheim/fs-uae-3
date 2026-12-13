@@ -122,12 +122,12 @@ dist-hook:
 	@# and RPM sort a development version before its release.
 	@# (Removed first: the copies are read-only when make dist runs in an unpacked tarball, as in
 	@# make distcheck.)
-	rm -f $(distdir)/debian/changelog $(distdir)/fs-uae.spec
+	rm -f $(distdir)/debian/changelog $(distdir)/fs-uae-3.spec
 	package_version=`echo '$(FSUAE_VERSION)' | sed 's/-/~/g'` && \
 	sed -e "1s/([^)]*)/($$package_version-0)/" $(srcdir)/debian/changelog \
 	  > $(distdir)/debian/changelog && \
 	sed -e "s/^%define fsbuild_version .*/%define fsbuild_version $$package_version/" \
-	  $(srcdir)/fs-uae.spec > $(distdir)/fs-uae.spec
+	  $(srcdir)/fs-uae-3.spec > $(distdir)/fs-uae-3.spec
 
 bin_PROGRAMS = \
 	fs-uae \
@@ -1253,6 +1253,8 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	debian/compat \
 	debian/control \
 	debian/copyright \
+	debian/fs-uae-3.install \
+	debian/fs-uae.links \
 	debian/rules \
 	debian/source \
 	debian/source/format \
@@ -1275,7 +1277,7 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	flac/include/FLAC/stream_encoder.h \
 	gamemode/LICENSE.txt \
 	gamemode/README.md \
-	fs-uae.spec \
+	fs-uae-3.spec \
 	icon/fs-uae.ico \
 	glad/include/glad/glad.h \
 	glad/include/KHR/khrplatform.h \

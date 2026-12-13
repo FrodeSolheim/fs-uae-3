@@ -15,3 +15,9 @@
 # The upstream changelog is CHANGELOG.md; ChangeLog only points to it (for Automake).
 override_dh_installchangelogs:
 	dh_installchangelogs CHANGELOG.md
+
+# FS-UAE 3 is installed as fs-uae-3 (with its share folder, desktop file, icon, MIME file and
+# translations named so too), beside FS-UAE 5; the fs-uae package links fs-uae to it
+# (debian/fs-uae.links).
+override_dh_auto_configure:
+	dh_auto_configure -- --program-suffix=-3

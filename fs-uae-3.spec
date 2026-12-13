@@ -15,14 +15,14 @@
 
 %define fsbuild_version 3.3.0
 
-%define name fs-uae
+%define name fs-uae-3
 %define version %{fsbuild_version}
 %define unmangled_version %{fsbuild_version}
 %define release 1%{?dist}
 
 %undefine _hardened_build
 
-Summary: Amiga emulator with on-screen GUI and online play support
+Summary: Amiga emulator with on-screen GUI and online play support (FS-UAE 3)
 Name: %{name}
 Version: %{version}
 Release: %{release}
@@ -76,18 +76,30 @@ accelerated graphics (OpenGL) to work. A game pad or joystick is
 recommended, but not required (FS-UAE can emulate a joystick
 using the cursor keys and right ctrl/alt keys).
 
+%package -n fs-uae
+Summary: Amiga emulator (the fs-uae command, a link to fs-uae-3)
+BuildArch: noarch
+Requires: %{name} = %{version}-%{release}
+
+%description -n fs-uae
+This package provides the fs-uae command for the recommended version of
+FS-UAE, currently FS-UAE 3 (a link to fs-uae-3).
+
 %prep
 %setup -n %{name}-%{unmangled_version}
 
 %build
-%configure --with-libmpeg2=builtin
+# Installed as fs-uae-3 (with its share folder, desktop file, icon, MIME file and translations
+# named so too), beside FS-UAE 5; the fs-uae package links fs-uae to it.
+%configure --with-libmpeg2=builtin --program-suffix=-3
 make %{?_smp_mflags}
 
 %install
-%make_install docdir='%{_defaultdocdir}/fs-uae/'
+%make_install docdir='%{_defaultdocdir}/fs-uae-3/'
+ln -s fs-uae-3 %{buildroot}%{_bindir}/fs-uae
 %find_lang %{name}
 %if 0%{?suse_version}
-%fdupes %{buildroot}%{_datadir}/fs-uae/
+%fdupes %{buildroot}%{_datadir}/fs-uae-3/
 %endif
 
 %if 0%{?suse_version}
@@ -100,12 +112,15 @@ make %{?_smp_mflags}
 
 %files -f %{name}.lang
 %defattr(0644,root,root,0755)
-%attr(0755,root,root) %{_bindir}/fs-uae
-%attr(0755,root,root) %{_bindir}/fs-uae-device-helper
-%{_datadir}/fs-uae/
-%{_defaultdocdir}/fs-uae/
-%{_datadir}/applications/fs-uae.desktop
+%attr(0755,root,root) %{_bindir}/fs-uae-3
+%attr(0755,root,root) %{_bindir}/fs-uae-device-helper-3
+%{_datadir}/fs-uae-3/
+%{_defaultdocdir}/fs-uae-3/
+%{_datadir}/applications/fs-uae-3.desktop
 %{_datadir}/icons/*/*/*/*
-%{_datadir}/mime/packages/fs-uae.xml
+%{_datadir}/mime/packages/fs-uae-3.xml
+
+%files -n fs-uae
+%{_bindir}/fs-uae
 
 %changelog

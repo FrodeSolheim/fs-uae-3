@@ -67,7 +67,7 @@ The version in `AC_INIT` in `configure.ac` is the version being worked towards: 
 | `3.3.0-dev.20261126T1656+g0123456789` | A development version on the way to 3.3.0, made from the commit alone: its committer date and time in UTC (to the minute) and its hash (10 or more hex digits). Every build of a commit that is not a release gets it, whoever makes it and wherever, also from a shallow clone. |
 | `3.3.0-<anything>` or `3.3.0+<anything>` | A version set by whoever made the build (`./configure FSUAE_VERSION=...`). |
 
-The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.3.0-dev.20261126T1656` < `3.3.0-dev.20261127T0905` < `3.3.0`. Debian and RPM packages use `~` for `-` (`make dist` writes it into the tarball's `debian/changelog` and `fs-uae.spec`). `python3 od-fs/build/dist/version.py` prints the version of the checkout (`--commit` the commit).
+The versions follow [Semantic Versioning](https://semver.org/): `3.2.35` < `3.3.0-dev.20261126T1656` < `3.3.0-dev.20261127T0905` < `3.3.0`. Debian and RPM packages use `~` for `-` (`make dist` writes it into the tarball's `debian/changelog` and `fs-uae-3.spec`). `python3 od-fs/build/dist/version.py` prints the version of the checkout (`--commit` the commit).
 
 - **The dist scripts** get the version from `version.py` and pass it to configure (`FSUAE_VERSION`).
 - **Configure** (every other build) takes it from `.tarball-version` in a source tarball, which `make dist` writes; in a git checkout, it runs `version.py` (with Python 3.9 or newer), and uses the `AC_INIT` version, with a warning, when that fails (no Python or git, a wrong tag). The version is that of the last time configure ran: run configure again after a commit to update it. `make dist` refuses to make a tarball whose version is no longer the checkout's, and names it for the version (`fs-uae-<version>.tar.xz`).
@@ -109,6 +109,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 | `release_files.py` | Gathers the files of a GitHub release from a workflow run's artifacts and writes `SHA256SUMS`; with `--dev`, those of the `dev` pre-release. |
 | `draft-release` | Makes the draft GitHub Release for a tag with `gh`, or replaces the files of an existing draft. |
 | `dev_release.py` | Replaces the files of the rolling `dev` pre-release with `gh`. |
+| `obs/` | The OBS packages (below): `deb-src.sh` makes the Debian source package, `obs.sh` copies it and the RPM spec into the OBS package's checkout. |
 | `macos/` | The `.dmg` settings (`settings.py`, for dmgbuild) and `signing-keychain`, which puts the signing certificate from the workflow's secrets into a temporary keychain. The app's `Info.plist.in`, icons and entitlements are in `dist/macos`. |
 
 ## Environment variables
@@ -152,9 +153,29 @@ The macOS dists are signed with the Developer ID certificate and notarized for `
 4. Check the draft: download the files, run `sha256sum -c SHA256SUMS`, start them and check the build header (`FS-UAE version 3.3.0`, `Origin: Official build ...`).
 5. The Windows installer is made by FS-UAE Suite, from this release and FS-UAE Launcher's.
 6. Edit the title and notes, and publish the release.
-7. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `## <next> (unreleased)` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae.spec`. The changes are added to that section during the cycle, under the headings of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) that the version needs: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`, in that order.
+7. Update the OBS packages from the tag (see below).
+8. Bump the version for the next cycle, in one commit: `AC_INIT` in `configure.ac`, a new `## <next> (unreleased)` section at the top of `CHANGELOG.md`, the first line of `debian/changelog` and `fsbuild_version` in `fs-uae-3.spec`. The changes are added to that section during the cycle, under the headings of [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) that the version needs: `### Added`, `### Changed`, `### Deprecated`, `### Removed`, `### Fixed` and `### Security`, in that order.
 
 To fix a failed tag build before the release is published, delete the draft (if any) and the tag, fix the problem on `main`, and tag again. After the release is published, its tag is never moved.
+
+## OBS packages
+
+The Linux packages on the Open Build Service (project `home:FrodeSolheim`) are made from the OBS package `fs-uae-3`: from `debian/` for Debian and Ubuntu, and from `fs-uae-3.spec` for openSUSE and Fedora. It builds two packages:
+
+- `fs-uae-3`: FS-UAE 3, configured with `--program-suffix=-3`, so that it is installed beside FS-UAE 5 (`fs-uae-5`): `/usr/bin/fs-uae-3`, `fs-uae-device-helper-3`, `/usr/share/fs-uae-3/`, `fs-uae-3.desktop`, the `fs-uae-3` icon and MIME file, and the translations as `fs-uae-3.mo`.
+- `fs-uae` (architecture-independent): only the link `/usr/bin/fs-uae` to `fs-uae-3`, the `fs-uae` command for the recommended version of FS-UAE. It depends on the same version of `fs-uae-3`; when FS-UAE 5 is the recommended version, it will link to `fs-uae-5` instead. FS-UAE Launcher depends on `fs-uae-3`, not on `fs-uae`.
+
+To update them, from a checkout of the release tag (or of `main`, for a development version):
+
+```sh
+od-fs/build/dist/obs/obs.sh
+cd ~/obs/home:FrodeSolheim/fs-uae-3
+osc addremove . && osc commit -m "FS-UAE 3.3.0"
+```
+
+`obs.sh` runs `deb-src.sh`, which makes the source tarball (`make dist`) and the Debian source package in `<FSUAE_DIST_BUILD>/deb` (`.build/deb` by default; it needs `dpkg-dev` and `debhelper`), and then copies the `.dsc`, `.orig.tar.xz`, `.debian.tar.xz` and `fs-uae-3.spec` into the checkout of the OBS package at `~/obs/home:FrodeSolheim/fs-uae-3`.
+
+Until 3.3.0 the OBS package was `fs-uae`, which built the `fs-uae` package with FS-UAE 3 as `/usr/bin/fs-uae`. To change over, once: create the package `fs-uae-3` in the project (`osc meta pkg -e home:FrodeSolheim fs-uae-3`), check it out (`cd ~/obs && osc checkout home:FrodeSolheim/fs-uae-3`), commit 3.3.0 to it as above, and when it has built for every repository, delete the old OBS package (`osc rdelete home:FrodeSolheim fs-uae`). Users who had `fs-uae` installed get `fs-uae-3` when they upgrade, since the new `fs-uae` package depends on it (`apt upgrade`, `zypper dup` and `dnf upgrade` install it; `apt-get upgrade` holds `fs-uae` back until `apt-get dist-upgrade`).
 
 ## Differences from FS-UAE 5
 

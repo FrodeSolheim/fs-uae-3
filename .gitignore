@@ -56,6 +56,7 @@ core
 /Frameworks/
 /fs-uae
 fs-uae-[0-9]*
+!/fs-uae-3.spec
 fs-uae_[0-9]*
 fs-uae.dat
 fs-uae-dbg-[0-9]*
