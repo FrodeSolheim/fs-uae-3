@@ -31,7 +31,7 @@ On the first run, `dist` sets up quasi-msys2 in `.build/quasi-msys2`, downloads 
 
 ## How the dist is built
 
-`dist` sets up quasi-msys2, and runs the dist entry script (`od-fs/build/dist/dist x86_64-w64-mingw32`) in the cross-compiling environment. That runs FS-UAE 3's code generators natively first (they cannot run when cross-compiling; see `od-fs/build/dist/build.sh`), with the build machine's development packages of FS-UAE's libraries (which `apt-packages.txt` has for this), configures and builds in `<base>/build/x86_64-w64-mingw32`, makes the dist in `<base>/dist/x86_64-w64-mingw32`, puts the zip in `<base>/release/<version>/` and runs the dist check on it. `<base>` is `FSUAE_DIST_BUILD` (default: `.build`). `dist --setup-only` only sets up quasi-msys2, for example to cache it before building (as the dist workflow does).
+`dist` sets up quasi-msys2, and runs the dist entry script (`od-fs/build/dist/dist x86_64-w64-mingw32`) in the cross-compiling environment. That configures and builds in `<base>/build/x86_64-w64-mingw32`, makes the dist in `<base>/dist/x86_64-w64-mingw32`, puts the zip in `<base>/release/<version>/` and runs the dist check on it. `<base>` is `FSUAE_DIST_BUILD` (default: `.build`). `dist --setup-only` only sets up quasi-msys2, for example to cache it before building (as the dist workflow does).
 
 ## MSYS2 packages
 

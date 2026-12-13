@@ -20,6 +20,7 @@ The changes in each version of FS-UAE 3, newest first. From 3.3.0 on, the format
 ### Changed
 
 - New build system for the downloads, shared with FS-UAE 5 (od-fs/build): the dists are made by GitHub Actions for every push and tag, with draft releases for tags and the rolling dev pre-release (now in the repository FrodeSolheim/fs-uae-3); the Windows version is cross-compiled with Clang.
+- The generated sources (gen/: the CPU emulation and JIT compiler, the blitter and the line-to-screen functions) are committed, so the build runs no programs it builds and cross-compiles without extra steps. `configure --enable-codegen` regenerates them.
 - The Linux downloads are built on Ubuntu 24.04, and need glibc 2.39 or newer (Ubuntu 24.04, Debian 13, Fedora 40 or newer).
 - Updated SDL2 to 2.32.10 and OpenAL Soft to 1.25.2 in the downloads.
 - Updated GLib to 2.90.2, libffi to 3.8.2, libiconv to 1.19.1, libpng to 1.6.59 and zlib to 1.4 in the macOS downloads.

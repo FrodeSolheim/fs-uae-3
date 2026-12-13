@@ -20,8 +20,7 @@
 # also on an arm64 Mac; see below; signed and notarized when the credentials are there).
 # Another triplet than the host's needs a cross compiler: $CC, or <triplet>-gcc in PATH. For Linux,
 # it sets up the env prefix with SDL2 and OpenAL Soft first (see below), in the env system's cross
-# mode for another triplet than the host's. A cross-compiled dist also needs the build machine's
-# own libraries, for the code generators (see build.sh).
+# mode for another triplet than the host's.
 
 set -e
 
@@ -72,7 +71,7 @@ echo "Build environment: $FSUAE_DIST_ENVIRONMENT"
 # od-fs/build/env/macos.txt), which is set up (or reused) under "arch" for the dist's architecture:
 # on an arm64 Mac, the x86_64 prefix is built under Rosetta (arch -x86_64), which is easier than
 # cross-compiling every package, while FS-UAE itself is cross-compiled with -arch x86_64, which is
-# many times faster than building it under Rosetta (and its code generators run under Rosetta).
+# many times faster than building it under Rosetta.
 # There is no <triplet>-strip, so strip is used.
 # The dist is signed and notarized when the credentials are there; otherwise it is made unsigned,
 # with a warning (see macos_signing_check in common.sh), here before the long build and again
@@ -109,12 +108,9 @@ fi
 # Linux dists get SDL2 and OpenAL Soft from the env prefix (the [build] packages in
 # od-fs/build/env/linux.txt), and everything else from the system. Set up the prefix for the triplet
 # (.build/env/<triplet>, see od-fs/build/env/scripts/paths.sh); packages already there are reused.
-# For another triplet than the host's, setup --host builds them with the cross compiler, and the
-# host's own prefix is set up too, for the native build of the code generators (CODEGEN_RUN, see
-# build.sh). The build runs with the prefix (its "run" script), and assemble.sh bundles from it
-# (BUILD_ENV_PREFIX).
+# For another triplet than the host's, setup --host builds them with the cross compiler. The build
+# runs with the prefix (its "run" script), and assemble.sh bundles from it (BUILD_ENV_PREFIX).
 BUILD_RUN=""
-CODEGEN_RUN=""
 case "$HOST_TRIPLET" in
     *-linux-* | *-apple-darwin)
         # The prefix for this triplet, not one inherited from a "run" shell for another prefix.
@@ -131,18 +127,10 @@ case "$HOST_TRIPLET" in
         else
             CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}" \
                 "$BUILD_ENV_DIR/setup" --host "$HOST_TRIPLET"
-            if [ "$HOST_TRIPLET" != "$(host_triplet)" ]; then
-                CODEGEN_PREFIX="$BUILD_ENV_BASE/$(host_triplet)"
-                echo "Setting up the env prefix $CODEGEN_PREFIX (for the code generators)"
-                CMAKE_BUILD_PARALLEL_LEVEL="${CMAKE_BUILD_PARALLEL_LEVEL:-$(nproc)}" \
-                    BUILD_ENV_PREFIX="$CODEGEN_PREFIX" "$BUILD_ENV_DIR/setup"
-                CODEGEN_RUN="$CODEGEN_PREFIX/run"
-            fi
         fi
         BUILD_RUN="$BUILD_ENV_PREFIX/run"
         ;;
 esac
-export CODEGEN_RUN
 
 # There are no native MSYS2 dists of FS-UAE 3: the Windows dist is cross-compiled
 # (od-fs/build/windows/crossbuild/dist).

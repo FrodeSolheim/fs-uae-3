@@ -31,21 +31,9 @@ binutils-mingw-w64-x86-64 # x86_64-w64-mingw32-ar/strip/objdump and friends
 # bootstrap, and building libmpeg2 and PortMidi
 autoconf
 automake
-build-essential # the native build for the code generators
 cmake
 libtool
 ninja-build
-
-# The native build for the code generators (see od-fs/build/dist/build.sh): FS-UAE's libraries
-# for the build machine, for configure
-libgl-dev
-libglib2.0-dev
-libmpeg2-4-dev
-libopenal-dev
-libpng-dev
-libsdl2-dev
-libx11-dev
-zlib1g-dev
 
 # FS-UAE configure and build, and the dist
 ca-certificates

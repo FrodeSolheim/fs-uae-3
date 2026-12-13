@@ -813,8 +813,8 @@ OPT_FEATURE([CD32], [cd32], [cd32],
             [CD32 emulation])
 OPT_FEATURE([CDTV], [cdtv], [cdtv],
             [CDTV emulation])
-OPT_FEATURE([CODEGEN], [codegen], [codegen],
-            [Code generation (disable for cross-compilation)])
+DIS_FEATURE([CODEGEN], [codegen], [codegen],
+            [regenerate the generated sources in gen/ in the source tree])
 OPT_FEATURE([CPUEMU_0], [cpuemu_0], [cpuemu-0],
             [generic 680x0 emulation])
 OPT_FEATURE([CPUEMU_11], [cpuemu_11], [cpuemu-11],

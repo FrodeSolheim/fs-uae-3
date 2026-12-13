@@ -63,7 +63,7 @@ fs-uae-device-helper
 fs-uae.rc
 fs-uae-with-dat
 /games/
-/gen
+/gen-new/
 genblitter
 gencomp
 gencpu

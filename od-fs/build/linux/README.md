@@ -11,7 +11,7 @@ make -C od-fs dist-linux-x86_64    # x86_64, cross-compiled on an aarch64 host
 od-fs/build/linux/docker-run bash  # a shell in the container
 ```
 
-The make targets run the dist entry script (`od-fs/build/dist/dist <triplet>`) with `docker-run`. The first run builds the image, and the env prefix with SDL2 and OpenAL Soft (`.build/env/<triplet>`); later runs reuse both. A cross-compiled dist also sets up the host's own prefix, for the native build of the code generators (see `od-fs/build/dist/build.sh`).
+The make targets run the dist entry script (`od-fs/build/dist/dist <triplet>`) with `docker-run`. The first run builds the image, and the env prefix with SDL2 and OpenAL Soft (`.build/env/<triplet>`); later runs reuse both.
 
 ## Files
 

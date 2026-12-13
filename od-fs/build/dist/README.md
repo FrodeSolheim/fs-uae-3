@@ -29,7 +29,6 @@ The output goes under a base directory, `FSUAE_DIST_BUILD` (default `.build` in 
 | Directory | Holds |
 | --- | --- |
 | `<base>/build/<triplet>` | The build directory (configured from scratch every time) |
-| `<base>/build/codegen-<triplet>` | A native build for the code generators, when cross-compiling (see `build.sh`) |
 | `<base>/dist/<triplet>` | The dist |
 | `<base>/release/<version>` | The archive: `FS-UAE_<version>_<OS>_<arch>.tar.xz`, `.zip` or `.dmg` |
 | `<base>/env/<triplet>` | The env prefixes (`FSUAE_ENV_DIR`, see `od-fs/build/env`) |
@@ -100,7 +99,7 @@ Only the dist workflow's runs in `FrodeSolheim/fs-uae-3` (pushes to `main`, tags
 | `dist` | The entry script (above). |
 | `common.sh` | Settings shared by the scripts (sourced): the output directories, the archive names' OS and architecture, the build environment for the build header, and macOS signing. |
 | `version.py` | Prints the version a dist is made for, from `AC_INIT` in `configure.ac` and git; with `--commit`, the commit. |
-| `build.sh` | Configures (with the version and identity) and builds FS-UAE in the build directory; when cross-compiling, runs the code generators natively first. |
+| `build.sh` | Configures (with the version and identity) and builds FS-UAE in the build directory. |
 | `assemble.sh` | Assembles the dist from the build and writes the archive; on macOS, signs and notarizes it when it can. |
 | `linux_libs.py` | Finds and copies the libraries a Linux dist bundles, by walking the executables' dependencies; it fails on a library that is neither found nor on its list of libraries that come from the user's system. |
 | `check.py` | The dist check: `check.py <archive or dist directory> <triplet>` checks a dist without running it (the archive name and version, the layout, the readme and the proxy, the build header; the libraries and rpaths on Linux; on macOS the minimum versions, `Info.plist`, the signatures and entitlements, and what is on the `.dmg`, which it opens on a Mac). |
@@ -170,7 +169,7 @@ What is different, and why:
 
 - **No Python.** FS-UAE 3 embeds no Python, so nothing bundles or byte-compiles one, the dist check has no Python checks, and the Windows cross-build builds no build Python. Python (3.9 or newer, the macOS system Python is enough) is only needed for the scripts and for configure's version from git.
 - **The libraries.** FS-UAE 3 uses SDL2, GLib, OpenAL and libpng, so the env packages (`od-fs/build/env/linux.txt`, `macos.txt`), the env recipes (`sdl2`, `openal-soft`), the Ubuntu packages and the MSYS2 snapshot (`od-fs/build/windows/msys2`) are its own.
-- **The code generators.** FS-UAE 3's build builds and runs its own code generators (the CPU emulation and the blitter), which cannot run when cross-compiling (the Windows dist, and a Linux dist for the other architecture), so `build.sh` runs them in a native build first and configures the cross build with `--disable-codegen`. FS-UAE 5 has no generators (it compiles WinUAE's generated sources).
+- **The generated sources.** FS-UAE 3's generated sources (the CPU emulation and JIT compiler, the blitter and the line-to-screen functions) are committed in `gen/`, so its build runs no programs it builds and is cross-compiled like any other; `configure --enable-codegen` regenerates them with FS-UAE 3's own generators (see `Makefile.am`). FS-UAE 5 compiles WinUAE's generated sources.
 - **The layout and names.** The Linux and Windows dists have a proxy at the top (FS-UAE 5's Linux dist has none) and the executable `fs-uae-3` (`assemble.sh`), and the archives have FS-UAE 3's (and FS-UAE Launcher 3's) names, `FS-UAE_<version>_<OS>_<arch>`, not `FS-UAE-<version>-<triplet>`; the source tarball is `.tar.xz`. `assemble.sh`, `check.py`, `smoke.py` and `release_files.py` are FS-UAE 3's for this; the `.dmg` has only the app (`macos/settings.py`, `dmg.py`).
 - **The repository.** FS-UAE 3 is `FrodeSolheim/fs-uae-3`; the workflows check for it where FS-UAE 5's check for `FrodeSolheim/fs-uae`.
 - **Development builds** of FS-UAE 3 use the autotools build at the top of the tree (`./bootstrap`, `./configure`, `make`); there is no `od-fs/configure`, no development cross-build for Windows and no native MSYS2 dist.

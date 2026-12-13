@@ -135,17 +135,21 @@ bin_PROGRAMS = \
 
 dist_doc_DATA = README COPYING
 
+# The generated sources in gen/ (the CPU emulation and JIT compiler, the blitter and the
+# line-to-screen functions) are committed, so that a build runs no programs it builds and can be
+# cross-compiled. configure --enable-codegen builds their generators and regenerates them in the
+# source tree (see the rules at the end); commit the result with a change to a generator or its
+# input (src/table68k).
+if CODEGEN
 noinst_PROGRAMS = \
 	gen/build68k \
 	gen/genblitter \
 	gen/gencomp \
 	gen/gencpu \
 	gen/genlinetoscr
+endif
 
 noinst_LIBRARIES =
-
-BUILT_SOURCES = \
-	gen/linetoscr.cpp
 
 nodist_fs_uae_SOURCES =
 
@@ -205,7 +209,7 @@ fs_uae_device_helper_LDADD =
 
 noinst_LIBRARIES += libuae.a
 AM_CPPFLAGS += -I$(s)/flac/include
-AM_CPPFLAGS += -I$(b)/gen
+AM_CPPFLAGS += -I$(s)/gen
 AM_CPPFLAGS += -I$(s)/src
 AM_CPPFLAGS += -I$(s)/src/jit
 AM_CPPFLAGS += -I$(s)/src/include
@@ -657,7 +661,7 @@ libuae_a_SOURCES = \
 	src/x86.cpp \
 	src/zfile.cpp \
 	src/zfile_archive.cpp
-nodist_libuae_a_SOURCES = \
+libuae_a_SOURCES += \
 	gen/blit.h \
 	gen/blitfunc.cpp \
 	gen/blitfunc.h \
@@ -668,11 +672,10 @@ nodist_libuae_a_SOURCES = \
 	gen/cpudefs.cpp \
 	gen/cpustbl.cpp \
 	gen/cputbl.h
-BUILT_SOURCES += $(nodist_libuae_a_SOURCES)
 
 noinst_LIBRARIES += libcpuemu.a
 fs_uae_LDADD += libcpuemu.a
-nodist_libcpuemu_a_SOURCES = \
+libcpuemu_a_SOURCES = \
         gen/cpuemu_0.cpp \
         gen/cpuemu_11.cpp \
         gen/cpuemu_13.cpp \
@@ -686,7 +689,6 @@ nodist_libcpuemu_a_SOURCES = \
         gen/cpuemu_33.cpp \
         gen/cpuemu_40.cpp \
         gen/cpuemu_50.cpp
-BUILT_SOURCES += $(nodist_libcpuemu_a_SOURCES)
 
 noinst_LIBRARIES += libfsemu.a
 AM_CPPFLAGS += -I$(s)/libfsemu/include
@@ -1243,6 +1245,7 @@ EXTRA_TESTS = \
 	tests/cppcheck-uae
 
 EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
+	gen/linetoscr.cpp \
 	tests/directories/test_lookup.py \
 	tests/directories/test_screenshots_dir.py \
 	CHANGELOG.md \
@@ -1317,65 +1320,60 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	share/icons \
 	share/mime
 
-CLEANFILES = $(BUILT_SOURCES)
-
+# Regenerating the generated sources (configure --enable-codegen): before every build, the
+# generators are built in the build directory and run in gen-new there, and a source in gen/ in the
+# source tree is replaced when it differs. build68k comes first, as gencpu and gencomp are built
+# with its output (gen/cpudefs.cpp). make clean does not remove the generated sources.
 if CODEGEN
 
-gen/blit.h: gen/genblitter$(EXEEXT)
-	$(b)/gen/genblitter$(EXEEXT) i > $(b)/gen/blit.h
+GENERATED_SOURCES = \
+	gen/blit.h \
+	gen/blitfunc.cpp \
+	gen/blitfunc.h \
+	gen/blittable.cpp \
+	gen/compemu.cpp \
+	gen/compstbl.cpp \
+	gen/comptbl.h \
+	gen/cpudefs.cpp \
+	gen/cpuemu_0.cpp \
+	gen/cpuemu_11.cpp \
+	gen/cpuemu_13.cpp \
+	gen/cpuemu_20.cpp \
+	gen/cpuemu_21.cpp \
+	gen/cpuemu_22.cpp \
+	gen/cpuemu_23.cpp \
+	gen/cpuemu_24.cpp \
+	gen/cpuemu_31.cpp \
+	gen/cpuemu_32.cpp \
+	gen/cpuemu_33.cpp \
+	gen/cpuemu_40.cpp \
+	gen/cpuemu_50.cpp \
+	gen/cpustbl.cpp \
+	gen/cputbl.h \
+	gen/linetoscr.cpp
+BUILT_SOURCES = generated-sources
 
-gen/blitfunc.cpp: gen/genblitter$(EXEEXT) gen/blitfunc.h
-	$(b)/gen/genblitter$(EXEEXT) f > $(b)/gen/blitfunc.cpp
-
-gen/blitfunc.h: gen/genblitter$(EXEEXT)
-	$(b)/gen/genblitter$(EXEEXT) h > $(b)/gen/blitfunc.h
-
-gen/blittable.cpp: gen/genblitter$(EXEEXT) gen/blitfunc.h
-	$(b)/gen/genblitter$(EXEEXT) t > $(b)/gen/blittable.cpp
-
-gen/compemu.cpp: gen/gencomp$(EXEEXT)
-	$(b)/gen/gencomp$(EXEEXT)
-
-gen/compstbl.cpp: gen/compemu.cpp
-
-gen/comptbl.h: gen/compemu.cpp
-
-gen/cpudefs.cpp: gen/build68k$(EXEEXT) src/table68k
-	$(b)/gen/build68k$(EXEEXT) < $(s)/src/table68k > $(b)/gen/cpudefs.cpp
-
-gen/cpuemu_0.cpp: gen/gencpu$(EXEEXT)
-	cd $(b)/gen && ./gencpu$(EXEEXT) --optimized-flags
-
-gen/cpuemu_11.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_13.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_20.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_21.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_22.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_23.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_24.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_31.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_32.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_33.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_40.cpp: gen/cpuemu_0.cpp
-
-gen/cpuemu_50.cpp: gen/cpuemu_0.cpp
-
-gen/cpustbl.cpp: gen/cpuemu_0.cpp
-
-gen/cputbl.h: gen/cpuemu_0.cpp
-
-gen/linetoscr.cpp: gen/genlinetoscr$(EXEEXT)
-	$(b)/gen/genlinetoscr$(EXEEXT) > $(b)/gen/linetoscr.cpp
+.PHONY: generated-sources
+generated-sources:
+	rm -Rf $(b)/gen-new
+	$(MKDIR_P) $(b)/gen-new/gen
+	$(MAKE) $(AM_MAKEFLAGS) gen/build68k$(EXEEXT)
+	$(b)/gen/build68k$(EXEEXT) < $(s)/src/table68k > $(b)/gen-new/gen/cpudefs.cpp
+	cmp -s $(b)/gen-new/gen/cpudefs.cpp $(s)/gen/cpudefs.cpp || \
+	    cp $(b)/gen-new/gen/cpudefs.cpp $(s)/gen/cpudefs.cpp
+	$(MAKE) $(AM_MAKEFLAGS) gen/genblitter$(EXEEXT) gen/gencomp$(EXEEXT) \
+	    gen/gencpu$(EXEEXT) gen/genlinetoscr$(EXEEXT)
+	$(b)/gen/genblitter$(EXEEXT) i > $(b)/gen-new/gen/blit.h
+	$(b)/gen/genblitter$(EXEEXT) f > $(b)/gen-new/gen/blitfunc.cpp
+	$(b)/gen/genblitter$(EXEEXT) h > $(b)/gen-new/gen/blitfunc.h
+	$(b)/gen/genblitter$(EXEEXT) t > $(b)/gen-new/gen/blittable.cpp
+	cd $(b)/gen-new && $(abs_builddir)/gen/gencomp$(EXEEXT)
+	cd $(b)/gen-new/gen && $(abs_builddir)/gen/gencpu$(EXEEXT) --optimized-flags
+	$(b)/gen/genlinetoscr$(EXEEXT) > $(b)/gen-new/gen/linetoscr.cpp
+	for f in $(GENERATED_SOURCES); do \
+	    cmp -s $(b)/gen-new/$$f $(s)/$$f || cp $(b)/gen-new/$$f $(s)/$$f || exit 1; \
+	done
+	rm -Rf $(b)/gen-new
 
 endif
 
