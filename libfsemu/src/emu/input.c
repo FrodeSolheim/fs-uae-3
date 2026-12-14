@@ -21,6 +21,7 @@
 #include "menu.h"
 #include "netplay.h"
 #include "libfsemu.h"
+#include "sdlmapping.h"
 #include "video.h"
 
 static char *g_controllers_dir = NULL;
@@ -35,8 +36,15 @@ void fs_emu_set_controllers_dir(const char *path)
     }
 }
 
+const char *fs_emu_controllers_dir(void)
+{
+    return g_controllers_dir;
+}
+
 static GHashTable *configure_input_device(const char *name,
         const char *platform);
+/* Configs made in memory (from SDL's mappings), by name. */
+static GHashTable *g_input_config_texts = NULL;
 
 #define MAX_ACTIONS 1024
 #define MAX_ACTIONS_WITH_LIBFSEMU_INTERNAL 1200
@@ -576,6 +584,30 @@ static input_config_item *get_config_for_guid(
     return config;
 }
 
+/* The config translated from SDL's mapping for the device (from SDL itself,
+ * its drivers or SDL_GameControllerDB), for a joystick that no controller
+ * file maps. */
+static input_config_item *get_config_for_sdl_mapping(
+        const fs_ml_input_device *device, const char *platform)
+{
+    if (device->sdl_mapping == NULL || device->guid == NULL) {
+        return NULL;
+    }
+    char *text = fs_emu_sdl_mapping_to_config(device->sdl_mapping);
+    if (text == NULL) {
+        fs_log("[INPUT] Nothing to use in SDL's mapping: %s\n",
+               device->sdl_mapping);
+        return NULL;
+    }
+    char *config_name = g_strconcat("sdl_mapping_", device->guid, NULL);
+    fs_log("[INPUT] Config name \"%s\" (SDL's mapping: %s)\n", config_name,
+           device->sdl_mapping);
+    g_hash_table_replace(g_input_config_texts, g_strdup(config_name), text);
+    input_config_item *config = get_config_for_device(config_name, platform);
+    g_free(config_name);
+    return config;
+}
+
 
 static char *joystick_config_name(const char* name, int with_number)
 {
@@ -627,6 +659,9 @@ static void map_custom_gamepad_actions(
         config_name = joystick_config_name(device->name, 0);
         fs_log("config name \"%s\"\n", config_name);
         config = get_config_for_device(config_name, "universal");
+        if (config == NULL) {
+            config = get_config_for_sdl_mapping(device, "universal");
+        }
         if (config == NULL) {
             fs_log("[INPUT] Did not find generic gamepad config for device"
                    "\"%s\"\n", config_name);
@@ -1027,7 +1062,11 @@ static int read_input_config(
     const char *path = g_hash_table_lookup(g_input_config_paths, config_name);
     char *data = NULL;
     int data_size = 0;
+    const char *text = NULL;
     if (path == NULL) {
+        text = g_hash_table_lookup(g_input_config_texts, config_name);
+    }
+    if (path == NULL && text == NULL) {
         int error;
         gchar *data_name = g_strdup_printf("input/%s.conf", config_name);
         error = fs_get_program_data(data_name, &data, &data_size);
@@ -1044,6 +1083,10 @@ static int read_input_config(
         fs_log("read config for %s for %s (from %s)\n",
                config_name, platform, path);
         ini_file = fs_ini_file_open(path);
+    } else if (text) {
+        fs_log("read config for %s for %s (from SDL's mapping)\n",
+               config_name, platform);
+        ini_file = fs_ini_file_open_data(text, strlen(text));
     } else if (data) {
         fs_log("read config for %s for %s (from data)\n",
                config_name, platform);
@@ -1169,6 +1212,9 @@ static input_config_item *get_config(
             fs_log("did not find config for device \"%s\"\n", config_name);
         }
         free(config_name);
+    }
+    if (config == NULL) {
+        config = get_config_for_sdl_mapping(device, type);
     }
     if (config == NULL) {
         config_name = g_strdup("unknown");
@@ -1568,6 +1614,8 @@ static void init_input_configs()
     fs_log("init_input_configs\n");
     g_input_config_paths = g_hash_table_new_full(g_str_hash, g_str_equal,
                                                  g_free, g_free);
+    g_input_config_texts = g_hash_table_new_full(g_str_hash, g_str_equal,
+                                                 g_free, g_free);
     char *dir_name = fs_get_program_data_file("input");
     if (dir_name != NULL) {
         read_input_configs_from_dir(dir_name);
@@ -1881,6 +1929,12 @@ static void initialize_devices_for_menu(void)
                        "\"%s\"\n", config_name);
             }
             g_free(config_name);
+        }
+        if (config == NULL) {
+            config = get_config_for_guid(&device, "menu");
+        }
+        if (config == NULL) {
+            config = get_config_for_sdl_mapping(&device, "menu");
         }
         if (config != NULL) {
             int start_index = 0;

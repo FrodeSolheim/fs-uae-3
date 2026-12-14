@@ -1,0 +1,30 @@
+#!/bin/sh
+# Replaces the bundled SDL_GameControllerDB with the one at the given commit of
+# mdqinc/SDL_GameControllerDB, or at the newest commit on its master branch:
+# share/fs-uae/gamecontrollerdb.txt (unchanged, built into fs-uae.dat),
+# licenses/gamecontrollerdb.txt (its LICENSE) and the commit in
+# share/fs-uae/gamecontrollerdb.commit. Commit the three files.
+#
+#   util/update-gamecontrollerdb [<commit>]
+
+set -e
+
+REPOSITORY=https://github.com/mdqinc/SDL_GameControllerDB
+cd "$(dirname "$0")/.."
+
+COMMIT=$1
+if [ -z "$COMMIT" ]; then
+    COMMIT=$(git ls-remote "$REPOSITORY" refs/heads/master | cut -f 1)
+fi
+case "$COMMIT" in
+    *[!0-9a-f]* | "")
+        echo "Not a commit: $COMMIT" >&2
+        exit 1
+        ;;
+esac
+
+URL=https://raw.githubusercontent.com/mdqinc/SDL_GameControllerDB/$COMMIT
+curl -fsSL -o share/fs-uae/gamecontrollerdb.txt "$URL/gamecontrollerdb.txt"
+curl -fsSL -o licenses/gamecontrollerdb.txt "$URL/LICENSE"
+echo "$COMMIT" > share/fs-uae/gamecontrollerdb.commit
+echo "SDL_GameControllerDB $COMMIT"

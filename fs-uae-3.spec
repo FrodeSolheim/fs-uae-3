@@ -34,7 +34,7 @@ URL: http://fs-uae.net/
 # The source tarball in the GitHub release, which OBS's download_files service fetches (see
 # od-fs/build/dist/obs/obs-files.sh).
 Source0: https://github.com/FrodeSolheim/fs-uae-3/releases/download/%{fsbuild_release_tag}/fs-uae-%{unmangled_version}.tar.xz
-License: GPL-2.0+
+License: GPL-2.0+ AND Zlib
 Group: System/Emulators/Other
 %if 0%{?suse_version}
 %else

@@ -62,6 +62,14 @@ void fs_ml_set_input_grab_on_activate(bool grab);
 
 GList *fs_ml_input_list_custom_keyboards(void);
 
+/* Adds SDL_GameControllerDB's mappings to SDL's own (SDL_INIT_GAMECONTROLLER
+ * must be initialised): the gamecontrollerdb.txt in fs-uae.dat, then the
+ * gamecontrollerdb.txt in controllers_dir, when the user has put one there.
+ * SDL keeps the lines for the platform it runs on. What was added from each
+ * file is passed to report, a line at a time. */
+void fs_ml_input_add_controller_mappings(const char *controllers_dir,
+                                         void (*report)(const char *line));
+
 void fs_ml_activate_window_switcher(void);
 
 static inline int64_t fs_ml_monotonic_time() {
@@ -301,6 +309,8 @@ typedef struct fs_ml_input_device {
     int usage;
     int balls;
     char *guid;
+    /* SDL's game controller mapping for the joystick, or NULL. */
+    char *sdl_mapping;
 } fs_ml_input_device;
 
 int fs_ml_input_device_count();

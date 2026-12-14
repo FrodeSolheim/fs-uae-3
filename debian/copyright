@@ -4,6 +4,11 @@ Upstream Project:
     Licensed under the GNU General Public License version 2,
     see "/usr/share/common-licenses/GPL-2".
 
+SDL_GameControllerDB (share/fs-uae/gamecontrollerdb.txt):
+
+    From https://github.com/mdqinc/SDL_GameControllerDB.
+    Licensed under the zlib license, see "licenses/gamecontrollerdb.txt".
+
 Debian Packaging:
 
     Copyright (C) 2011-2026 Frode Solheim <frode@fs-uae.net>

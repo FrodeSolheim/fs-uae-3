@@ -770,6 +770,8 @@ libfsemu_a_SOURCES = \
 	libfsemu/src/emu/render.h \
 	libfsemu/src/emu/scanlines.c \
 	libfsemu/src/emu/scanlines.h \
+	libfsemu/src/emu/sdlmapping.c \
+	libfsemu/src/emu/sdlmapping.h \
 	libfsemu/src/emu/texture.c \
 	libfsemu/src/emu/texture.h \
 	libfsemu/src/emu/theme.c \
@@ -1223,16 +1225,22 @@ gen_genlinetoscr_SOURCES = \
 	src/genlinetoscr.cpp
 
 # The default screenshots directory's rule on given paths.
-check_PROGRAMS = tests/screenshotdir-test
+check_PROGRAMS = tests/screenshotdir-test tests/sdlmapping-test
 tests_screenshotdir_test_SOURCES = \
 	src/fs-uae/screenshotdir.c \
 	src/fs-uae/screenshotdir.h \
 	tests/screenshots/screenshotdir_test.c
 tests_screenshotdir_test_CPPFLAGS = $(AM_CPPFLAGS) -I$(s)/src/fs-uae
+tests_sdlmapping_test_SOURCES = \
+	libfsemu/src/emu/sdlmapping.c \
+	libfsemu/src/emu/sdlmapping.h \
+	tests/sdl-mapping/sdlmapping_test.c
+tests_sdlmapping_test_CPPFLAGS = $(AM_CPPFLAGS) -I$(s)/libfsemu/src/emu
 
 TESTS = \
 	tests/directories-lookup \
 	tests/screenshotdir-test \
+	tests/sdlmapping-test \
 	tests/dummy-test
 
 AM_TESTS_ENVIRONMENT = PYTHON='$(PYTHON)'; export PYTHON;
@@ -1293,6 +1301,7 @@ EXTRA_DIST = $(TESTS) $(EXTRA_TESTS) \
 	libinih/LICENSE.txt \
 	libudis86/README \
 	licenses/fs-uae.txt \
+	licenses/gamecontrollerdb.txt \
 	licenses/glib.txt \
 	licenses/ipflib.txt \
 	licenses/libgcc.txt \

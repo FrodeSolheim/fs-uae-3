@@ -11,6 +11,7 @@
 #include <fs/ml/options.h>
 #include "ml_internal.h"
 
+#include <fs/base.h>
 // For fs_emu_mouse_integration
 #include <fs/emu.h>
 
@@ -214,13 +215,61 @@ GList *fs_ml_input_list_custom_keyboards(void)
     return list;
 }
 
+static void report_mappings(int count, const char *name,
+                            void (*report)(const char *))
+{
+    char *line;
+    if (count < 0) {
+        line = g_strdup_printf("%s: %s", name, SDL_GetError());
+    } else {
+        line = g_strdup_printf("Added %d mappings from %s", count, name);
+    }
+    report(line);
+    g_free(line);
+}
+
+void fs_ml_input_add_controller_mappings(const char *controllers_dir,
+                                         void (*report)(const char *line))
+{
+    char *data = NULL;
+    int size = 0;
+    if (fs_get_program_data("gamecontrollerdb.txt", &data, &size) == 0) {
+        int count = SDL_GameControllerAddMappingsFromRW(
+            SDL_RWFromConstMem(data, size), 1);
+        free(data);
+        report_mappings(count, "the bundled gamecontrollerdb.txt",
+                        report);
+    } else {
+        report("No bundled gamecontrollerdb.txt");
+    }
+    if (controllers_dir == NULL) {
+        return;
+    }
+    char *path = g_build_filename(controllers_dir, "gamecontrollerdb.txt",
+                                  NULL);
+    if (g_file_test(path, G_FILE_TEST_IS_REGULAR)) {
+        int count = SDL_GameControllerAddMappingsFromFile(path);
+        report_mappings(count, path, report);
+    }
+    g_free(path);
+}
+
+static void log_mappings(const char *line)
+{
+    fs_log("[INPUT] %s\n", line);
+}
+
 void fs_ml_input_init()
 {
     FS_ML_INIT_ONCE;
 
-    SDL_Init(SDL_INIT_JOYSTICK);
+    /* The game controller subsystem has SDL's own mappings, which joysticks
+     * without a controller file are mapped from. */
+    SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
 
     fs_log("[INPUT] fs_ml_input_init\n");
+    fs_ml_input_add_controller_mappings(fs_emu_controllers_dir(),
+                                        log_mappings);
 
     g_fs_log_input = getenv("FS_DEBUG_INPUT") && \
             getenv("FS_DEBUG_INPUT")[0] == '1';
@@ -302,6 +351,13 @@ void fs_ml_input_init()
         }
 
         g_fs_ml_input_devices[k].guid = g_strdup(guid_str);
+
+        char *mapping = SDL_GameControllerMappingForDeviceIndex(i);
+        if (mapping) {
+            fs_log("[INPUT] SDL mapping: %s\n", mapping);
+            g_fs_ml_input_devices[k].sdl_mapping = g_strdup(mapping);
+            SDL_free(mapping);
+        }
 
         SDL_Joystick *joystick = SDL_JoystickOpen(i);
         fs_log("[INPUT] SDL_JoystickOpen(%d)\n", i);

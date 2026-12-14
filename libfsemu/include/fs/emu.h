@@ -58,6 +58,7 @@ typedef int (*fs_emu_void_function_int)(void);
 void fs_emu_set_quit_function(fs_emu_void_function_int function);
 
 void fs_emu_set_controllers_dir(const char *path);
+const char *fs_emu_controllers_dir(void);
 
 // initialize libfsemu
 

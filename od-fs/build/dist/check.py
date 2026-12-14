@@ -26,6 +26,7 @@ from __future__ import annotations
 import argparse
 import contextlib
 import hashlib
+import io
 import os
 import plistlib
 import posixpath
@@ -490,6 +491,22 @@ def check_readme(dist: Dist) -> None:
         dist.fail(f"{README} has Windows line endings")
 
 
+def check_gamecontrollerdb(dist: Dist) -> None:
+    """fs-uae.dat has the bundled SDL_GameControllerDB (share/fs-uae/gamecontrollerdb.txt), and
+    Licenses/ its licence (not in a macOS dist, which has no Licenses/)."""
+    if dist.os == MACOS:
+        dat = f"{MACOS_APP}/Contents/Resources/fs-uae.dat"
+    else:
+        dat = f"{dist.bin_dir}/fs-uae.dat"
+        if "Licenses/gamecontrollerdb.txt" not in dist.files:
+            dist.fail("Licenses/gamecontrollerdb.txt is missing")
+    if dat not in dist.files:
+        return  # Reported by check_layout
+    with zipfile.ZipFile(io.BytesIO(dist.read(dat))) as zf:
+        if "share/fs-uae/gamecontrollerdb.txt" not in zf.namelist():
+            dist.fail(f"{dat} has no share/fs-uae/gamecontrollerdb.txt")
+
+
 def check_proxy(dist: Dist) -> None:
     """The proxy starts the program in Libs/<triplet> (it has that path), and is for the triplet's
     architecture: on Linux a static, non-PIE ELF executable (see dist/linux/proxy.c), on Windows an
@@ -927,6 +944,7 @@ CHECKS: list[Callable[[Dist], None]] = [
     check_archive_name,
     check_layout,
     check_readme,
+    check_gamecontrollerdb,
     check_proxy,
     check_program_version,
     check_build_header,

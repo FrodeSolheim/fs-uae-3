@@ -35,3 +35,17 @@ the same portable folder.
 
 To make this folder portable, create an empty Portable.ini in it, next to
 this file.
+
+## Game controllers
+
+For a game controller that it has no controller file for, FS-UAE 3 uses
+SDL's mapping, from SDL itself or from SDL_GameControllerDB
+(https://github.com/mdqinc/SDL_GameControllerDB), whose gamecontrollerdb.txt
+is bundled in fs-uae.dat. To add mappings, put your own gamecontrollerdb.txt
+in the Controllers folder in the FS-UAE data folder.
+
+## Licences
+
+FS-UAE 3 is licensed under the GNU General Public License version 2. The
+licences of FS-UAE 3 and of the libraries and data bundled with it, such as
+SDL_GameControllerDB (zlib licence), are in the Licenses folder.

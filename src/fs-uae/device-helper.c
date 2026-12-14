@@ -15,8 +15,10 @@
 #include <SDL.h>
 #endif
 
+#include <fs/data.h>
 #include <fs/emu.h>
 #include <fs/glib.h>
+#include "fs-uae.h"
 #include "paths.h"
 
 #ifndef WINDOWS
@@ -61,6 +63,41 @@ static char *joystick_config_name(const char* name, int with_number)
     }
     return result;
 }
+
+#ifdef USE_SDL2
+static void print_mappings_line(const char *line)
+{
+    printf("# %s\n", line);
+    flush_stdout();
+}
+
+/* SDL's mappings and SDL_GameControllerDB's, as the emulator has them. */
+static void add_controller_mappings(void)
+{
+    fs_ml_input_add_controller_mappings(fs_uae_controllers_dir(),
+                                        print_mappings_line);
+}
+
+/* SDL's mapping for the joystick, escaped for a quoted string in JSON (and
+ * in the --list output), or an empty string. Returns a string to g_free. */
+static char *escaped_mapping(int device_index)
+{
+    char *mapping = SDL_GameControllerMappingForDeviceIndex(device_index);
+    GString *string = g_string_new(NULL);
+    for (const char *c = mapping ? mapping : ""; *c; c++) {
+        if (*c == '"' || *c == '\\') {
+            g_string_append_c(string, '\\');
+            g_string_append_c(string, *c);
+        } else if ((unsigned char) *c < 0x20) {
+            g_string_append_printf(string, "\\u%04x", *c);
+        } else {
+            g_string_append_c(string, *c);
+        }
+    }
+    SDL_free(mapping);
+    return g_string_free(string, FALSE);
+}
+#endif
 
 int ManyMouse_Init(void);
 void ManyMouse_Quit(void);
@@ -125,13 +162,14 @@ static void list_joysticks(void)
     flush_stdout();
 #endif
 #ifdef USE_SDL
-    printf("# SDL_Init(SDL_INIT_JOYSTICK)\n");
+    printf("# SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER)\n");
     flush_stdout();
-    if (SDL_Init(SDL_INIT_JOYSTICK) < 0) {
-        printf("# SDL_Init(SDL_INIT_JOYSTICK) < 0\n");
+    if (SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0) {
+        printf("# SDL_Init(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER) < 0\n");
         flush_stdout();
         return;
     }
+    add_controller_mappings();
     printf("# SDL_NumJoysticks(): %d\n", SDL_NumJoysticks());
     flush_stdout();
     for(int i = 0; i < SDL_NumJoysticks(); i++) {
@@ -153,12 +191,18 @@ static void list_joysticks(void)
         SDL_JoystickGetGUIDString(guid, guid_str, 33);
         guid_str[32] = '\0';
 
-        printf("   Buttons: %d Hats: %d Axes: %d Balls: %d GUID: %s\n",
+        /* SDL's mapping goes at the end of the Buttons line, whose fields
+         * FS-UAE Launcher reads by position: its 3.3 dev builds from before
+         * the mapping would take a line of its own for a device. */
+        char *mapping = escaped_mapping(i);
+        printf("   Buttons: %d Hats: %d Axes: %d Balls: %d GUID: %s "
+               "SDLMapping: \"%s\"\n",
                SDL_JoystickNumButtons(joystick),
                SDL_JoystickNumHats(joystick),
                SDL_JoystickNumAxes(joystick),
                SDL_JoystickNumBalls(joystick),
-               guid_str);
+               guid_str, mapping);
+        g_free(mapping);
 
         GString *string = g_string_new(SDL_JoystickName(joystick));
         g_string_replace(string, "\r", "\\r", 0);
@@ -233,6 +277,7 @@ static void print_events(void)
         flush_stdout();
         return;
     }
+    add_controller_mappings();
 
     int64_t startup = fs_get_monotonic_time();
 
@@ -295,14 +340,16 @@ static void print_events(void)
                 }
                 c++;
             }
+            char *mapping = escaped_mapping(event.jdevice.which);
             printf("{\"type\": \"joy-device-added\", \"device\": %d, "
                    "\"name\": \"%s\", \"buttons\": %d, \"axes\": %d, "
-                   "\"hats\": %d, \"balls\": %d}\n",
+                   "\"hats\": %d, \"balls\": %d, \"mapping\": \"%s\"}\n",
                    event.jdevice.which, name2,
                    SDL_JoystickNumButtons(joystick),
                    SDL_JoystickNumAxes(joystick),
                    SDL_JoystickNumHats(joystick),
-                   SDL_JoystickNumBalls(joystick));
+                   SDL_JoystickNumBalls(joystick), mapping);
+            g_free(mapping);
             free(name2);
             break;
         case SDL_JOYDEVICEREMOVED:
@@ -377,6 +424,9 @@ int main(int argc, char* argv[])
 
     fs_set_argv(argc, argv);
     fs_set_data_dir(fs_uae_data_dir());
+    /* For the bundled gamecontrollerdb.txt. */
+    fs_set_prgname("fs-uae");
+    fs_data_init(SHARE_DIR_NAME, "fs-uae.dat");
 
     if (argc < 2 || strcmp(argv[1], "--help") == 0) {
         print_usage();
