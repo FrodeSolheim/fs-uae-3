@@ -551,12 +551,29 @@ static char *joystick_config_name_long(const fs_ml_input_device *device)
     return result2;
 }
 
-static char *joystick_config_name_guid(const fs_ml_input_device *device)
+/* The config for the device's GUID. SDL 2.26 and newer put a CRC-16 of the
+ * joystick's name in bytes 2-3 of the GUID (hex characters 5-8), and most
+ * bundled controller files are named by GUIDs from before, with 0000 there: as
+ * SDL does with its own mappings, the GUID without the CRC is tried when the
+ * exact GUID has no config. */
+static input_config_item *get_config_for_guid(
+        const fs_ml_input_device *device, const char *platform)
 {
     if (device->guid == NULL) {
         return NULL;
     }
-    return g_strdup(device->guid);
+    fs_log("[INPUT] Config name \"%s\"\n", device->guid);
+    input_config_item *config = get_config_for_device(device->guid, platform);
+    if (config == NULL && strlen(device->guid) == 32 &&
+            strncmp(device->guid + 4, "0000", 4) != 0) {
+        char *without_crc = g_strdup(device->guid);
+        memcpy(without_crc + 4, "0000", 4);
+        fs_log("[INPUT] Config name \"%s\" (the GUID without its CRC)\n",
+               without_crc);
+        config = get_config_for_device(without_crc, platform);
+        g_free(without_crc);
+    }
+    return config;
 }
 
 
@@ -596,16 +613,9 @@ static char *joystick_config_name(const char* name, int with_number)
 static void map_custom_gamepad_actions(
         int joy, const char *name, fs_ml_input_device *device)
 {
-    input_config_item *config = NULL;
-    char* config_name = joystick_config_name_guid(device);
-    if (config_name) {
-        fs_log("[INPUT] Config name \"%s\"\n", config_name);
-        config = get_config_for_device(config_name, "universal");
-    }
+    char *config_name = NULL;
+    input_config_item *config = get_config_for_guid(device, "universal");
     if (config == NULL) {
-        if (config_name) {
-            g_free(config_name);
-        }
         config_name = joystick_config_name_long(device);
         fs_log("[INPUT] Config name \"%s\"\n", config_name);
         config = get_config_for_device(config_name, "universal");
@@ -1130,14 +1140,9 @@ static input_config_item *get_config(
     char *config_name = NULL;
 
     if (config == NULL) {
-        config_name = joystick_config_name_guid(device);
-        if (config_name) {
-            fs_log("config name \"%s\"\n", config_name);
-            config = get_config_for_device(config_name, type);
-            if (config == NULL) {
-                fs_log("did not find config for device \"%s\"\n", config_name);
-            }
-            free(config_name);
+        config = get_config_for_guid(device, type);
+        if (config == NULL && device->guid != NULL) {
+            fs_log("did not find config for device \"%s\"\n", device->guid);
         }
     }
     if (config == NULL) {
